@@ -1,0 +1,2 @@
+# Whole RFC 1918 blocks in access lists and proxy exclusions, not addresses in use.
+roles/zammad/defaults/main/01-github-sso-content.yml:dryvist-rfc1918-nondoc:24
