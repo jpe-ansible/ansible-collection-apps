@@ -1,0 +1,127 @@
+---
+# n8n workflow automation (Community Edition) — self-hosted via Docker Compose in
+# an LXC. The app container only; its database is the shared PostgreSQL cluster.
+# https://docs.n8n.io/hosting/
+#
+# The database used to be a compose service beside the app, on a mount the
+# guest-level backup mechanism cannot capture — so workflow definitions,
+# credentials and execution history had no backup at all. Pointing it at the
+# shared cluster inherits that cluster's continuous WAL archiving, PITR, and
+# nightly logical dumps instead of reproducing any of it here.
+#
+# All literals live here; the template references vars only (DRY).
+#
+# Observability note: n8n emits no native OpenTelemetry to the homelab pipeline.
+# It is a workflow builder, not a traced service; individual workflows call the
+# LiteLLM router directly. Do not add OTEL_* env expecting traces.
+
+# Image tags — single source of truth. Bump via Renovate or manual review.
+n8n_docker_app_image: "n8nio/n8n:3.5.1"
+
+n8n_docker_container_name: n8n
+n8n_docker_data_dir: /opt/n8n
+# n8n's home (.n8n): logs, binary-data, and the config file. Workflow + credential
+# state lives in postgres; this holds runtime files only.
+n8n_docker_app_data_dir: "{{ n8n_docker_data_dir }}/data"
+# Seed lives INSIDE the mounted .n8n home so it is visible in the container at
+# {{ n8n_docker_app_internal_data }}/seed for the `n8n import:workflow` exec.
+n8n_docker_seed_dir: "{{ n8n_docker_app_data_dir }}/seed"
+
+# Container-internal mount path (image contract — set once, referenced in template).
+n8n_docker_app_internal_data: /home/node/.n8n
+# The n8n image runs as user `node` (uid 1000). In an unprivileged LXC that uid
+# maps straight through, so the bind-mounted home must be owned by 1000 or n8n
+# cannot write its config/logs (postgres self-chowns as root, n8n cannot).
+n8n_docker_app_uid: 1000
+n8n_docker_app_gid: 1000
+
+# Compose service name for the app container.
+n8n_docker_app_service: n8n
+
+# Database identity on the shared cluster. The host is overridden per-group so
+# it tracks the cluster's primary; the role default is the stable service name
+# under the deployment domain — a service identifier, never an address.
+n8n_docker_db_name: n8n
+n8n_docker_db_user: n8n
+n8n_docker_db_host: "postgres.{{ tofu_data.domain }}"
+
+# Restart policy. Also absorbs a backend blip: the app restarts until the shared
+# cluster answers rather than staying dead after it returns.
+n8n_docker_restart_policy: unless-stopped
+
+# Public FQDN (Traefik fronts https://n8n.<subdomain> with the wildcard cert).
+n8n_docker_subdomain: >-
+  {{ lookup('env', 'PROXMOX_SUBDOMAIN')
+  | default(undef('PROXMOX_SUBDOMAIN is empty'), true)
+  | mandatory('PROXMOX_SUBDOMAIN required') }}
+n8n_docker_fqdn: "n8n.{{ n8n_docker_subdomain }}"
+
+# Ports pulled from the OpenTofu pipeline_constants (DRY: no port literal here).
+_n8n_docker_web_port_err: >-
+  tofu_data.constants.service_ports.n8n_web missing —
+  regenerate tofu_inventory.json via
+  `tofu output -json ansible_inventory`.
+n8n_docker_web_port: >-
+  {{ hostvars['localhost']['tofu_data']
+     ['constants']['service_ports']['n8n_web']
+     | mandatory(_n8n_docker_web_port_err) }}
+_n8n_docker_postgres_port_err: >-
+  tofu_data.constants.service_ports.postgres_default missing —
+  regenerate tofu_inventory.json via
+  `tofu output -json ansible_inventory`.
+n8n_docker_postgres_port: >-
+  {{ hostvars['localhost']['tofu_data']
+     ['constants']['service_ports']['postgres_default']
+     | mandatory(_n8n_docker_postgres_port_err) }}
+
+# Model backend for the seed workflow — the LiteLLM router (fabric front door).
+# Passed into the n8n container env so the seed workflow references it via
+# {{ $env.* }} expressions rather than baking the key into the workflow JSON.
+n8n_docker_llm_base_url: "https://llm.{{ ingress_domain }}/v1"
+# n8n_llm_router_key, generated in dryvist.secrets_management/roles/openbao
+# (01c-app-secrets-generated.yml) and registered as the router's `n8n`
+# virtual key (ansible-proxmox-ai roles/llm_router 56-virtual-keys.yml),
+# scoped to n8n_docker_seed_model.
+n8n_docker_llm_api_key: >-
+  {{ bao_apps_secrets['n8n_llm_router_key']
+     | mandatory('n8n_llm_router_key missing from bao_apps_secrets — seed it
+                  in dryvist.secrets_management/roles/openbao (01c-app-secrets-generated.yml).') }}
+# The router role name, not a literal model id.
+n8n_docker_seed_model: "small"
+
+# Secrets — from runtime env; never committed. Whatever injects the env
+# is a deployment-time concern, not this role's.
+n8n_docker_db_password: >-
+  {{ lookup('env', 'N8N_DB_PASSWORD')
+     | default(undef('N8N_DB_PASSWORD is empty'), true)
+     | mandatory('N8N_DB_PASSWORD must be set in the environment') }}
+# Owner login email — not a secret; defaults are fine (change it in the UI later).
+n8n_docker_owner_email: >-
+  {{ lookup('env', 'N8N_OWNER_EMAIL') | default('admin@n8n.local', true) }}
+n8n_docker_owner_password: >-
+  {{ lookup('env', 'N8N_OWNER_PASSWORD')
+     | default(undef('N8N_OWNER_PASSWORD is empty'), true)
+     | mandatory('N8N_OWNER_PASSWORD unset (>=8 chars, 1 number, 1 capital)') }}
+n8n_docker_owner_firstname: "Homelab"
+n8n_docker_owner_lastname: "Admin"
+
+# N8N_ENCRYPTION_KEY — the key that encrypts every credential stored in the
+# database. Set it from the secret store (inventory/group_vars/n8n_group.yml
+# resolves it bao-first); the role falls back to a generate-once file on the
+# guest only so a greenfield deploy still comes up.
+#
+# This value must be treated as part of the backup, not as configuration. A
+# perfect database restore paired with a DIFFERENT key yields workflows whose
+# every stored credential is permanently undecryptable — and the restore
+# reports success, which is why it must never be regenerated for an existing
+# install and must not live only beside the data it unlocks.
+n8n_docker_encryption_key: ""
+# Where the generate-once fallback copy lives on the guest. Kept as the
+# greenfield bootstrap and as a local read for the promotion into the secret
+# store; once the secret store holds the key, that is the authority.
+n8n_docker_encryption_key_path: "{{ n8n_docker_data_dir }}/.encryption_key"
+
+# Seed a minimal "hello" workflow (Manual Trigger -> HTTP Request to the LiteLLM
+# router) on first run so there is something to run immediately. Idempotent via a
+# marker file; import failure is non-fatal.
+n8n_docker_seed_workflow: true

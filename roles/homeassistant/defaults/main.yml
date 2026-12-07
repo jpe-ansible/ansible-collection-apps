@@ -1,0 +1,27 @@
+---
+homeassistant_image: "ghcr.io/home-assistant/home-assistant:2026.10.4"
+homeassistant_container_name: homeassistant
+homeassistant_data_dir: /opt/homeassistant
+homeassistant_storage_driver: "fuse-overlayfs"
+# Seconds allowed for a deploy that pulls a new image, which exceeds the
+# 240-second task_timeout; the deploy polls instead of blocking.
+homeassistant_deploy_timeout: 900
+
+# Container timezone. Pinned to UTC (workspace policy: no custom timezones).
+homeassistant_tz: "UTC"
+
+# Trusted reverse proxy for Home Assistant's http: block (tasks/http_proxy.yml).
+# The Traefik ingress instance addresses come from the tofu inventory, the same
+# list keepalived uses for its peers.
+homeassistant_http_proxy_enabled: true
+homeassistant_trusted_proxies: "{{ tofu_data['ingress_hosts'] | default([]) }}"
+
+# Port pulled from the OpenTofu pipeline_constants (DRY: no port literal here).
+_homeassistant_port_err: >-
+  tofu_data.constants.service_ports.homeassistant_web missing —
+  regenerate tofu_inventory.json via
+  `tofu output -json ansible_inventory`.
+homeassistant_port: >-
+  {{ hostvars['localhost']['tofu_data']
+     ['constants']['service_ports']['homeassistant_web']
+     | mandatory(_homeassistant_port_err) }}
