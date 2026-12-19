@@ -1,0 +1,53 @@
+# ansible-collection-apps
+
+Ansible collection for self-hosted collaboration and dashboard apps. Galaxy name: `jacobpevans.apps`.
+
+## Roles
+
+| Role | Purpose |
+| --- | --- |
+| `jacobpevans.apps.vikunja` | Vikunja task management (issue #141) — native single Go binary, web/API on one port... |
+| `jacobpevans.apps.zammad` | Zammad ITSM/ticketing + knowledge base as the homelab's incident-management system of... |
+| `jacobpevans.apps.leantime` | Leantime project management, installed natively (nginx, PHP-FPM, local MariaDB; no... |
+| `jacobpevans.apps.homarr` | homarr |
+| `jacobpevans.apps.homepage` | Deploy the gethomepage dashboard as a Docker container |
+| `jacobpevans.apps.glance` | glance |
+| `jacobpevans.apps.dashboard_catalog` | dashboard catalog |
+| `jacobpevans.apps.wall` | wall |
+| `jacobpevans.apps.static_site` | Serve a static document root over plain HTTP with nginx behind a TLS-terminating reverse proxy |
+| `jacobpevans.apps.immich` | Deploy Immich (self-hosted photo/video backup) as Docker-in-LXC |
+| `jacobpevans.apps.phpipam` | Deploy phpIPAM (IP address management) via Docker Compose in LXC |
+| `jacobpevans.apps.n8n_docker` | Self-hosted n8n workflow automation (Community Edition) in Docker Compose on an LXC... |
+| `jacobpevans.apps.mailpit_docker` | Deploy Mailpit SMTP relay as a Docker container |
+| `jacobpevans.apps.ntfy_docker` | Deploy ntfy push notification server as a Docker container |
+| `jacobpevans.apps.idrac_kvm_docker` | Deploy domistyle/idrac6 HTML5 iDRAC KVM viewer as Docker containers (one per iDRAC) |
+| `jacobpevans.apps.mssql_docker` | Deploy Microsoft SQL Server 2022 in Docker on an LXC container |
+| `jacobpevans.apps.status_stack` | Gatus catalog uptime probes and Uptime Kuma operator status UI as one Docker-in-LXC... |
+
+## Install
+
+```yaml
+collections:
+  - name: https://github.com/jpe-ansible/ansible-collection-apps.git
+    type: git
+    version: v0
+  # Not on Galaxy, so galaxy.yml cannot list them. Install them beside this collection.
+  - name: https://github.com/jpe-ansible/ansible-collection-platform.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/homelab-contracts.git#/ansible/
+    type: git
+    version: v5
+```
+
+## Use
+
+```yaml
+- hosts: all
+  roles:
+    - role: jacobpevans.apps.vikunja
+```
+
+## Licence
+
+Apache-2.0. See [LICENSE](LICENSE).
