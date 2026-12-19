@@ -1,7 +1,7 @@
 ---
 collections:
   - name: community.docker
-    version: "5.4.1"
+    version: "5.4.2"
   - name: https://github.com/jpe-ansible/homelab-contracts.git#/ansible/
     type: git
     version: v5
