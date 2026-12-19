@@ -16,9 +16,7 @@ Ansible collection for self-hosted collaboration and dashboard apps. Galaxy name
 | `jacobpevans.apps.wall` | wall |
 | `jacobpevans.apps.static_site` | Serve a static document root over plain HTTP with nginx behind a TLS-terminating reverse proxy |
 | `jacobpevans.apps.immich` | Deploy Immich (self-hosted photo/video backup) as Docker-in-LXC |
-| `jacobpevans.apps.homeassistant` | Deploy Home Assistant as a Docker container in LXC (host networking) |
 | `jacobpevans.apps.phpipam` | Deploy phpIPAM (IP address management) via Docker Compose in LXC |
-| `jacobpevans.apps.homebox` | >- |
 | `jacobpevans.apps.n8n_docker` | >- |
 | `jacobpevans.apps.mailpit_docker` | Deploy Mailpit SMTP relay as a Docker container |
 | `jacobpevans.apps.ntfy_docker` | Deploy ntfy push notification server as a Docker container |
