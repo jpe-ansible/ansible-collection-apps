@@ -22,6 +22,7 @@ Ansible collection for self-hosted collaboration and dashboard apps. Galaxy name
 | `jacobpevans.apps.ntfy_docker` | Deploy ntfy push notification server as a Docker container |
 | `jacobpevans.apps.idrac_kvm_docker` | Deploy domistyle/idrac6 HTML5 iDRAC KVM viewer as Docker containers (one per iDRAC) |
 | `jacobpevans.apps.mssql_docker` | Deploy Microsoft SQL Server 2022 in Docker on an LXC container |
+| `jacobpevans.apps.status_stack` | Gatus catalog uptime probes and Uptime Kuma operator status UI as one Docker-in-LXC... |
 
 ## Install
 
