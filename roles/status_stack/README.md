@@ -120,5 +120,5 @@ Or include the role directly against the status host:
   hosts: status_group
   become: true
   roles:
-    - role: status_stack
+    - role: jacobpevans.apps.status_stack
 ```
