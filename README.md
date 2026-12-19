@@ -6,9 +6,9 @@ Ansible collection for self-hosted collaboration and dashboard apps. Galaxy name
 
 | Role | Purpose |
 | --- | --- |
-| `jacobpevans.apps.vikunja` | >- |
-| `jacobpevans.apps.zammad` | >- |
-| `jacobpevans.apps.leantime` | >- |
+| `jacobpevans.apps.vikunja` | Vikunja task management (issue #141) — native single Go binary, web/API on one port... |
+| `jacobpevans.apps.zammad` | Zammad ITSM/ticketing + knowledge base as the homelab's incident-management system of... |
+| `jacobpevans.apps.leantime` | Leantime project management, installed natively (nginx, PHP-FPM, local MariaDB; no... |
 | `jacobpevans.apps.homarr` | homarr |
 | `jacobpevans.apps.homepage` | Deploy the gethomepage dashboard as a Docker container |
 | `jacobpevans.apps.glance` | glance |
@@ -17,7 +17,7 @@ Ansible collection for self-hosted collaboration and dashboard apps. Galaxy name
 | `jacobpevans.apps.static_site` | Serve a static document root over plain HTTP with nginx behind a TLS-terminating reverse proxy |
 | `jacobpevans.apps.immich` | Deploy Immich (self-hosted photo/video backup) as Docker-in-LXC |
 | `jacobpevans.apps.phpipam` | Deploy phpIPAM (IP address management) via Docker Compose in LXC |
-| `jacobpevans.apps.n8n_docker` | >- |
+| `jacobpevans.apps.n8n_docker` | Self-hosted n8n workflow automation (Community Edition) in Docker Compose on an LXC... |
 | `jacobpevans.apps.mailpit_docker` | Deploy Mailpit SMTP relay as a Docker container |
 | `jacobpevans.apps.ntfy_docker` | Deploy ntfy push notification server as a Docker container |
 | `jacobpevans.apps.idrac_kvm_docker` | Deploy domistyle/idrac6 HTML5 iDRAC KVM viewer as Docker containers (one per iDRAC) |
