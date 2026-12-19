@@ -12,7 +12,7 @@
 
 - name: Wait for package locks and recover incomplete dpkg state
   ansible.builtin.import_role:
-    name: jpe_ansible.platform.apt_recovery
+    name: jacobpevans.platform.apt_recovery
 
 - name: Install the prerequisites the borrowed installer does not install itself
   # Measured: without gnupg the install dies at `setup_nodejs` with rc=250 and
@@ -351,7 +351,7 @@
 
 - name: Build the shared service catalog
   ansible.builtin.include_role:
-    name: jpe_ansible.apps.dashboard_catalog
+    name: jacobpevans.apps.dashboard_catalog
 
 - name: Converge the API key, integrations, and board tiles
   ansible.builtin.include_tasks: integrations.yml
