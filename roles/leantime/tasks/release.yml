@@ -90,6 +90,18 @@
         owner: root
         group: root
 
+    # Laravel lists the bundle's packages in these generated files and rebuilds
+    # them when they are absent. A list from another release can name a package
+    # this bundle does not carry, and the application then fails to boot.
+    - name: Clear the generated package manifests
+      ansible.builtin.file:
+        path: "{{ leantime_install_dir }}/bootstrap/cache/{{ item }}"
+        state: absent
+      loop:
+        - packages.php
+        - services.php
+      notify: Restart php-fpm
+
     - name: Record the installed Leantime version
       ansible.builtin.copy:
         dest: "{{ leantime_marker_file }}"
