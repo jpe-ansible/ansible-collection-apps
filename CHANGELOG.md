@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.1.1...v0.1.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **roles:** sync shared roles with the source ([#12](https://github.com/jpe-ansible/ansible-collection-apps/issues/12)) ([fbb32b6](https://github.com/jpe-ansible/ansible-collection-apps/commit/fbb32b6ae76940b0d79d1b1a665bdb058148df72))
+* **vikunja:** use colon names for tracker labels ([#10](https://github.com/jpe-ansible/ansible-collection-apps/issues/10)) ([3c18a3e](https://github.com/jpe-ansible/ansible-collection-apps/commit/3c18a3eb82c23305d18ff11417860192ef399500))
+
 ## [0.1.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.1.0...v0.1.1) (2026-12-19)
 
 
