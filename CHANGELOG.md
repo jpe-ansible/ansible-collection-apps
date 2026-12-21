@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.1.2...v0.1.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* **leantime:** clear generated package manifests on a version change ([#14](https://github.com/jpe-ansible/ansible-collection-apps/issues/14)) ([d090a84](https://github.com/jpe-ansible/ansible-collection-apps/commit/d090a846326d2a5f130c32405d400c6e012d8a1a))
+
 ## [0.1.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.1.1...v0.1.2) (2026-12-21)
 
 
