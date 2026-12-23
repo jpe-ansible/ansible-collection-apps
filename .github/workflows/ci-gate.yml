@@ -22,8 +22,24 @@ jobs:
     with:
       molecule: false
 
+  role-tests:
+    name: Role Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest"
+      - name: Install the collections
+        run: uvx --from ansible-core ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+      - name: Run the role tests
+        env:
+          ANSIBLE_COLLECTIONS_PATH: .ansible/collections
+        run: uv run --no-project --with pytest --with ansible-core --with pyyaml --with jinja2 python -m pytest tests -q
+
   gate:
-    needs: [ci]
+    needs: [ci, role-tests]
     # Always runs, even on cancellation, so a failed or cancelled job fails `gate / Merge Gate`.
     if: ${{ always() }}
     permissions:

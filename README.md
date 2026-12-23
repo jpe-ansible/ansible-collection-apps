@@ -9,6 +9,7 @@ Ansible collection for self-hosted collaboration and dashboard apps. Galaxy name
 | `jacobpevans.apps.vikunja` | Vikunja task management (issue #141) — native single Go binary, web/API on one port... |
 | `jacobpevans.apps.zammad` | Zammad ITSM/ticketing + knowledge base as the homelab's incident-management system of... |
 | `jacobpevans.apps.leantime` | Leantime project management, installed natively (nginx, PHP-FPM, local MariaDB; no... |
+| `jacobpevans.apps.youtrack` | Configures YouTrack Hub: sign-in module, agent accounts, declared projects, state bundles and custom fields |
 | `jacobpevans.apps.homarr` | homarr |
 | `jacobpevans.apps.homepage` | Deploy the gethomepage dashboard as a Docker container |
 | `jacobpevans.apps.glance` | glance |
