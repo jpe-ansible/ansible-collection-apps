@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.1.3...v0.1.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **immich:** size the server by its guest and check files weekly ([#17](https://github.com/jpe-ansible/ansible-collection-apps/issues/17)) ([0ed40bf](https://github.com/jpe-ansible/ansible-collection-apps/commit/0ed40bf32ca4c79335791c50c6b44374a46c281c))
+
 ## [0.1.3](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.1.2...v0.1.3) (2026-12-21)
 
 
