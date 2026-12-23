@@ -1,2 +1,9 @@
 # Whole RFC 1918 blocks in access lists and proxy exclusions, not addresses in use.
 roles/zammad/defaults/main/01-github-sso-content.yml:dryvist-rfc1918-nondoc:24
+# Documentation MAC addresses (00:00:5e:00:53, RFC 7042) and local ones (02:00) in tests.
+tests/nautobot_export_shape.py:dryvist-mac-address:141
+tests/nautobot_export_shape.py:dryvist-mac-address:148
+tests/nautobot_export_shape.py:dryvist-mac-address:171
+tests/nautobot_export_shape.py:dryvist-mac-address:216
+tests/nautobot_seed/verify_seed_bundle.yml:dryvist-mac-address:52
+tests/nautobot_seed/verify_seed_bundle.yml:dryvist-mac-address:60
