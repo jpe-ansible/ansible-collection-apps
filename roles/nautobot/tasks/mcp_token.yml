@@ -54,7 +54,6 @@
     method: GET
     headers:
       X-Vault-Token: "{{ nautobot_mcp_token_openbao_token }}"
-    validate_certs: false
     status_code: [200, 404]
   register: nautobot_mcp_bao_current
   # A read, safe in check mode; it lets the check report the missing keys.
@@ -94,7 +93,6 @@
         {{ nautobot_mcp_bao_data
            | combine({nautobot_mcp_token_openbao_url_key: nautobot_mcp_url})
            | combine({nautobot_mcp_token_openbao_token_key: nautobot_mcp_token}) }}
-    validate_certs: false
     status_code: [200, 204]
   delegate_to: localhost
   connection: local
