@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.1.4...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* **vikunja:** bring vikunja and zammad level with ansible-proxmox-apps ([#20](https://github.com/jpe-ansible/ansible-collection-apps/issues/20)) ([608511d](https://github.com/jpe-ansible/ansible-collection-apps/commit/608511dfa206d855e5bde7ecb44ef00cb1cfb533))
+
 ## [0.1.4](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.1.3...v0.1.4) (2026-12-23)
 
 
