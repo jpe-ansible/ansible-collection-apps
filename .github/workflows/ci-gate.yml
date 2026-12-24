@@ -53,6 +53,12 @@ jobs:
           tests/nautobot_seed/verify_seed_bundle.yml
           tests/nautobot_seed/verify_empty_array_guard.yml
           tests/template_render/verify/nautobot_allowed_hosts.yml
+          tests/template_render/verify/glance_pages.yml
+          tests/template_render/verify/glance_theme.yml
+          tests/template_render/verify/homepage_allowed_hosts.yml
+          tests/template_render/verify/homepage_retired_unit.yml
+          tests/template_render/verify/wall_clickhouse_feed.yml
+          tests/template_render/verify/wall_prometheus_host.yml
 
   gate:
     needs: [ci, role-tests]
