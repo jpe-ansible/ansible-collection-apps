@@ -53,6 +53,8 @@ jobs:
           tests/nautobot_seed/verify_seed_bundle.yml
           tests/nautobot_seed/verify_empty_array_guard.yml
           tests/template_render/verify/nautobot_allowed_hosts.yml
+          tests/dashboard_catalog/test_catalog.yml
+          tests/dashboard_catalog/test_llm_probe_path.yml
           tests/template_render/verify/glance_pages.yml
           tests/template_render/verify/glance_theme.yml
           tests/template_render/verify/homepage_allowed_hosts.yml

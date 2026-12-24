@@ -1,0 +1,282 @@
+---
+# Pins the contract the three estate boards share.
+#
+# WHY these are tests: every failure here is silent. A board rendered from an
+# empty or mis-shaped catalog converges green and publishes a dashboard that is
+# simply wrong — empty, or full of links that resolve nowhere, or full of status
+# dots that all read "down" because the probe hit an SSO login page. None of
+# that fails a converge.
+#
+# Run (from the REPO ROOT):
+#   ansible-playbook tests/dashboard_catalog/test_catalog.yml -i localhost, -c local
+- name: Verify the shared dashboard catalog
+  hosts: localhost
+  gather_facts: false
+  vars:
+    _role_dir: "{{ playbook_dir }}/../../roles/dashboard_catalog"
+    dashboard_catalog_base_domain: "pve.example.test"
+    splunk_mgmt_base_url: "https://splunk-mgmt.example.test"
+    tofu_data:
+      constants:
+        llm_router_probe_paths:
+          liveliness: "/health/liveliness"
+          readiness: "/health/readiness"
+      hermes_agents:
+        hermes-agent:
+          webapp_enabled: true
+        hermes-donna:
+          webapp_enabled: false
+      ingress:
+        # A normal container-backed browser service.
+        - name: vikunja
+          group: apps
+          ip: "10.0.0.10"
+          port: 3456
+          sso: true
+        # Hostname differs from the route name — the case that broke Hermes
+        # OIDC when a route was renamed.
+        - name: hermes-agent
+          hostname: hermes
+          group: ai
+          ip: "10.0.0.20"
+          port: 8080
+          sso: true
+          title: "Hermes · Agent (dashboard)"
+        - name: hermes-donna
+          group: ai
+          ip: "192.0.2.71"
+          port: 8080
+          sso: true
+          title: "Hermes · Donna (dashboard)"
+        # Machine routes remain monitored but do not become board tiles.
+        - name: hermes-agent-api
+          group: ai
+          ip: "192.0.2.72"
+          port: 8081
+          sso: false
+          ui: false
+        - name: hermes-agent-webhooks
+          group: ai
+          ip: "192.0.2.73"
+          port: 8082
+          sso: false
+          ui: false
+        # Pool-backed: no `ip`, several `backends`.
+        - name: openbao
+          group: mgmt
+          backends: ["10.0.0.30", "10.0.0.31"]
+          port: 8200
+          sso: false
+          ui: false
+        # Apex row — fqdn is the base domain itself, not a label under it.
+        - name: proxmox
+          apex: true
+          group: mgmt
+          backends: ["node1.pve.example.test"]
+          port: 8006
+          scheme: https
+          sso: false
+        # A board itself — post-#1614 there is no exclude list: every fronted
+        # service is catalogued, boards included.
+        - name: homarr
+          group: apps
+          ip: "10.0.0.40"
+          port: 7575
+        # Pool-backed LLM router whose board link lands on a sub-path. The
+        # url_path rides the LINK only; the probe stays guest-direct.
+        - name: llm
+          group: ai
+          backends: ["10.0.0.50", "10.0.0.51"]
+          port: 4000
+          sso: false
+          ui: true
+          url_path: "/ui"
+          desc: "OpenAI-compatible model router"
+        # A compat route reaching a UI another route already tiles — this one
+        # opts out of every board with dashboard: false.
+        - name: llm-ui-legacy
+          group: ai
+          ip: "10.0.0.50"
+          port: 4000
+          sso: true
+          dashboard: false
+        # Splunk Web is SSO-protected, but its management route has no SSO and
+        # returns 401 through the proxy when Splunk is reachable.
+        - name: splunk
+          group: siem
+          ip: "192.0.2.60"
+          port: 8000
+          sso: true
+  tasks:
+    - name: Build the catalog
+      ansible.builtin.include_role:
+        name: jacobpevans.apps.dashboard_catalog
+
+    - name: Every fronted service is catalogued, boards included
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - "'homarr' in (dashboard_catalog_services | map(attribute='name') | list)"
+          - dashboard_catalog_services | length == 8
+        fail_msg: >-
+          A fronted service is missing from the catalog — the board would
+          silently omit it in the browser while the converge stays green.
+        success_msg: "All seven fixture rows are catalogued."
+
+    # The audience split the boards read. openbao is the one ui:false row in
+    # this fixture, so the two sides are disjoint and cover every board tile.
+    - name: The audience split partitions the board tiles by ui
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - >-
+            (dashboard_catalog_ui_services | map(attribute='name') | reject('equalto', 'splunk') | sort | list)
+            == ['hermes-agent', 'hermes-donna', 'homarr', 'llm', 'proxmox', 'vikunja']
+          - "'splunk' in (dashboard_catalog_ui_services | map(attribute='name') | list)"
+          - dashboard_catalog_api_services | map(attribute='name') | list == ['openbao']
+        fail_msg: >-
+          The UI and API sides do not partition the board tiles by ui. A row on the
+          wrong side is a tile in the wrong column of every board.
+          ui={{ dashboard_catalog_ui_services | map(attribute='name') | list }}
+          api={{ dashboard_catalog_api_services | map(attribute='name') | list }}
+        success_msg: "The UI and API sides partition the board tiles by ui."
+
+    - name: Title defaults to name and honours an explicit override
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _by_name.vikunja.title == 'vikunja'
+          - _by_name['hermes-agent'].title == 'Hermes · Agent'
+          - _by_name['hermes-donna'].title == 'Hermes · Donna'
+        fail_msg: >-
+          A board tile's title is either not defaulting to the route name or
+          not honouring tofu's own override — vikunja title:
+          {{ _by_name.vikunja.title }}, hermes-agent title:
+          {{ _by_name['hermes-agent'].title }}
+        success_msg: "title defaults to name and an explicit override wins."
+      vars:
+        _by_name: "{{ dict(dashboard_catalog_services | map(attribute='name') | zip(dashboard_catalog_services)) }}"
+
+    - name: Hermes webapp health uses the public status API only when enabled
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _monitor_by_name['hermes-agent'].probe_url == 'https://hermes.pve.example.test'
+          - _monitor_by_name['hermes-agent'].probe_path == '/api/status'
+          - _monitor_by_name['hermes-agent'].expect_status == 200
+          - _monitor_by_name['hermes-agent'].probe_conditions == ['[BODY].auth_required == true']
+          - _monitor_by_name['hermes-donna'].probe_url == 'http://192.0.2.71:8080'
+          - "'probe_path' not in _monitor_by_name['hermes-donna']"
+          - _monitor_by_name['hermes-agent-api'].dashboard == false
+          - _monitor_by_name['hermes-agent-webhooks'].dashboard == false
+          - "'hermes-agent-api' not in (dashboard_catalog_services | map(attribute='name') | list)"
+          - "'hermes-agent-webhooks' not in (dashboard_catalog_services | map(attribute='name') | list)"
+          - "'hermes-cloud' not in (dashboard_catalog_services | map(attribute='name') | list)"
+        fail_msg: >-
+          Hermes dashboard entries must use the webapp status probe only when
+          enabled, omit machine endpoints from tiles, and leave Cloud absent
+          when its private URL variable is empty.
+        success_msg: "Hermes webapp, machine-route, and Cloud catalog behavior is correct."
+      vars:
+        _monitor_by_name: >-
+          {{ dict(dashboard_catalog_services_monitor | map(attribute='name')
+             | zip(dashboard_catalog_services_monitor)) }}
+
+    - name: Every link is a clean HTTPS URL with no port
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - dashboard_catalog_services | selectattr('url', 'search', ':[0-9]+') | list | length == 0
+          - dashboard_catalog_services | rejectattr('url', 'match', '^https://') | list | length == 0
+        fail_msg: >-
+          A catalog link carries a port or is not HTTPS. A ported link bypasses
+          Traefik and therefore Authelia — the whole point of the clean URL.
+        success_msg: "Every link is portless HTTPS."
+
+    - name: A route whose hostname differs from its name uses the HOSTNAME
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _by_name['hermes-agent'].fqdn == 'hermes.pve.example.test'
+          - _by_name['vikunja'].fqdn == 'vikunja.pve.example.test'
+        fail_msg: >-
+          fqdn was composed from the route name instead of its hostname. That
+          publishes a link to a host that does not exist.
+        success_msg: "hostname wins over name, as in the traefik role."
+      vars:
+        _by_name: "{{ dict(dashboard_catalog_services | map(attribute='name') | zip(dashboard_catalog_services)) }}"
+
+    - name: An apex route resolves to the base domain itself
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _by_name['proxmox'].fqdn == 'pve.example.test'
+        fail_msg: "An apex row was given a label under the base domain."
+        success_msg: "Apex rows resolve to the base domain."
+      vars:
+        _by_name: "{{ dict(dashboard_catalog_services | map(attribute='name') | zip(dashboard_catalog_services)) }}"
+
+    # The distinction the whole probe design rests on.
+    - name: Probes address guests directly except Splunk's management proxy
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _by_name['vikunja'].probe_url == 'http://10.0.0.10:3456'
+          - _by_name['openbao'].probe_url == 'http://10.0.0.30:8200'
+          - _by_name.splunk.probe_url == (splunk_mgmt_base_url ~ '/services/server/info')
+        fail_msg: >-
+          Existing guest probes must keep bypassing SSO, while Splunk's
+          unauthenticated management endpoint must pass through its proxy.
+        success_msg: "Guest probes remain direct and the Splunk probe uses its management proxy."
+      vars:
+        _by_name: "{{ dict(dashboard_catalog_services | map(attribute='name') | zip(dashboard_catalog_services)) }}"
+
+    # The url_path distinction: appended to the click-through link, never the probe.
+    - name: An ingress url_path joins the link but never the probe
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _by_name['llm'].url == 'https://llm.pve.example.test/ui'
+          - _by_name['llm'].probe_url == 'http://10.0.0.50:4000'
+          - _by_name['llm'].probe_path == '/health/readiness'
+          - _by_name['llm'].ui == true
+          - _by_name['llm'].sso == false
+        fail_msg: >-
+          The llm link dropped its url_path, or the probe gained one. A probe
+          with a url_path is an unauthenticated HEAD against Authelia's login
+          page: every service reads down while the converge stays green.
+        success_msg: "url_path rides the link only; the llm probe stays guest-direct."
+      vars:
+        _by_name: "{{ dict(dashboard_catalog_services | map(attribute='name') | zip(dashboard_catalog_services)) }}"
+
+    - name: Every entry carries a group
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - dashboard_catalog_services | rejectattr('group') | list | length == 0
+        fail_msg: "An entry has no group — it would land in no section on any board."
+        success_msg: "Every entry is grouped."
+
+    - name: A route carrying dashboard=false gets no tile on any board
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - "'llm-ui-legacy' not in (dashboard_catalog_services | map(attribute='name') | list)"
+        fail_msg: >-
+          A route with dashboard=false was catalogued anyway — it would render
+          as a second tile for a UI another route already tiles.
+        success_msg: "dashboard=false keeps a compat route off every board."
+
+    - name: A route carrying dashboard=false is still monitored by Gatus
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - "'llm-ui-legacy' in (dashboard_catalog_services_monitor | map(attribute='name') | list)"
+          - dashboard_catalog_services_monitor | length == 11
+        fail_msg: >-
+          dashboard=false dropped a route from monitoring, not just board
+          tiling — a broken compat redirect would silently go unmonitored
+          while every board stays green.
+        success_msg: >-
+          dashboard_catalog_services_monitor carries every fronted route,
+          dashboard=false included.
