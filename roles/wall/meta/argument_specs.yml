@@ -15,13 +15,13 @@ argument_specs:
       wall_version:
         type: str
         description: >-
-          The release tag of the wall's static pages; taken from an
-          inventory pin, falling back to latest.
+          The release tag of the wall's static pages; latest follows the newest release.
+        default: latest
       wall_feed_version:
         type: str
         description: >-
-          The release tag of the feed gateway; taken from an inventory pin,
-          falling back to latest.
+          The release tag of the feed gateway; latest follows the newest release.
+        default: latest
       wall_release_base:
         type: str
         description: >-
