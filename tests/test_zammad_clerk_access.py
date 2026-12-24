@@ -9,10 +9,9 @@ import subprocess
 
 import pytest
 
-from app_agent_helpers import ROOT, _yaml
+from app_agent_helpers import ROOT
 
 FRAGMENT = ROOT / "roles/zammad/files/zammad_bootstrap/20-groups-and-tokens.rb"
-DEFAULTS = "roles/zammad/defaults/main/01-github-sso-content.yml"
 
 # In-memory stand-ins for the two Zammad models the access block uses.
 HARNESS = r"""
@@ -54,7 +53,7 @@ def _run(tmp_path, write, read) -> subprocess.CompletedProcess:
 
 
 def test_the_second_list_grants_read_only_and_replaces_other_access(tmp_path):
-    result = _run(tmp_path, ["Incidents", "Acceptance"], _yaml(DEFAULTS)["zammad_clerk_read_groups"])
+    result = _run(tmp_path, ["Incidents", "Acceptance"], ["Media"])
     assert result.returncode == 0, result.stderr
     clerk, triage = json.loads(result.stdout)
     write = ["create", "change", "read"]
