@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.6.0...v0.7.0) (2026-12-24)
+
+
+### Features
+
+* **agent:** qwen-code-local run j-aa8ac0a6327773fd ([1438627](https://github.com/jpe-ansible/ansible-collection-apps/commit/1438627190cc9a6b2f14ef56e256220c3e30a684))
+* describe the arguments of homepage and dashboard_catalog ([#40](https://github.com/jpe-ansible/ansible-collection-apps/issues/40)) ([1438627](https://github.com/jpe-ansible/ansible-collection-apps/commit/1438627190cc9a6b2f14ef56e256220c3e30a684))
+
 ## [0.6.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.5.0...v0.6.0) (2026-12-24)
 
 

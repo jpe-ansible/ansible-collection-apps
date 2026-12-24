@@ -1,0 +1,59 @@
+---
+# Argument spec for the dashboard_catalog role: ansible-doc renders it, and
+# Ansible checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Build the shared service catalog the dashboards render from
+    description: >-
+      Turns the published ingress route table into one catalog entry per
+      fronted service, for the board roles to render, and exports the
+      catalog's ordering and labeling settings as facts for the roles that
+      consume them.
+    options:
+      dashboard_catalog_ingress:
+        type: list
+        elements: dict
+        description: >-
+          The published route table describing every fronted service, taken
+          from the inventory's tofu_data; falls back to an empty list when
+          the inventory publishes none.
+      dashboard_catalog_base_domain:
+        type: str
+        description: >-
+          The base domain appended to service names to build their hostnames;
+          taken from an environment variable at render time.
+      dashboard_catalog_hermes_cloud_url:
+        type: str
+        description: >-
+          An optional HTTPS URL for an extra cloud-service tile added to the
+          catalog without a health probe; an empty value omits the tile.
+        default: ''
+      dashboard_catalog_group_order:
+        type: list
+        elements: str
+        description: >-
+          The display order of service groups on the boards; groups not
+          listed sort afterwards alphabetically.
+        default:
+          - apps
+          - ai
+          - media_svc
+          - mgmt
+          - siem
+          - data
+          - nonprod
+          - other
+      dashboard_catalog_group_titles:
+        type: dict
+        description: >-
+          The human-readable display label for each group key; a group
+          missing from the map falls back to its raw key.
+        default:
+          apps: Apps
+          ai: AI
+          media_svc: Media
+          mgmt: Management
+          siem: SIEM
+          data: Data
+          nonprod: Non-Prod
+          other: Other

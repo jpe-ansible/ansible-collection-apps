@@ -1,0 +1,63 @@
+---
+# Argument spec for the homepage role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Deploy the dashboard container from the shared service catalog
+    description: >-
+      Renders the board configuration (services, settings, widgets) from the
+      shared dashboard catalog and runs the dashboard as a Docker container
+      through compose. The role never enumerates services: a service appears
+      on the board by having a route in the catalog.
+    options:
+      homepage_image:
+        type: str
+        description: The container image to run for the dashboard, pinned to a tag and digest.
+        default: >-
+          ghcr.io/gethomepage/homepage:v2.5.0@sha256:57c4a0531937889c0b968b120fe9c2560bbe036b5c9e18c49a9e2479de9975d1
+      homepage_container_name:
+        type: str
+        description: The name Docker gives the running container.
+        default: homepage
+      homepage_data_dir:
+        type: path
+        description: The host directory holding the compose file and the rendered configuration.
+        default: /opt/homepage
+      homepage_config_dir:
+        type: path
+        description: >-
+          The directory holding the rendered board configuration,
+          bind-mounted into the container; derived by appending a config
+          subdirectory to the data directory.
+      homepage_port:
+        type: str
+        description: >-
+          The host port published for the dashboard web interface; taken from
+          the published inventory's service-port table, which must define it.
+      homepage_direct_probe_host_port:
+        type: str
+        description: >-
+          The host and port of the dashboard's own probe URL as published by
+          the shared service catalog, so the container accepts unauthenticated
+          status checks; empty when the catalog carries no probe for it.
+      homepage_allowed_hosts:
+        type: str
+        description: >-
+          The comma-separated list of Host headers the container answers;
+          assembled at render time from the public subdomain environment
+          variable, the target's inventory name with the published port, and
+          the direct probe authority.
+      homepage_title:
+        type: str
+        description: The title displayed at the top of the board.
+        default: Homelab
+      homepage_site_monitor_enabled:
+        type: bool
+        description: >-
+          Whether rendered tiles carry a status check that periodically probes
+          each service's probe URL.
+        default: true
+      homepage_site_monitor_interval:
+        type: int
+        description: Seconds between status probes for monitored tiles.
+        default: 60
