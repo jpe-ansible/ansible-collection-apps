@@ -2,9 +2,19 @@
 collections:
   - name: community.docker
     version: "5.4.2"
+  - name: ansible.utils
+    version: "6.1.1"
+  - name: community.general
+    version: "14.1.0"
+  - name: https://github.com/jpe-ansible/ansible-nautobot.git
+    type: git
+    version: v0
   - name: https://github.com/jpe-ansible/homelab-contracts.git#/ansible/
     type: git
     version: v5
   - name: https://github.com/jpe-ansible/ansible-collection-platform.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/ansible-youtrack.git
     type: git
     version: v0

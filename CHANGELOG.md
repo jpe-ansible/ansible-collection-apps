@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.2.0...v0.3.0) (2026-12-24)
+
+
+### Features
+
+* **nautobot:** add the role from ansible-proxmox-apps ([#27](https://github.com/jpe-ansible/ansible-collection-apps/issues/27)) ([6ec46c7](https://github.com/jpe-ansible/ansible-collection-apps/commit/6ec46c7ed5b4b035ed80d8f5a27be994cc247a26))
+* **youtrack:** add the role from ansible-proxmox-apps ([#24](https://github.com/jpe-ansible/ansible-collection-apps/issues/24)) ([0232d54](https://github.com/jpe-ansible/ansible-collection-apps/commit/0232d5407cabaa96be0f5e9e31072c0a3d1ac6ef))
+
 ## [0.2.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.1.4...v0.2.0) (2026-12-23)
 
 
