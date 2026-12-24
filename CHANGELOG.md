@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.3.0...v0.4.0) (2026-12-24)
+
+
+### Features
+
+* **youtrack:** share tags and saved searches with other accounts ([#29](https://github.com/jpe-ansible/ansible-collection-apps/issues/29)) ([ba31af6](https://github.com/jpe-ansible/ansible-collection-apps/commit/ba31af69b9fcc18546a032f03bc64dfe21e699e7))
+
 ## [0.3.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.2.0...v0.3.0) (2026-12-24)
 
 
