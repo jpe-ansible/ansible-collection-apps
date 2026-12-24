@@ -1,0 +1,164 @@
+---
+# Argument spec for the n8n_docker role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Deploy the n8n workflow engine container backed by the shared database cluster
+    description: >-
+      Runs the n8n workflow engine as a single application container through
+      Docker Compose against the shared database cluster, so workflow
+      definitions, stored credentials and execution history inherit the
+      cluster's backups. The role renders the compose file with the
+      credential-encryption key from the secret store, waits for the web
+      interface to answer, creates the instance owner on first run, and
+      seeds a minimal example workflow. No database service runs in this
+      stack.
+    options:
+      n8n_docker_app_image:
+        type: str
+        description: The application container image, pinned to a tag.
+        default: n8nio/n8n:3.7.1
+      n8n_docker_container_name:
+        type: str
+        description: The name Docker gives the running container.
+        default: n8n
+      n8n_docker_data_dir:
+        type: path
+        description: The host directory holding the compose file, the application home and the seed workflow.
+        default: /opt/n8n
+      n8n_docker_app_data_dir:
+        type: path
+        description: >-
+          The host directory holding the application home (runtime files
+          only), bind-mounted into the container; derived by appending a data
+          subdirectory to the data directory.
+      n8n_docker_seed_dir:
+        type: path
+        description: >-
+          The directory holding the seed workflow, visible inside the
+          container under the mounted application home; derived by appending
+          a seed subdirectory to the application home.
+      n8n_docker_app_internal_data:
+        type: path
+        description: The container-internal path of the application home, per the image contract.
+        default: /home/node/.n8n
+      n8n_docker_app_uid:
+        type: int
+        description: >-
+          The user id that owns the bind-mounted application home; the
+          application runs as this id and cannot chown its own home.
+        default: 1000
+      n8n_docker_app_gid:
+        type: int
+        description: The group id that owns the bind-mounted application home.
+        default: 1000
+      n8n_docker_app_service:
+        type: str
+        description: The compose service name of the application container.
+        default: n8n
+      n8n_docker_db_name:
+        type: str
+        description: The name of the application database on the shared cluster.
+        default: n8n
+      n8n_docker_db_user:
+        type: str
+        description: The login role the application connects to the shared cluster with.
+        default: n8n
+        no_log: true
+      n8n_docker_db_host:
+        type: str
+        description: >-
+          The host of the shared database cluster, assembled at render time
+          from the inventory's tofu_data domain and overridden per group so
+          it tracks the cluster's primary.
+      n8n_docker_restart_policy:
+        type: str
+        description: >-
+          The compose restart policy of the application container; also
+          absorbs a database blip by restarting until the cluster answers.
+        default: unless-stopped
+      n8n_docker_subdomain:
+        type: str
+        description: >-
+          The public subdomain the application is fronted under, taken from
+          the public-subdomain environment variable at render time; the role
+          fails when it is empty.
+      n8n_docker_fqdn:
+        type: str
+        description: >-
+          The public hostname of the application, assembled at render time
+          by prefixing the application name to the public subdomain.
+      n8n_docker_web_port:
+        type: str
+        description: >-
+          The host port published for the web interface and used by the
+          container; taken at render time from the localhost host's published
+          tofu_data service-port table, which must define it.
+      n8n_docker_postgres_port:
+        type: str
+        description: >-
+          The port of the shared database cluster, taken at render time from
+          the localhost host's published tofu_data service-port table, which
+          must define it.
+      n8n_docker_llm_base_url:
+        type: str
+        description: >-
+          The model router endpoint handed to the seed workflow through the
+          container environment; assembled at render time from the
+          inventory's ingress_domain.
+      n8n_docker_llm_api_key:
+        type: str
+        description: >-
+          The model router key handed to the seed workflow through the
+          container environment; read at render time from the apps secret
+          field in bao_apps_secrets, which must carry it.
+        no_log: true
+      n8n_docker_seed_model:
+        type: str
+        description: The model router name the seed workflow calls.
+        default: small
+      n8n_docker_db_password:
+        type: str
+        description: >-
+          The database login password, taken from the deployment environment
+          at render time; the role fails when it is empty.
+        no_log: true
+      n8n_docker_owner_email:
+        type: str
+        description: >-
+          The login email of the instance owner, taken from the deployment
+          environment at render time with a placeholder fallback.
+      n8n_docker_owner_password:
+        type: str
+        description: >-
+          The login password of the instance owner, taken from the deployment
+          environment at render time; the role fails when it is unset.
+        no_log: true
+      n8n_docker_owner_firstname:
+        type: str
+        description: The first name recorded for the instance owner on first-run setup.
+        default: Homelab
+      n8n_docker_owner_lastname:
+        type: str
+        description: The last name recorded for the instance owner on first-run setup.
+        default: Admin
+      n8n_docker_encryption_key:
+        type: str
+        description: >-
+          The key that encrypts every credential stored in the database,
+          supplied from the secret store; the role refuses to deploy with an
+          empty value, and the value must not change for an existing install
+          because it is part of the backup.
+        default: ''
+        no_log: true
+      n8n_docker_encryption_key_path:
+        type: path
+        description: >-
+          The on-guest file the stored key is rendered to, derived by
+          appending the key filename to the data directory.
+      n8n_docker_seed_workflow:
+        type: bool
+        description: >-
+          Whether to install and import a minimal example workflow on the
+          first run.
+        default: true
