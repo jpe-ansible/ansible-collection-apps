@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.7.0...v0.8.0) (2026-12-24)
+
+
+### Features
+
+* **agent:** qwen-code-local run j-2e05f93cfb7f1aa2 ([1692cdb](https://github.com/jpe-ansible/ansible-collection-apps/commit/1692cdb0baa3e5dce0324d14f318d24497c19555))
+* **agent:** qwen-code-local run j-dbeca72eb8a317fc ([29bee99](https://github.com/jpe-ansible/ansible-collection-apps/commit/29bee99c1187cb3b2197bbf144be4c42474a69c9))
+* describe the arguments of mailpit_docker and static_site and idrac_kvm_docker ([#44](https://github.com/jpe-ansible/ansible-collection-apps/issues/44)) ([1692cdb](https://github.com/jpe-ansible/ansible-collection-apps/commit/1692cdb0baa3e5dce0324d14f318d24497c19555))
+* describe the arguments of n8n_docker ([#46](https://github.com/jpe-ansible/ansible-collection-apps/issues/46)) ([29bee99](https://github.com/jpe-ansible/ansible-collection-apps/commit/29bee99c1187cb3b2197bbf144be4c42474a69c9))
+
 ## [0.7.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.6.0...v0.7.0) (2026-12-24)
 
 
