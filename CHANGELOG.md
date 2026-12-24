@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.4.0...v0.5.0) (2026-12-24)
+
+
+### Features
+
+* **zammad:** let the ticket clerk read named groups without writing ([#32](https://github.com/jpe-ansible/ansible-collection-apps/issues/32)) ([9578739](https://github.com/jpe-ansible/ansible-collection-apps/commit/95787399c8a7eacf521f7c4dd9c19a045ce9a4d7))
+
 ## [0.4.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.3.0...v0.4.0) (2026-12-24)
 
 
