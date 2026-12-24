@@ -46,6 +46,7 @@ jobs:
       - name: Run the Nautobot seed and render plays
         env:
           ANSIBLE_COLLECTIONS_PATH: .ansible/collections
+          ANSIBLE_ROLES_PATH: roles
           PROXMOX_SUBDOMAIN: example.invalid
         run: >-
           uvx --from ansible-core --with jmespath ansible-playbook -i localhost, -c local
@@ -53,6 +54,14 @@ jobs:
           tests/nautobot_seed/verify_seed_bundle.yml
           tests/nautobot_seed/verify_empty_array_guard.yml
           tests/template_render/verify/nautobot_allowed_hosts.yml
+          tests/dashboard_catalog/test_catalog.yml
+          tests/dashboard_catalog/test_llm_probe_path.yml
+          tests/template_render/verify/glance_pages.yml
+          tests/template_render/verify/glance_theme.yml
+          tests/template_render/verify/homepage_allowed_hosts.yml
+          tests/template_render/verify/homepage_retired_unit.yml
+          tests/template_render/verify/wall_clickhouse_feed.yml
+          tests/template_render/verify/wall_prometheus_host.yml
 
   gate:
     needs: [ci, role-tests]
