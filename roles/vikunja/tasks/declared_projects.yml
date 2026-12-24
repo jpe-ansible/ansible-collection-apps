@@ -1,0 +1,214 @@
+---
+# Reconciles vikunja_declared_projects: renames a project given by id, creates
+# a missing one, and never deletes, moves or archives. Every call runs in the
+# surviving session of the catalog walk (agent_project_catalog.yml), which
+# belongs to the last of vikunja_operator_share_owner_usernames.
+- name: Reconcile the declared Vikunja projects
+  vars:
+    # Evaluated at each use, so it follows every update of the catalog. Saved
+    # filters are listed as projects with a negative id and are left out.
+    vikunja_declared_projects_owned: >-
+      {{ [{'parent_project_id': 0}]
+         | product(vikunja_agent_project_catalog
+                   | selectattr('owner.username', 'defined')
+                   | selectattr('owner.username', 'equalto', vikunja_declared_projects_owner_username)
+                   | selectattr('id', 'gt', 0))
+         | map('combine') | list }}
+    vikunja_declared_projects_with_id: >-
+      {{ vikunja_declared_projects | selectattr('id', 'defined') | list }}
+    vikunja_declared_projects_without_id: >-
+      {{ vikunja_declared_projects | rejectattr('id', 'defined') | list }}
+  block:
+    - name: Require the catalog session to belong to the declared projects' owner
+      ansible.builtin.assert:
+        that:
+          - vikunja_declared_projects_owner_username == vikunja_operator_share_owner_usernames | last
+          - >-
+            vikunja_project_share_owner_password_map.get(vikunja_declared_projects_owner_username, '')
+            | default('', true) | length > 0
+        fail_msg: >-
+          vikunja_declared_projects_owner_username must be the last entry of
+          vikunja_operator_share_owner_usernames and hold a resolvable credential.
+        quiet: true
+
+    - name: Require a title on every declared project
+      ansible.builtin.assert:
+        that: vikunja_declared_projects_untitled | length == 0
+        fail_msg: >-
+          Declared projects without a non-empty string as title:
+          {{ vikunja_declared_projects_untitled }}
+        quiet: true
+      vars:
+        vikunja_declared_projects_untitled: >-
+          {{ (vikunja_declared_projects | rejectattr('title', 'defined') | list)
+             + (vikunja_declared_projects | selectattr('title', 'defined')
+                | rejectattr('title', 'string') | list)
+             + (vikunja_declared_projects | selectattr('title', 'defined')
+                | selectattr('title', 'string')
+                | rejectattr('title', 'search', '[^ ]') | list) }}
+
+    - name: Require unique titles and ids, and ids that belong to the owner
+      ansible.builtin.assert:
+        that:
+          - vikunja_declared_projects_repeated_titles | length == 0
+          - vikunja_declared_projects_repeated_ids | length == 0
+          - vikunja_declared_projects_foreign_ids | length == 0
+        fail_msg: >-
+          Faulty vikunja_declared_projects.
+          Titles given twice: {{ vikunja_declared_projects_repeated_titles }}.
+          Ids given twice: {{ vikunja_declared_projects_repeated_ids }}.
+          Ids or parent ids that are no project of
+          {{ vikunja_declared_projects_owner_username }}:
+          {{ vikunja_declared_projects_foreign_ids }}.
+        quiet: true
+      vars:
+        vikunja_declared_projects_repeated_titles: >-
+          {{ vikunja_declared_projects | groupby('title', case_sensitive=true)
+             | selectattr('1.1', 'defined') | map(attribute='0') | list }}
+        vikunja_declared_projects_repeated_ids: >-
+          {{ vikunja_declared_projects_with_id | groupby('id')
+             | selectattr('1.1', 'defined') | map(attribute='0') | list }}
+        vikunja_declared_projects_foreign_ids: >-
+          {{ ((vikunja_declared_projects_with_id | map(attribute='id') | map('int') | list)
+              + (vikunja_declared_projects | selectattr('parent_project_id', 'defined')
+                 | map(attribute='parent_project_id') | map('int')
+                 | reject('equalto', 0) | list))
+             | difference(vikunja_declared_projects_owned | map(attribute='id') | list) }}
+
+    - name: Require each title for an id to be free under the same parent
+      ansible.builtin.assert:
+        that: >-
+          vikunja_declared_projects_owned
+          | rejectattr('id', 'equalto', vikunja_declared_project.id | int)
+          | selectattr('title', 'equalto', vikunja_declared_project.title)
+          | selectattr('parent_project_id', 'equalto', vikunja_declared_project_parent | int)
+          | list | length == 0
+        fail_msg: >-
+          Project {{ vikunja_declared_project.id }} cannot get the title
+          "{{ vikunja_declared_project.title }}": another project under the
+          same parent has it.
+        quiet: true
+      vars:
+        vikunja_declared_project_parent: >-
+          {{ vikunja_declared_projects_owned
+             | selectattr('id', 'equalto', vikunja_declared_project.id | int)
+             | map(attribute='parent_project_id') | first }}
+      loop: "{{ vikunja_declared_projects_with_id }}"
+      loop_control:
+        loop_var: vikunja_declared_project
+        label: "{{ vikunja_declared_project.title }}"
+
+    - name: Read each declared project whose title differs
+      ansible.builtin.uri:
+        url: "http://localhost:{{ vikunja_port }}/api/v1/projects/{{ vikunja_declared_project.id }}"
+        method: GET
+        headers:
+          Authorization: "Bearer {{ vikunja_catalog_login.json.token }}"
+        status_code: [200]
+        timeout: "{{ vikunja_api_timeout }}"
+      register: vikunja_declared_projects_read
+      loop: "{{ vikunja_declared_projects_with_id }}"
+      loop_control:
+        loop_var: vikunja_declared_project
+        label: "{{ vikunja_declared_project.title }}"
+      when: >-
+        vikunja_declared_projects_owned
+        | selectattr('id', 'equalto', vikunja_declared_project.id | int)
+        | map(attribute='title') | first != vikunja_declared_project.title
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    # The API overwrites every field that the request leaves out, so the body
+    # is the complete record with only the title replaced.
+    - name: Rename each declared project whose title differs
+      ansible.builtin.uri:
+        url: "http://localhost:{{ vikunja_port }}/api/v1/projects/{{ vikunja_declared_read.json.id }}"
+        method: POST
+        headers:
+          Authorization: "Bearer {{ vikunja_catalog_login.json.token }}"
+        body_format: json
+        body: >-
+          {{ vikunja_declared_read.json
+             | combine({'title': vikunja_declared_read.vikunja_declared_project.title}) }}
+        status_code: [200]
+        timeout: "{{ vikunja_api_timeout }}"
+      loop: "{{ vikunja_declared_projects_read.results | rejectattr('skipped', 'defined') | list }}"
+      loop_control:
+        loop_var: vikunja_declared_read
+        label: "{{ vikunja_declared_read.vikunja_declared_project.title }}"
+      changed_when: true
+      no_log: true
+
+    # Runs before the create step, which must see a title that a rename frees.
+    - name: Put the declared titles into the project catalog
+      ansible.builtin.set_fact:
+        vikunja_agent_project_catalog: >-
+          {{ (vikunja_agent_project_catalog
+              | rejectattr('id', 'equalto', vikunja_declared_project.id | int) | list)
+             + (vikunja_agent_project_catalog
+                | selectattr('id', 'equalto', vikunja_declared_project.id | int)
+                | map('combine', {'title': vikunja_declared_project.title}) | list) }}
+      loop: "{{ vikunja_declared_projects_with_id }}"
+      loop_control:
+        loop_var: vikunja_declared_project
+        label: "{{ vikunja_declared_project.title }}"
+      no_log: true
+
+    - name: Create each declared project that is missing under its parent
+      ansible.builtin.uri:
+        url: "http://localhost:{{ vikunja_port }}/api/v1/projects"
+        method: PUT
+        headers:
+          Authorization: "Bearer {{ vikunja_catalog_login.json.token }}"
+        body_format: json
+        body:
+          title: "{{ vikunja_declared_project.title }}"
+          parent_project_id: "{{ vikunja_declared_project.parent_project_id | default(0, true) | int }}"
+        status_code: [200, 201]
+        timeout: "{{ vikunja_api_timeout }}"
+      register: vikunja_declared_projects_created
+      loop: "{{ vikunja_declared_projects_without_id }}"
+      loop_control:
+        loop_var: vikunja_declared_project
+        label: "{{ vikunja_declared_project.title }}"
+      when: >-
+        vikunja_declared_projects_owned
+        | selectattr('title', 'equalto', vikunja_declared_project.title)
+        | selectattr('parent_project_id', 'equalto',
+                     vikunja_declared_project.parent_project_id | default(0, true) | int)
+        | list | length == 0
+      changed_when: true
+      no_log: true
+
+    # The later share steps select by owner.username, so it is always set.
+    - name: Add the created projects to the project catalog
+      ansible.builtin.set_fact:
+        vikunja_agent_project_catalog: >-
+          {{ vikunja_agent_project_catalog
+             + (vikunja_declared_projects_created.results
+                | rejectattr('skipped', 'defined') | map(attribute='json')
+                | map('combine', {'owner': {'username': vikunja_declared_projects_owner_username}},
+                      recursive=true) | list) }}
+      no_log: true
+
+    - name: Register the id of every declared project
+      ansible.builtin.set_fact:
+        vikunja_declared_project_ids: >-
+          {{ (vikunja_declared_project_ids | default({}))
+             | combine({vikunja_declared_project.title:
+                 (vikunja_declared_project.id
+                  if vikunja_declared_project.id is defined
+                  else (vikunja_declared_projects_owned
+                        | selectattr('title', 'equalto', vikunja_declared_project.title)
+                        | selectattr('parent_project_id', 'equalto',
+                                     vikunja_declared_project.parent_project_id | default(0, true) | int)
+                        | map(attribute='id') | first)) | int}) }}
+      loop: "{{ vikunja_declared_projects }}"
+      loop_control:
+        loop_var: vikunja_declared_project
+        label: "{{ vikunja_declared_project.title }}"
+
+    - name: Show the ids of the declared projects
+      ansible.builtin.debug:
+        var: vikunja_declared_project_ids

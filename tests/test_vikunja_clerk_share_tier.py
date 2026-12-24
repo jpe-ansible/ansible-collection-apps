@@ -151,7 +151,10 @@ def test_enabled_role_reconcile_is_between_user_creation_and_mcp_tokens_and_skip
     reconcile = main[shares]
 
     assert catalog == users + 1
-    assert shares == catalog + 1
+    assert names[catalog + 1 : shares] == [
+        "Reconcile the declared Vikunja project list",
+        "Note declared projects are not evaluated in check mode",
+    ]
     assert tokens == shares + 1
     assert "vikunja_agent_roles_active | length > 0" in reconcile["when"]
     assert "not ansible_check_mode" in reconcile["when"]

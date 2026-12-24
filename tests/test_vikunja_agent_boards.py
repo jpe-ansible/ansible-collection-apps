@@ -227,11 +227,11 @@ def test_agent_board_tags_reach_each_dynamic_include_in_both_paths():
     main = _tasks_of(ROOT / "roles/vikunja/tasks/main.yml")
     catalog = next(task for task in main if _include_file(task) == "agent_project_catalog.yml")
     boards = next(task for task in main if _include_file(task) == "agent_boards.yml")
-    assert _apply_tags(catalog) == ["vikunja_agent_access", "vikunja_agent_boards"]
+    assert _apply_tags(catalog) == ["vikunja_agent_access", "vikunja_agent_boards", "vikunja_declared_projects"]
     assert _apply_tags(boards) == ["vikunja_agent_boards"]
 
     expected = {
-        "agent_project_catalog.yml": ["vikunja_agent_access", "vikunja_agent_boards"],
+        "agent_project_catalog.yml": ["vikunja_agent_access", "vikunja_agent_boards", "vikunja_declared_projects"],
         "agent_boards.yml": ["vikunja_agent_boards"],
         "agent_board_one.yml": ["vikunja_agent_boards"],
     }
