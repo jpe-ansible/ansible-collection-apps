@@ -1,0 +1,166 @@
+---
+# Argument spec for the leantime role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Deploy the project-management application natively, with a local database and daily backups
+    description: >-
+      Stages and checksum-verifies the release tarball on the controller,
+      extracts it on the target, serves it through the web server and the PHP
+      runtime against a local database server, wires sign-in through an
+      OpenID Connect provider, and installs a daily database backup timer.
+    options:
+      leantime_version:
+        type: str
+        description: The release version to install.
+        default: "3.18.0"
+      leantime_release_tarball:
+        type: str
+        description: >-
+          The release archive file name; derived by embedding the version in
+          the upstream release asset name.
+      leantime_release_tarball_url:
+        type: str
+        description: >-
+          The download URL of the release archive; derived from the version
+          and the archive file name at the project's release location.
+      leantime_release_api_url:
+        type: str
+        description: >-
+          The release API URL the controller reads the archive's checksum
+          from at staging time; derived from the version.
+      leantime_php_versions:
+        type: dict
+        description: >-
+          The PHP line per distribution release, so the PHP-FPM socket and
+          the package names follow the target's distribution.
+        default:
+          bookworm: "8.2"
+          trixie: "8.4"
+      leantime_php_version:
+        type: str
+        description: >-
+          The PHP line for the target; derived by looking the target's
+          distribution release up in the version map above.
+      leantime_user:
+        type: str
+        description: The system account that owns the writable application state.
+        default: www-data
+      leantime_group:
+        type: str
+        description: The group that owns the writable application state.
+        default: www-data
+      leantime_install_dir:
+        type: path
+        description: The directory the release is extracted into.
+        default: /opt/leantime
+      leantime_web_root:
+        type: path
+        description: >-
+          The document root the web server serves; derived by appending the
+          public directory to the install directory.
+      leantime_config_dir:
+        type: path
+        description: The directory holding the backup client credentials file.
+        default: /etc/leantime
+      leantime_marker_file:
+        type: path
+        description: >-
+          The file recording the version installed on the target; derived by
+          appending a marker file name to the install directory.
+      leantime_port:
+        type: str
+        description: >-
+          The port the web server listens on; taken from the published
+          inventory's service-port table, which must define it.
+      leantime_public_url:
+        type: str
+        description: >-
+          The public base URL the application builds links, cookies and the
+          sign-in callback from; assembled at render time from the published
+          subdomain environment variable.
+      leantime_db_host:
+        type: str
+        description: The database host the application connects to.
+        default: localhost
+      leantime_db_port:
+        type: int
+        description: The port of the database server.
+        default: 3306
+      leantime_db_name:
+        type: str
+        description: The name of the application database.
+        default: leantime
+      leantime_db_user:
+        type: str
+        description: >-
+          The database account the application connects with; the role
+          creates it, and the backup client reads it from the credentials
+          file.
+        default: leantime
+      leantime_db_password:
+        type: str
+        no_log: true
+        description: >-
+          The password of the database account; taken from an environment
+          variable at render time.
+      leantime_session_password:
+        type: str
+        no_log: true
+        description: >-
+          The session-signing password of the application; taken from an
+          environment variable at render time.
+      leantime_oidc_provider_url:
+        type: str
+        description: >-
+          The issuer URL of the OpenID Connect provider; derived at render
+          time from the inventory's sign-in host name and the published
+          subdomain environment variable.
+      leantime_oidc_client_id:
+        type: str
+        description: The client identifier registered with the provider.
+        default: leantime
+      leantime_oidc_client_secret:
+        type: str
+        no_log: true
+        description: >-
+          The client secret registered with the provider; taken from an
+          environment variable at render time.
+      leantime_oidc_create_user:
+        type: bool
+        description: >-
+          Whether accounts that do not exist yet may be created at sign-in;
+          when false, only existing accounts matched by email may sign in.
+        default: false
+      leantime_allow_telemetry:
+        type: bool
+        description: Whether the application may send its usage summary upstream.
+        default: false
+      leantime_db_backup_path:
+        type: str
+        description: >-
+          The directory the application writes database backups to, relative
+          to the install directory.
+        default: "backupdb/"
+      leantime_backup_dir:
+        type: path
+        description: >-
+          The directory the daily backup writes dumps into; derived by joining
+          the install directory with the backup path.
+      leantime_backup_option_file:
+        type: path
+        description: >-
+          The root-only credentials file the backup client reads; derived by
+          appending the file name to the configuration directory.
+      leantime_backup_on_calendar:
+        type: str
+        description: The calendar expression scheduling the daily backup.
+        default: "*-*-* 02:30:00"
+      leantime_backup_randomized_delay_sec:
+        type: int
+        description: The randomized delay added to the backup timer to spread load on the host.
+        default: 600
+      leantime_backup_retention_days:
+        type: int
+        description: How many days of database dumps to keep before older ones are pruned.
+        default: 14

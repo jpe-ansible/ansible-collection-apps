@@ -1,0 +1,73 @@
+---
+# Argument spec for the phpipam role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Deploy the IP address management stack as Docker containers
+    description: >-
+      Renders the compose file for the web, cron and database containers of
+      the IP address management stack, then deploys it with docker compose
+      and waits for the web interface to answer.
+    options:
+      phpipam_www_image:
+        type: str
+        description: The container image for the web application, pinned to a tag and digest.
+        default: phpipam/phpipam-www:v1.9.4@sha256:9e5c55237188d3321bb2ac0e1d192a3b98367ff79744e3abdb011d2c5ca7a583
+      phpipam_cron_image:
+        type: str
+        description: The container image for the scheduled-jobs container, pinned to a tag and digest.
+        default: phpipam/phpipam-cron:v1.9.4@sha256:6c238a78b4d80844206a0f4edb7d5b5bb43e718a3a7b730fd38e44408dd3e0ab
+      phpipam_mariadb_image:
+        type: str
+        description: The container image for the database server, pinned to a tag and digest.
+        default: mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
+      phpipam_container_name:
+        type: str
+        description: The name Docker gives the web container.
+        default: phpipam
+      phpipam_data_dir:
+        type: path
+        description: The host directory holding the compose file and the database data.
+        default: /opt/phpipam
+      phpipam_mariadb_data_dir:
+        type: path
+        description: >-
+          The host directory holding the database data; derived by appending
+          a subdirectory to the data directory.
+      phpipam_db_host:
+        type: str
+        description: >-
+          The database host the application containers connect to; it must
+          match the compose service name of the database container.
+        default: db
+      phpipam_db_name:
+        type: str
+        description: The name of the application database.
+        default: phpipam
+      phpipam_db_user:
+        type: str
+        description: The database account the application containers connect with.
+        default: phpipam
+      phpipam_storage_driver:
+        type: str
+        description: >-
+          The storage driver the Docker daemon is configured with; passed to
+          the shared Docker engine role this role depends on.
+        default: fuse-overlayfs
+      phpipam_port:
+        type: str
+        description: >-
+          The host port published for the web interface; taken from the
+          published inventory's service-port table, which must define it.
+      phpipam_db_password:
+        type: str
+        no_log: true
+        description: >-
+          The password of the application database account; taken from an
+          environment variable at render time.
+      phpipam_db_root_password:
+        type: str
+        no_log: true
+        description: >-
+          The root password of the database server; taken from an environment
+          variable at render time.
