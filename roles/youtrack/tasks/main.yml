@@ -314,11 +314,24 @@
     headers:
       X-Vault-Token: "{{ youtrack_openbao_token }}"
     ca_path: "{{ openbao_ca_path }}"
+    status_code: [200, 404]
   register: youtrack_agent_write_token_read
   changed_when: false
   check_mode: false
   when: youtrack_agent_write_sharing_declared | length > 0
   no_log: true
+
+- name: Require the write account's token
+  ansible.builtin.assert:
+    that:
+      - >-
+        (youtrack_agent_write_token_read.json | default({}, true)).get('data', {}).get('data', {})
+          .get(youtrack_agent_write_openbao_field, '') | string | trim | length > 0
+    fail_msg: >-
+      {{ youtrack_agent_write_openbao_mount }}/{{ youtrack_agent_write_openbao_path }} has no
+      {{ youtrack_agent_write_openbao_field }}, which youtrack_agent_write_sharing_declared needs.
+    quiet: true
+  when: youtrack_agent_write_sharing_declared | length > 0
 
 - name: Share the declared YouTrack tags and saved searches that the write account owns
   ansible.builtin.include_role:
