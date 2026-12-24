@@ -134,10 +134,32 @@
   ansible.builtin.include_tasks:
     file: agent_project_catalog.yml
     apply:
-      tags: [vikunja_agent_access, vikunja_agent_boards]
+      tags: [vikunja_agent_access, vikunja_agent_boards, vikunja_declared_projects]
   when:
     - not ansible_check_mode
-  tags: [vikunja_agent_access, vikunja_agent_boards]
+  tags: [vikunja_agent_access, vikunja_agent_boards, vikunja_declared_projects]
+
+# Runs before every share step, so those see the declared titles and projects.
+- name: Reconcile the declared Vikunja project list
+  ansible.builtin.include_tasks:
+    file: declared_projects.yml
+    apply:
+      tags: [vikunja_agent_access, vikunja_declared_projects]
+  when:
+    - vikunja_declared_projects | length > 0
+    - not ansible_check_mode
+  tags: [vikunja_agent_access, vikunja_declared_projects]
+
+- name: Note declared projects are not evaluated in check mode
+  ansible.builtin.debug:
+    msg: >-
+      The declared projects are skipped in check mode (ansible.builtin.uri does
+      not support it). Run without --check to reconcile them:
+      {{ vikunja_declared_projects | map(attribute='title', default='(no title)') | join(', ') }}
+  when:
+    - vikunja_declared_projects | length > 0
+    - ansible_check_mode
+  tags: [vikunja_agent_access, vikunja_declared_projects]
 
 # Keep the role's direct shares aligned with its declared project/right map.
 # This runs after users exist and before MCP token verification uses them.
