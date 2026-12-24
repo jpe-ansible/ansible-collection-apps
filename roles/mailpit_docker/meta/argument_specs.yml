@@ -1,0 +1,70 @@
+---
+# Argument spec for the mailpit_docker role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Deploy Mailpit SMTP relay as a Docker container
+    description: >-
+      Runs the Mailpit test mail server as a Docker container through compose,
+      publishing the SMTP submission and web interface ports and relaying
+      messages to an upstream SMTP server configured from the environment.
+    options:
+      mailpit_docker_image:
+        type: str
+        description: The container image to run for the test mail server, pinned to a tag.
+        default: axllent/mailpit:v1.35.1
+      mailpit_docker_container_name:
+        type: str
+        description: The name Docker gives the running container.
+        default: mailpit
+      mailpit_docker_smtp_port:
+        type: int
+        description: >-
+          The host port published for SMTP submission; the container's SMTP
+          port is mapped to it.
+        default: 1025
+      mailpit_docker_web_port:
+        type: int
+        description: >-
+          The host port published for the web interface, which the role's
+          health checks probe after the deploy.
+        default: 8025
+      mailpit_docker_data_dir:
+        type: path
+        description: >-
+          The host directory holding the compose file, with a data
+          subdirectory bind-mounted into the container as its message store.
+        default: /opt/mailpit
+      mailpit_docker_relay_starttls:
+        type: bool
+        description: Whether the relay connection to the upstream server negotiates STARTTLS.
+        default: true
+      mailpit_docker_relay_all:
+        type: bool
+        description: Whether every message is relayed to the upstream SMTP server.
+        default: false
+      mailpit_docker_relay_host:
+        type: str
+        description: >-
+          The upstream SMTP server the relay forwards to; read from the
+          MAILPIT_RELAY_HOST environment variable, empty when it is unset.
+        no_log: true
+      mailpit_docker_relay_port:
+        type: int
+        description: >-
+          The port of the upstream SMTP server; read from the
+          MAILPIT_RELAY_PORT environment variable, falling back to 587 when
+          it is unset.
+      mailpit_docker_relay_username:
+        type: str
+        description: >-
+          The account the relay authenticates to the upstream server with;
+          read from the MAILPIT_RELAY_USERNAME environment variable, empty
+          when it is unset.
+        no_log: true
+      mailpit_docker_relay_password:
+        type: str
+        description: >-
+          The password for the relay account; read from the
+          MAILPIT_RELAY_PASSWORD environment variable, empty when it is unset.
+        no_log: true
