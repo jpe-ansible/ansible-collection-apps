@@ -1,0 +1,103 @@
+---
+# Argument spec for the static_site role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Serve a directory of static files over plain HTTP with nginx
+    description: >-
+      Installs nginx from the distro repository, writes a single plain-HTTP
+      vhost, and mirrors the document root from a control-node directory.
+      TLS terminates upstream at the reverse proxy, so the role never touches
+      certificates or port 443.
+    options:
+      static_site_source_dir:
+        type: path
+        required: true
+        description: >-
+          The control-node directory whose contents are mirrored into the
+          document root; it has no default because site content is supplied
+          at converge time and never committed.
+      static_site_root:
+        type: path
+        description: The document root on the target host; the synced content is mirrored here.
+        default: /var/www/static-site
+      static_site_port:
+        type: int
+        description: >-
+          The plain-HTTP port the vhost listens on; the reverse proxy in
+          front of the host terminates TLS and forwards here.
+        default: 80
+      static_site_server_name:
+        type: str
+        description: >-
+          The nginx server name the vhost answers for; the catch-all default
+          answers whatever Host header the proxy forwards.
+        default: "_"
+      static_site_vhost_name:
+        type: str
+        description: >-
+          The vhost filename stem under sites-available, symlinked into
+          sites-enabled; change it only when hosting more than one site here.
+        default: static-site
+      static_site_index:
+        type: str
+        description: >-
+          The directory index served for /, and the fallback returned for
+          unknown paths so a single-page app's own router resolves them.
+        default: index.html
+      static_site_error_page:
+        type: str
+        description: >-
+          The custom error document, used only when it exists at the root of
+          the synced content; otherwise nginx's built-in error page is used.
+        default: 404.html
+      static_site_asset_extensions:
+        type: list
+        elements: str
+        description: >-
+          The response extensions served strictly from disk, so a missing
+          asset returns a real 404 instead of the index shell.
+        default:
+          - css
+          - js
+          - mjs
+          - json
+          - map
+          - svg
+          - woff
+          - woff2
+          - ttf
+          - eot
+          - ico
+          - png
+          - jpg
+          - jpeg
+          - gif
+          - webp
+          - avif
+      static_site_gzip_types:
+        type: list
+        elements: str
+        description: >-
+          The response types compressed on the wire; text/html is compressed
+          unconditionally by nginx and must not be listed here.
+        default:
+          - text/plain
+          - text/css
+          - text/javascript
+          - text/xml
+          - application/javascript
+          - application/json
+          - application/xml
+          - application/rss+xml
+          - image/svg+xml
+      static_site_gzip_min_length:
+        type: int
+        description: The smallest response worth compressing, in bytes.
+        default: 1024
+      static_site_manage_service:
+        type: bool
+        description: >-
+          Whether the web service is ensured running and enabled; when false
+          the role renders the configuration and leaves the service alone.
+        default: true
