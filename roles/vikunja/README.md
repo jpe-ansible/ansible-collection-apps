@@ -64,6 +64,28 @@ logging in and listing again, runs under the `vikunja_agent_boards` tag, and
 the resolved project ids accumulate in `vikunja_agent_board_ids` for later
 roles.
 
+## Declared projects
+
+`vikunja_declared_projects` lists projects that the role keeps for
+`vikunja_declared_projects_owner_username`. It is empty by default.
+
+```yaml
+vikunja_declared_projects:
+  - title: Platform
+    id: 12
+  - title: Backups
+    parent_project_id: 12
+```
+
+An entry with `id` renames that project and leaves it where it is. An entry
+without `id` creates the project under `parent_project_id` (default 0, the top
+level) when the owner has none of that title there. The role never deletes,
+moves or archives a project. The ids land in `vikunja_declared_project_ids`,
+and the tag is `vikunja_declared_projects`.
+
+A new project changes the subtree of its parent, so add its id to every project
+allowlist that holds the parent.
+
 ## OpenHands trigger
 
 The role provisions the `openhands` bot for the hand-created trigger project:

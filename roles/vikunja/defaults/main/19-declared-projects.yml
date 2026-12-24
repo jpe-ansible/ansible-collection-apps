@@ -1,0 +1,8 @@
+---
+# Projects of the owner vikunja_declared_projects_owner_username.
+# title is required. With id, that project gets the title and stays where it
+# is. Without id, a project is created under parent_project_id (default 0, the
+# top level) when the owner has no project of that title there.
+# Nothing is deleted, moved or archived.
+vikunja_declared_projects: []
+vikunja_declared_projects_owner_username: "{{ vikunja_operator_share_owner_usernames | last }}"

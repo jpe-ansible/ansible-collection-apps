@@ -5,7 +5,7 @@
   ansible.builtin.include_tasks:
     file: project_share_owner_password_map.yml
     apply:
-      tags: [vikunja_agent_access, vikunja_agent_boards]
+      tags: [vikunja_agent_access, vikunja_agent_boards, vikunja_declared_projects]
   no_log: true
 
 - name: Start the visible Vikunja project catalog
@@ -16,7 +16,7 @@
   ansible.builtin.include_tasks:
     file: agent_catalog_owner.yml
     apply:
-      tags: [vikunja_agent_access, vikunja_agent_boards]
+      tags: [vikunja_agent_access, vikunja_agent_boards, vikunja_declared_projects]
   loop: "{{ vikunja_operator_share_owner_usernames }}"
   loop_control:
     loop_var: vikunja_catalog_owner
