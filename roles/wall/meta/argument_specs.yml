@@ -1,0 +1,134 @@
+---
+# Argument spec for the wall role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Serve the wall pages and the metrics feed gateway under nginx
+    description: >-
+      Fetches two checksum-verified release tarballs, unpacks them into
+      version-scoped directories, renders the wall configuration from the
+      shared dashboard catalog, and serves the static pages and the feed
+      gateway under nginx. The gateway proxies metric queries to the
+      metrics store and adds a read-only ClickHouse credential to the
+      proxied requests, so the browser never carries one.
+    options:
+      wall_version:
+        type: str
+        description: >-
+          The release tag of the wall's static pages; taken from an
+          inventory pin, falling back to latest.
+      wall_feed_version:
+        type: str
+        description: >-
+          The release tag of the feed gateway; taken from an inventory pin,
+          falling back to latest.
+      wall_release_base:
+        type: str
+        description: The base URL of the release channel both tarballs are fetched from.
+        default: https://github.com/dryvist
+      wall_site_asset:
+        type: str
+        description: The file name of the static pages release archive.
+        default: homelab-wall-site.tar.gz
+      wall_feed_asset:
+        type: str
+        description: The file name of the feed gateway release archive.
+        default: homelab-wall-feed-nginx.tar.gz
+      wall_home:
+        type: path
+        description: The directory holding the fetched archives and their unpack trees.
+        default: /var/lib/wall
+      wall_config_dir:
+        type: path
+        description: The directory holding the rendered wall configuration.
+        default: /etc/wall
+      wall_site_dir:
+        type: path
+        description: >-
+          The unpack directory for the static pages; derived by appending
+          the site version to a site subdirectory of the wall home.
+      wall_feed_dir:
+        type: path
+        description: >-
+          The unpack directory for the feed gateway; derived by appending
+          the feed version to a feed subdirectory of the wall home.
+      wall_port:
+        type: str
+        description: >-
+          The port nginx serves the wall on; taken from the published
+          inventory's service-port table, which must define it.
+      wall_prometheus_port:
+        type: str
+        description: >-
+          The port of the metrics store the gateway queries; taken from the
+          published inventory's service-port table, falling back to 8428.
+      wall_prometheus_host:
+        type: str
+        description: >-
+          The address of the metrics store, derived from the published
+          inventory as the container carrying the grafana tag; empty when no
+          container carries it, which the role rejects.
+      wall_clickhouse_http_port:
+        type: str
+        description: >-
+          The HTTP port of ClickHouse the gateway proxies; taken from the
+          published inventory's service-port table, which must define it.
+      wall_clickhouse_host:
+        type: str
+        description: >-
+          The address of the ClickHouse container, derived from the published
+          inventory as the container carrying the clickhouse tag; empty when
+          no container carries it, which the role rejects.
+      wall_nginx_group:
+        type: str
+        description: The group allowed to read the rendered credential include.
+        default: www-data
+      wall_clickhouse_password:
+        type: str
+        description: >-
+          The read-only ClickHouse credential the gateway adds to proxied
+          requests so the browser never carries one; taken from the fetched
+          wall secrets, empty when they carry none.
+        no_log: true
+      wall_title:
+        type: str
+        description: The title the wall page displays.
+        default: HOMELAB
+      wall_refresh_seconds:
+        type: int
+        description: Seconds between full refreshes of the wall page.
+        default: 15
+      wall_extra_nodes:
+        type: list
+        elements: dict
+        description: >-
+          Nodes shown as pending until their exporter exists; one object per
+          node carrying a name and a role label.
+        default: []
+      wall_slides:
+        type: list
+        elements: dict
+        description: >-
+          Extra rotator slides appended after the built-in ones; each entry
+          carries a slide name, a route name, and optionally a path and a
+          duration.
+        default: []
+      wall_mc8_pinned_callers:
+        type: list
+        elements: raw
+        description: >-
+          Callers kept in view without traffic on the switchboard slide;
+          each entry is an API key alias, or an object grouping the aliases
+          matching a glob under one row label.
+        default: []
+      wall_grafana_slides_enabled:
+        type: bool
+        description: >-
+          Whether the rotator carries the Grafana dashboard slides; enable
+          it only once the kiosk has a Grafana login session.
+        default: false
+      wall_grafana_base_url:
+        type: str
+        description: >-
+          The base URL of the Grafana deployment the slides link to; derived
+          from the inventory's Grafana host name and the ingress domain.

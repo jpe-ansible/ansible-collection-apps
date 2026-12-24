@@ -1,0 +1,171 @@
+---
+# Argument spec for the glance role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Serve the dashboard board rendered from the shared service catalog
+    description: >-
+      Installs the dashboard as a checksum-verified release binary and runs
+      it under systemd. It renders the board, its theme and its service
+      pages from the shared dashboard catalog: a service reaches the board
+      by having a route in the catalog. The dashboard carries no
+      authentication of its own, so the gate on its ingress route is the
+      only thing in front of it.
+    options:
+      glance_user:
+        type: str
+        description: The system account the dashboard process runs as.
+        default: glance
+      glance_home:
+        type: path
+        description: The account's home directory, holding the fetched release archive.
+        default: /var/lib/glance
+      glance_config_dir:
+        type: path
+        description: The directory holding the rendered board configuration.
+        default: /etc/glance
+      glance_bin:
+        type: path
+        description: The installed path of the dashboard binary.
+        default: /usr/local/bin/glance
+      glance_dist_dir:
+        type: path
+        description: >-
+          The unpack directory for the release archive; derived by appending
+          the version tag to a dist subdirectory of the home directory, so a
+          version bump unpacks fresh.
+      glance_version:
+        type: str
+        description: The release tag of the dashboard binary to install.
+        default: v0.8.8
+      glance_release_url:
+        type: str
+        description: >-
+          The download URL of the pinned release archive; derived by
+          substituting the version tag into the project's release download
+          path.
+      glance_release_sha256:
+        type: str
+        description: The expected SHA-256 digest of the release archive; the fetch fails on a mismatch.
+        default: "396b1ee30337afd5cac8d2e744dd449674d9691156536363096c1b92d96b291b"
+      glance_host:
+        type: str
+        description: The address the dashboard process listens on.
+        default: 0.0.0.0
+      glance_port:
+        type: str
+        description: >-
+          The port the dashboard listens on; taken from the published
+          inventory's service-port table, which must define it.
+      glance_theme_background_color:
+        type: str
+        description: The theme's background color, as an HSL hue-saturation-lightness triplet.
+        default: "210 25 4"
+      glance_theme_primary_color:
+        type: str
+        description: The theme's primary accent color, as an HSL triplet.
+        default: "174 40 51"
+      glance_theme_positive_color:
+        type: str
+        description: >-
+          The color healthy status checks render in, as an HSL triplet; kept
+          apart from the primary accent so healthy tiles stay
+          distinguishable.
+        default: "150 55 52"
+      glance_theme_negative_color:
+        type: str
+        description: The color failed status checks render in, as an HSL triplet.
+        default: "355 75 55"
+      glance_theme_contrast_multiplier:
+        type: float
+        description: A contrast lift applied to the theme colors for legibility against the dark background.
+        default: 1.2
+      glance_monitor_enabled:
+        type: bool
+        description: >-
+          Whether the service tiles render as status monitors that probe each
+          service's probe URL instead of plain bookmarks.
+        default: true
+      glance_monitor_interval:
+        type: str
+        description: The cache duration between status probes.
+        default: "1m"
+      glance_llm_profile_enabled:
+        type: bool
+        description: >-
+          Whether the board carries the optional tile listing the healthy
+          model deployments of the LLM router.
+        default: false
+      glance_llm_profile_environment_file:
+        type: path
+        description: >-
+          The environment file the unit loads to supply the tile's bearer
+          token; derived by appending an env file name to the config
+          directory.
+      glance_llm_profile_bearer_token:
+        type: str
+        description: >-
+          The bearer token the tile sends to the router; read from an
+          environment variable at render time, empty when unset.
+        no_log: true
+      glance_llm_profile_router_base_url:
+        type: str
+        description: >-
+          The base URL of the LLM router the tile queries; taken from the llm
+          row's probe URL in the shared catalog, empty when the catalog
+          carries no such row.
+      glance_mac_memory_enabled:
+        type: bool
+        description: >-
+          Whether the board carries the per-Mac memory tile reading RAM use,
+          memory pressure and loaded models from the metrics store.
+        default: true
+      glance_metrics_port:
+        type: str
+        description: >-
+          The port of the metrics store; taken from the published inventory's
+          service-port table, which must define it.
+      glance_metrics_host:
+        type: str
+        description: >-
+          The address of the metrics store, derived from the published
+          inventory as the container carrying the grafana tag; empty when no
+          container carries it.
+      glance_metrics_base_url:
+        type: str
+        description: >-
+          The base URL the memory tile queries for metrics; derived from the
+          metrics store address, the ingress domain and the metrics port.
+      glance_mac_memory_active:
+        type: bool
+        description: >-
+          Whether the memory tile actually renders; true only when the tile
+          is enabled and a metrics store was found.
+      glance_grafana_base_url:
+        type: str
+        description: >-
+          The base URL of the Grafana deployment the tile's residency link
+          points at; derived from the ingress domain.
+      glance_mac_ram_percent_query:
+        type: str
+        description: The PromQL query returning each Mac's RAM use as a percentage.
+        default: >-
+          label_replace(100 * max by (instance) (macmon_memory_ram_used_bytes)
+          / max by (instance) (macmon_memory_ram_total_bytes), "host", "$1", "instance", "([^:.]+).*")
+      glance_mac_pressure_query:
+        type: str
+        description: The PromQL query returning each Mac's memory pressure as a percentage.
+        default: >-
+          label_replace(max by (instance) (macmon_memory_pressure_percent), "host", "$1", "instance", "([^:.]+).*")
+      glance_mac_model_memory_query:
+        type: str
+        description: >-
+          The PromQL query returning the physical memory footprint in
+          gigabytes of each loaded model's serving process.
+        default: >-
+          (
+          sum by (host, model) (process_phys_footprint_bytes{model!~"|unknown"})
+          or sum by (host, model) (label_replace(
+          process_phys_footprint_bytes{process_cmdline=~".*mlx-lm-launch.*--model.*"},
+          "model", "$1", "process_cmdline", ".*--model ([^ ]+).*"))
+          ) / 1e9
