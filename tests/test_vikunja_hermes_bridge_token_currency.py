@@ -245,11 +245,26 @@ class SelectedIdentities(unittest.TestCase):
 
 
 class HermesIdentityDeclaration(unittest.TestCase):
+    def _identities(self):
+        # vikunja_hermes_bridge_identities is a Jinja expression in the defaults;
+        # rendering it leaves each shared identity's own template strings intact.
+        values = defaults()
+        return render_template(
+            values["vikunja_hermes_bridge_identities"],
+            {
+                "vikunja_hermes_bridge_shared_identities": values[
+                    "vikunja_hermes_bridge_shared_identities"
+                ],
+                "vikunja_guest_agent_projects": values["vikunja_guest_agent_projects"],
+                "vikunja_hermes_intake_permissions": values[
+                    "vikunja_hermes_intake_permissions"
+                ],
+            },
+        )
+
     def _identity(self, username):
         return next(
-            item
-            for item in defaults()["vikunja_hermes_bridge_identities"]
-            if item["username"] == username
+            item for item in self._identities() if item["username"] == username
         )
 
     def _intake(self):

@@ -43,6 +43,19 @@ def _render(value, variables: dict):
     return templar.template(_trusted(value))
 
 
+def _bridge_identities() -> list[dict]:
+    """Render the identities list out of the defaults: it is a Jinja expression there."""
+    declared = defaults()
+    return _render(
+        declared["vikunja_hermes_bridge_identities"],
+        {
+            "vikunja_hermes_bridge_shared_identities": declared["vikunja_hermes_bridge_shared_identities"],
+            "vikunja_guest_agent_projects": declared["vikunja_guest_agent_projects"],
+            "vikunja_hermes_intake_permissions": declared["vikunja_hermes_intake_permissions"],
+        },
+    )
+
+
 def _identity(**overrides) -> dict:
     declared = defaults()
     variables = {
@@ -66,7 +79,7 @@ def test_the_gate_defaults_off():
 
 
 def test_the_identity_is_not_in_the_hermes_list():
-    names = [item["username"] for item in defaults()["vikunja_hermes_bridge_identities"]]
+    names = [item["username"] for item in _bridge_identities()]
     assert "ai_jobs" not in names
 
 
@@ -126,7 +139,6 @@ def test_the_login_password_is_generated_with_the_apps_secrets():
     # collection; the assertion stays on this role's identity.
     generated = [
         "donna_login_password",
-        "j_vizzy_login_password",
         "hermes_login_password",
         "ai_jobs_login_password",
         "openhands_login_password",

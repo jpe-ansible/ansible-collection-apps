@@ -245,7 +245,7 @@ vikunja_hermes_bridge_permissions:
 vikunja_hermes_intake_permissions: >-
   {{ vikunja_hermes_bridge_permissions | combine({'tasks': ['create', 'read_all', 'read_one', 'update']}) }}
 
-vikunja_hermes_bridge_identities:
+vikunja_hermes_bridge_shared_identities:
   - username: donna
     # Project 66 is owned by svc-mcp-rw; a wrong owner makes the share grant fail loudly (403/404).
     project_shares:
@@ -272,16 +272,31 @@ vikunja_hermes_bridge_identities:
     openbao_mount: secret
     openbao_path: ai/hermes
     kv_field: HERMES_VIKUNJA_API_TOKEN
-  - username: j_vizzy
-    # J Vizzy's own board, owned by svc-mcp-rw, is the only project it can reach.
-    project_shares:
-      - project_id: 122
-        owner_username: svc-mcp-rw
-        permission: 1
-    token_permissions: "{{ vikunja_hermes_intake_permissions }}"
-    openbao_mount: secret
-    openbao_path: ai/j-vizzy
-    kv_field: J_VIZZY_VIKUNJA_API_TOKEN
+
+# Hermes agents with a guest of their own: agent name -> the id of the one project it can reach.
+# svc-mcp-rw owns each project. Each agent's login is stored at ai/<name>.
+vikunja_guest_agent_projects: {}
+
+# Every identity the bridge provisions: the shared ones above, plus one per entry
+# of the guest-agent map, ordered by agent name.
+vikunja_hermes_bridge_identities: >-
+  {%- set _guests = namespace(entries=[]) -%}
+  {%- for _agent, _project_id in vikunja_guest_agent_projects | dictsort -%}
+  {%- set _username = _agent | replace('-', '_') -%}
+  {%- set _guests.entries = _guests.entries + [{
+      'username': _username,
+      'project_shares': [{
+          'project_id': _project_id,
+          'owner_username': 'svc-mcp-rw',
+          'permission': 1
+      }],
+      'token_permissions': vikunja_hermes_intake_permissions,
+      'openbao_mount': 'secret',
+      'openbao_path': 'ai/' ~ _agent,
+      'kv_field': (_username | upper) ~ '_VIKUNJA_API_TOKEN'
+  }] -%}
+  {%- endfor -%}
+  {{ vikunja_hermes_bridge_shared_identities + _guests.entries }}
 
 # AI Jobs dispatcher identity -> secret/apps/open-llm: its own list and gate.
 # Its token holds the create-task route only, and the probe below verifies it.

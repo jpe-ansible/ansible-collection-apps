@@ -46,6 +46,13 @@ and its store leaves and field names come from its registry row. A login
 password is read from `vikunja_agent_passwords` by the row's `password_field`,
 so a new agent needs no password variable of its own.
 
+A Hermes agent that has a guest of its own is named in
+`vikunja_guest_agent_projects` (agent name to the id of the one project that
+guest can reach, owned by `svc-mcp-rw`), and the bridge turns each entry into
+that agent's own Vikunja user, project share, and intake-scoped token published
+to `secret/ai/<name>`, alongside the identities declared in
+`vikunja_hermes_bridge_shared_identities`.
+
 ## Agent boards
 
 When `vikunja_agent_boards_enabled` is on, the role ensures one top-level
