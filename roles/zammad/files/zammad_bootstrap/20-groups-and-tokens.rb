@@ -76,14 +76,23 @@ unless current_agent_write_access == desired_agent_write_access
 end
 
 # zammad-triage reads every incident group and writes none. zammad-clerk writes only its
-# declared groups, with the same ticket actions as the app-agent writer.
+# declared groups, with the same ticket actions as the app-agent writer, and only reads
+# the groups of its second list.
 clerk_group_names = JSON.parse(ENV.fetch('ZAMMAD_CLERK_GROUPS'))
 unless clerk_group_names.is_a?(Array) && clerk_group_names.all? { |name| name.is_a?(String) }
   raise 'ZAMMAD_CLERK_GROUPS must be a JSON array of group names'
 end
+clerk_read_group_names = JSON.parse(ENV.fetch('ZAMMAD_CLERK_READ_GROUPS'))
+unless clerk_read_group_names.is_a?(Array) && clerk_read_group_names.all? { |name| name.is_a?(String) }
+  raise 'ZAMMAD_CLERK_READ_GROUPS must be a JSON array of group names'
+end
+raise 'A clerk group is either written or only read' if (clerk_group_names & clerk_read_group_names).any?
+
+clerk_access = clerk_group_names.to_h { |name| [name, %w[create change read]] }
+                                .merge(clerk_read_group_names.to_h { |name| [name, %w[read]] })
 {
   triage_user => groups.to_h { |group_name| [Group.find_by!(name: group_name).name, %w[read]] },
-  clerk_user => clerk_group_names.to_h { |group_name| [Group.find_by!(name: group_name).name, %w[create change read]] },
+  clerk_user => clerk_access.transform_keys { |group_name| Group.find_by!(name: group_name).name },
 }.each do |user, access|
   current = user.group_names_access_map.transform_values { |values| Array(values).sort }
   next if current == access.transform_values(&:sort)

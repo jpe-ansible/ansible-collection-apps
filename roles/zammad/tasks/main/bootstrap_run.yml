@@ -35,6 +35,7 @@
         ZAMMAD_CLERK_EMAIL: "{{ zammad_clerk_email }}"
         ZAMMAD_CLERK_API_TOKEN: "{{ zammad_clerk_api_token }}"
         ZAMMAD_CLERK_GROUPS: "{{ zammad_clerk_groups | to_json }}"
+        ZAMMAD_CLERK_READ_GROUPS: "{{ zammad_clerk_read_groups | to_json }}"
         ZAMMAD_SMTP_HOST: "{{ zammad_smtp_host }}"
         ZAMMAD_SMTP_PORT: "{{ zammad_smtp_port }}"
         ZAMMAD_NOTIFICATION_SENDER: "{{ zammad_notification_sender }}"
