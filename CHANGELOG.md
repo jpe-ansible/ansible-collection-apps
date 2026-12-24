@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.5.0...v0.6.0) (2026-12-24)
+
+
+### Features
+
+* **vikunja:** keep a declared list of projects ([#34](https://github.com/jpe-ansible/ansible-collection-apps/issues/34)) ([458efa3](https://github.com/jpe-ansible/ansible-collection-apps/commit/458efa313e127ab0268665d8363edb8815bec6a4))
+
 ## [0.5.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.4.0...v0.5.0) (2026-12-24)
 
 
