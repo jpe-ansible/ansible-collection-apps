@@ -24,8 +24,10 @@ argument_specs:
           falling back to latest.
       wall_release_base:
         type: str
-        description: The base URL of the release channel both tarballs are fetched from.
-        default: https://github.com/dryvist
+        description: >-
+          The address below which the repositories of both tarballs are, for example
+          https://github.com/owner. The role stops while it is empty.
+        default: ""
       wall_site_asset:
         type: str
         description: The file name of the static pages release archive.
@@ -89,6 +91,37 @@ argument_specs:
           The read-only ClickHouse credential the gateway adds to proxied
           requests so the browser never carries one; taken from the fetched
           wall secrets, empty when they carry none.
+        no_log: true
+      wall_repo_graph_repo:
+        type: str
+        description: >-
+          The repository (owner/name) whose latest release holds the repository graph;
+          empty keeps the installed release.
+        default: ""
+      wall_repo_graph_asset:
+        type: str
+        description: The name of the graph tarball in that release.
+        default: repo-graph-site.tar.gz
+      wall_repo_graph_dir:
+        type: path
+        description: The directory that holds the unpacked graph releases, below the wall directory.
+      wall_repo_graph_fqdn:
+        type: str
+        description: The hostname that serves the graph; empty serves no graph.
+        default: ""
+      wall_repo_graph_auth_url:
+        type: str
+        description: >-
+          The address at which nginx asks the login service about every request for the graph.
+        default: ""
+      wall_bao_addr:
+        type: str
+        description: The OpenBao address where the controller gets a read token for the graph release.
+        default: ""
+      wall_bao_token:
+        type: str
+        description: The OpenBao token for that step.
+        default: ""
         no_log: true
       wall_title:
         type: str

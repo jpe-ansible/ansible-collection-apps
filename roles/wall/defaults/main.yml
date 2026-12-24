@@ -4,11 +4,12 @@
 # Neither repo carries topology; this role supplies it (config.json, the
 # metrics-query upstream).
 
-# Org-wide pins (inventory/group_vars/all.yml, Renovate-managed).
-wall_version: "{{ homelab_wall_version | default('latest', true) }}"
-wall_feed_version: "{{ homelab_wall_feed_version | default('latest', true) }}"
+# Release tags; `latest` follows the newest release.
+wall_version: latest
+wall_feed_version: latest
 
-wall_release_base: https://github.com/dryvist
+# The address below which both repositories are, for example https://github.com/owner.
+wall_release_base: ""
 wall_site_asset: homelab-wall-site.tar.gz
 wall_feed_asset: homelab-wall-feed-nginx.tar.gz
 

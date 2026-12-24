@@ -30,8 +30,6 @@ glance_port: >-
   {{ tofu_data.constants.service_ports.glance_web
      | mandatory('tofu_data.constants.service_ports.glance_web missing — regenerate the published inventory') }}
 
-glance_title: "Homelab"
-
 # Dark theme matching the estate's existing brand palette, not an invented
 # color. HSL "H S L" strings, per
 # https://github.com/glanceapp/glance/blob/main/docs/configuration.md#theme.

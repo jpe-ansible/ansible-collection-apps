@@ -3,6 +3,13 @@
 # directories, a config.json rendered from the shared catalog, and one nginx
 # site that serves the pages and includes the gateway.
 
+- name: Require the address of the releases
+  ansible.builtin.assert:
+    that:
+      - wall_release_base | length > 0
+    fail_msg: wall_release_base is empty; set the address below which the wall repositories are.
+    quiet: true
+
 - name: Require a VictoriaMetrics to point the gateway at
   ansible.builtin.assert:
     that:
