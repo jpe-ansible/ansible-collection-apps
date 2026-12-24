@@ -64,7 +64,7 @@ def test_agent_accounts_use_only_agent_writer_without_delete_permissions():
     clerk = accounts[1]
     assert clerk["roles"] == "{{ youtrack_agent_clerk_roles }}"
     assert clerk["exclusive"] is True
-    assert clerk["teams"] == "{{ youtrack_agent_clerk_teams }}"
+    assert "teams" not in clerk
 
     eval_account = accounts[2]
     assert eval_account["exclusive"] is True
