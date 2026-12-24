@@ -49,6 +49,9 @@ zammad_agent_write_groups:
 zammad_clerk_groups:
   - "{{ zammad_groups[0] }}"
   - Acceptance
+# zammad-clerk reads these groups as well and writes nothing in them. Each group is named one by
+# one in the inventory; the bootstrap refuses a group that stands in both lists.
+zammad_clerk_read_groups: []
 # Top-level customer organization the admin belongs to.
 zammad_organization: dryvist
 # Dedicated non-shared org for the Hermes agent: the zammad-incidents skill

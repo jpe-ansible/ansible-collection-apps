@@ -91,7 +91,7 @@ zammad_ntfy_email: "ntfy@{{ tofu_data.domain }}"
 # to the pipeline and not to ntfy, Splunk or Hermes.
 zammad_cribl_email: "cribl@{{ tofu_data.domain }}"
 # Tracker agents: zammad-triage reads every incident group; zammad-clerk writes only
-# zammad_clerk_groups. Secrets generates and seeds both token values.
+# zammad_clerk_groups and reads zammad_clerk_read_groups. Secrets generates and seeds both token values.
 zammad_triage_email: "svc-zammad-triage@{{ tofu_data.domain }}"
 zammad_clerk_email: "svc-zammad-clerk@{{ tofu_data.domain }}"
 zammad_hermes_api_token: "{{ lookup('env', 'ZAMMAD_API_TOKEN') }}"
