@@ -1,0 +1,68 @@
+---
+# Argument spec for the idrac_kvm_docker role: ansible-doc renders it, and
+# Ansible checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Deploy an HTML5 virtual console container for each iDRAC target
+    description: >-
+      Builds a local viewer image from the vendor base image and a proprietary
+      KVM client archive, then runs one HTML5 virtual console container per
+      enabled target through compose, writing the per-target login credentials
+      to a root-owned environment file.
+    options:
+      idrac_kvm_docker_base_image:
+        type: str
+        description: The vendor base image the local viewer image is built from.
+        default: domistyle/idrac6:v1.0
+      idrac_kvm_docker_image:
+        type: str
+        description: >-
+          The tag given to the rebuilt viewer image; compose runs it locally
+          and never pulls it.
+        default: idrac6-avct:local
+      idrac_kvm_docker_data_dir:
+        type: path
+        description: The host directory holding the compose file and the credentials file.
+        default: /opt/idrac-kvm
+      idrac_kvm_docker_build_dir:
+        type: path
+        description: >-
+          The host directory used as the image build context; the fetched
+          client archive and the rendered Dockerfile live there.
+        default: /opt/idrac-kvm/build
+      idrac_kvm_docker_avct_artifact_url:
+        type: str
+        description: >-
+          The URL of the KVM client archive baked into the viewer image;
+          derived by appending the archive path to the object-storage base URL
+          published by the inventory, and asserted non-empty before the fetch.
+      idrac_kvm_docker_avct_artifact_sha256:
+        type: str
+        description: >-
+          The checksum pinned for the client archive, verified when it is
+          fetched; update it when the artifact is re-staged.
+        default: 66d6df8c566f096bde20e99902a4ba679c95162eaf7f4633b843bb5534948ac9
+      idrac_kvm_docker_bind_address:
+        type: str
+        description: The address the published console ports are bound to on the target.
+        default: "0.0.0.0"
+      idrac_kvm_docker_tz:
+        type: str
+        description: The timezone the console containers run in.
+        default: UTC
+      idrac_kvm_docker_prune_unused:
+        type: bool
+        description: >-
+          Whether to prune unused images, containers, and networks during the
+          run, before the image is rebuilt; destructive, so off by default.
+        default: false
+      idrac_kvm_docker_targets:
+        type: list
+        elements: dict
+        description: >-
+          The console targets to deploy, one entry per managed console with
+          its name, enabled flag, host port, and credential fields; only
+          enabled entries are rendered, deployed, and health-checked. The
+          inventory supplies the entries.
+        default: []
+        no_log: true
