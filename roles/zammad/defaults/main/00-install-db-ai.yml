@@ -45,8 +45,6 @@ zammad_db_password: "{{ lookup('env', 'ZAMMAD_DB_PASSWORD') }}"
 
 # --- Redis: colocated, loopback only (nautobot precedent) --------------------
 zammad_redis_host: 127.0.0.1
-zammad_redis_port: 6379
-zammad_redis_url: "redis://{{ zammad_redis_host }}:{{ zammad_redis_port }}"
 
 # --- Elasticsearch: colocated single node, loopback only ---------------------
 # Zammad's full-text search backend (a core reason for choosing Zammad over a

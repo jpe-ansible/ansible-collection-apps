@@ -9,8 +9,6 @@ zammad_github_api_token: "{{ lookup('env', 'ZAMMAD_GITHUB_API_TOKEN') | default(
 # password login for when Authelia itself is unavailable.
 zammad_sso_login: jevans
 zammad_sso_email: "{{ zammad_sso_login }}@{{ tofu_data.domain }}"
-zammad_sso_firstname: Jacob
-zammad_sso_lastname: Evans
 # Which SOURCE addresses may assert an SSO login. This is NOT the primary
 # control — Traefik stripping client-supplied Remote-* headers is (a request can
 # only carry Remote-User if Authelia put it there). It still must be non-empty:
@@ -119,9 +117,6 @@ zammad_overviews:
     tag: stale-new
     order_by: created_at
     order_direction: ASC
-zammad_extra_priority:
-  id: 4
-  name: 4 critical
 
 # Incident-response ticket templates (prefill the create form), seeded
 # idempotently by name — mirrors the zammad_overviews declarative-data pattern.

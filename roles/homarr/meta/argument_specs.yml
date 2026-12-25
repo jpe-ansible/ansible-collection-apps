@@ -1,0 +1,218 @@
+---
+# Argument spec for the homarr role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Install and configure the Homarr application
+    description: >-
+      Installs the application from a pinned installer recipe, writes its environment file, and registers its boards
+      and integrations through the application API. Not checked at the start, because the value comes from the
+      inventory or the run: homarr_integrations, homarr_media_integration_candidates, homarr_seerr_endpoint.
+    options:
+      homarr_cs_tag:
+        type: str
+        description: Release tag of the borrowed installer recipe the role pins.
+      homarr_version:
+        type: str
+        description: Application release the role installs or upgrades to.
+      homarr_cs_upstream_base:
+        type: str
+        description: Base the role downloads the pinned installer files from.
+      homarr_cs_pinned_dir:
+        type: path
+        description: Directory the pinned installer files are stored in.
+      homarr_cs_artifacts:
+        type: list
+        elements: dict
+        description: Installer files fetched and verified against recorded digests before the install runs.
+      homarr_cs_patched_artifacts:
+        type: list
+        elements: dict
+        description: Installer files fetched and verified, then rewritten locally before the install runs.
+      homarr_instance:
+        type: str
+        description: Name identifying this deployment and prefixing its derived names.
+      homarr_secret_prefix:
+        type: str
+        description: Prefix carried by the field names this deployment publishes.
+      homarr_install_dir:
+        type: path
+        description: Directory the application is installed into.
+        default: /opt/homarr
+      homarr_env_file:
+        type: path
+        description: Environment file written for the application service.
+        default: /opt/homarr.env
+      homarr_data_dir:
+        type: path
+        description: Directory holding the application database and generated data.
+        default: /opt/homarr_db
+      homarr_trusted_certificates_dir:
+        type: path
+        description: Directory holding certificates the application trusts.
+      homarr_service_name:
+        type: str
+        description: Name of the service unit the application runs as.
+        default: homarr
+      homarr_port:
+        type: int
+        description: Port the application listens on.
+        default: 7575
+      homarr_version_file:
+        type: path
+        description: File that holds the version now deployed.
+        default: /root/.homarr
+      homarr_installed_marker:
+        type: path
+        description: File written after a completed install so the bootstrap is not repeated.
+      homarr_cs_environment:
+        type: dict
+        description: Environment variables the borrowed installer helpers run under.
+      homarr_install_timeout:
+        type: int
+        description: Seconds allowed for the borrowed install to finish.
+        default: 1800
+      homarr_db_driver:
+        type: str
+        description: Database driver the application is configured to use.
+        default: better-sqlite3
+      homarr_db_dialect:
+        type: str
+        description: Database dialect the application is configured to use.
+        default: sqlite
+      homarr_db_url:
+        type: path
+        description: Path of the database file the application uses.
+      homarr_auth_providers:
+        type: str
+        description: Authentication providers the application is configured to offer.
+      homarr_oidc_enabled:
+        type: bool
+        description: Whether single sign-on is offered to the application.
+      homarr_oidc_client_id:
+        type: str
+        description: Client identifier registered for single sign-on.
+      homarr_oidc_client_name:
+        type: str
+        description: Display name recorded for the single sign-on client.
+        default: Authelia
+      homarr_oidc_auto_login:
+        type: bool
+        description: Whether single sign-on is used as the automatic login method.
+        default: false
+      homarr_oidc_issuer:
+        type: str
+        description: Issuer of the single sign-on provider.
+        default: ""
+      homarr_oidc_client_secret:
+        type: str
+        no_log: true
+        description: Client secret shared with the single sign-on provider.
+        default: ""
+      homarr_oidc_force_userinfo:
+        type: bool
+        description: Whether identity is read from the userinfo endpoint instead of signed responses.
+        default: true
+      homarr_api_base:
+        type: str
+        description: Base the role calls the application API on directly.
+      homarr_admin_username:
+        type: str
+        description: Account name the role uses for administrative access.
+        default: admin
+      homarr_admin_password:
+        type: str
+        no_log: true
+        description: Password for the administrative account.
+        default: ""
+      homarr_api_key:
+        type: str
+        no_log: true
+        description: Key the role uses to authenticate against the application API.
+        default: ""
+      homarr_encryption_key:
+        type: str
+        no_log: true
+        description: Key the application uses to protect stored secrets.
+        default: ""
+      homarr_api_key_file:
+        type: path
+        description: File the generated API key is also written to as a local fallback.
+        default: /etc/homarr/api-key
+      homarr_admin_password_file:
+        type: path
+        description: File the generated administrative password is also written to as a local fallback.
+        default: /etc/homarr/admin-password
+      homarr_publish_credentials:
+        type: bool
+        description: Whether the API key of the application is published to the secret store.
+        default: true
+      homarr_force_secret_sync:
+        type: bool
+        description: Whether every integration secret is pushed again regardless of change.
+        default: false
+      homarr_board_name:
+        type: str
+        description: Name of the board the role places tiles on.
+        default: default
+      homarr_radarr_api_key:
+        type: str
+        no_log: true
+        description: Credential the role registers for the film collection integration.
+        default: ""
+      homarr_seerr_api_key:
+        type: str
+        no_log: true
+        description: Credential the role registers for the media request integration.
+        default: ""
+      homarr_plex_token:
+        type: str
+        no_log: true
+        description: Token the role registers for the media server integration.
+        default: ""
+      homarr_sonarr_api_key:
+        type: str
+        no_log: true
+        description: Credential the role registers for the television collection integration.
+        default: ""
+      homarr_proxmox_ca:
+        type: str
+        description: Certificate authority data the role trusts for the virtualisation platform integration.
+        default: ""
+      homarr_proxmox_endpoint:
+        type: str
+        description: Endpoint the role reaches the virtualisation platform on.
+      homarr_proxmox_token_id:
+        type: str
+        no_log: true
+        description: Token identity the role uses for the virtualisation platform integration.
+        default: ""
+      homarr_proxmox_token_secret:
+        type: str
+        no_log: true
+        description: Token value the role uses for the virtualisation platform integration.
+        default: ""
+      homarr_proxmox_token_parts:
+        type: list
+        elements: str
+        no_log: true
+        description: Split parts of the token identity used as separate integration secrets.
+      homarr_proxmox_integration:
+        type: list
+        elements: dict
+        description: Integration row the role registers for the virtualisation platform.
+      homarr_gatus_integration:
+        type: list
+        elements: dict
+        description: >-
+          Ready-made integration row for the status monitoring service; it takes effect when homarr_integrations
+          contains it.
+      homarr_widgets:
+        type: dict
+        description: Widget definitions the declarative boards reference by key.
+        default: {}
+      homarr_boards:
+        type: list
+        elements: dict
+        description: Declarative boards the role creates or replaces.
+        default: []

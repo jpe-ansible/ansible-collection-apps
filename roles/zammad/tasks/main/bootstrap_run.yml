@@ -41,8 +41,6 @@
         ZAMMAD_NOTIFICATION_SENDER: "{{ zammad_notification_sender }}"
         ZAMMAD_SSO_LOGIN: "{{ zammad_sso_login }}"
         ZAMMAD_SSO_EMAIL: "{{ zammad_sso_email }}"
-        ZAMMAD_SSO_FIRSTNAME: "{{ zammad_sso_firstname }}"
-        ZAMMAD_SSO_LASTNAME: "{{ zammad_sso_lastname }}"
         ZAMMAD_SSO_TRUSTED_IPS: "{{ zammad_sso_trusted_ips }}"
         ZAMMAD_GROUPS: "{{ zammad_groups | join(',') }}"
         ZAMMAD_ORGANIZATION: "{{ zammad_organization }}"

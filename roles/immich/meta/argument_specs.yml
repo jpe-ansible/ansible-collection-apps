@@ -1,0 +1,138 @@
+---
+# Argument spec for the immich role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Deploys the Immich photo and video service
+    description: >-
+      Installs and configures one Immich component as a container, either the server, the machine-learning service or
+      the Valkey job queue, and connects them to the shared database, cache, storage and single sign-on settings.
+    options:
+      immich_component:
+        type: str
+        description: Selects which Immich component this guest runs.
+        default: server
+      immich_server_image:
+        type: str
+        description: Container image used for the Immich server component.
+      immich_machine_learning_image:
+        type: str
+        description: Container image used for the machine-learning component without GPU support.
+      immich_machine_learning_cuda_image:
+        type: str
+        description: Container image used for the machine-learning component with GPU support.
+      immich_valkey_image:
+        type: str
+        description: Container image used for the Valkey job queue component.
+      immich_data_dir:
+        type: path
+        description: Directory that holds the configuration and compose files.
+        default: /opt/immich
+      immich_library_dir:
+        type: path
+        description: Directory with the original media, uploads, profiles and backups.
+        default: /var/lib/immich
+      immich_cache_dir:
+        type: path
+        description: Directory with regenerable thumbnails and encoded video.
+        default: /var/cache/immich
+      immich_bind_address:
+        type: str
+        description: Address the service listens on inside the guest.
+        default: 0.0.0.0
+      immich_web_port:
+        type: int
+        description: Port the web interface and API listen on.
+      immich_ml_port:
+        type: int
+        description: Port the machine-learning service listens on.
+      immich_valkey_port:
+        type: int
+        description: Port the Valkey job queue listens on.
+      immich_tz:
+        type: str
+        description: Time zone used by the service and by the scheduled integrity checks.
+        default: UTC
+      immich_cpu_cores:
+        type: int
+        description: Number of CPU cores the service may use.
+      immich_integrity_checks_weekday:
+        type: int
+        description: Weekday on which the integrity checks run, where 0 is Sunday.
+        default: 0
+      immich_integrity_checks_start_hour:
+        type: int
+        description: Hour at which the first integrity check starts.
+        default: 3
+      immich_integrity_checks_minute:
+        type: int
+        description: Minute at which the integrity checks start.
+        default: 7
+      immich_db_host:
+        type: str
+        description: Host of the database the service connects to.
+        default: ""
+      immich_db_port:
+        type: int
+        description: Port of the database the service connects to.
+        default: 5432
+      immich_db_user:
+        type: str
+        description: Database login the service connects with.
+        default: immich
+      immich_db_name:
+        type: str
+        description: Name of the database the service uses.
+        default: immich
+      immich_db_password:
+        type: str
+        no_log: true
+        description: Password of the database login.
+        default: ""
+      immich_db_vector_extension:
+        type: str
+        description: Vector extension used by the database.
+        default: vectorchord
+      immich_valkey_host:
+        type: str
+        description: Host of the Valkey instance used for the job queue.
+        default: ""
+      immich_valkey_password:
+        type: str
+        no_log: true
+        description: Password of the Valkey instance used for the job queue.
+        default: ""
+      immich_ml_urls:
+        type: list
+        elements: str
+        description: Addresses of the machine-learning services the server sends requests to.
+        default: []
+      immich_ml_gpu:
+        type: bool
+        description: Chooses the GPU image for the machine-learning component.
+        default: false
+      immich_external_url:
+        type: str
+        description: Public address under which the web interface is reachable.
+      immich_oauth_issuer_url:
+        type: str
+        description: Address of the single sign-on provider that issues the tokens.
+      immich_oauth_client_id:
+        type: str
+        description: Client identifier registered at the single sign-on provider.
+        default: immich
+      immich_oauth_client_secret:
+        type: str
+        no_log: true
+        description: Client secret registered at the single sign-on provider.
+        default: ""
+      immich_storage_template:
+        type: str
+        description: Path template used to store the files in the library.
+      immich_config:
+        type: dict
+        description: Settings written to the configuration file that the service reads at start-up.
+      immich_manage_services:
+        type: bool
+        description: Starts and health-checks the containers instead of only rendering the configuration.
+        default: true

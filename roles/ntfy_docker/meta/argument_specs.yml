@@ -1,0 +1,196 @@
+---
+# Argument spec for the ntfy_docker role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: >-
+      Runs a notification server in a container and fans its topics out to chat channels and tickets
+    description: >-
+      Deploys a containerised notification server, forwards selected topics to chat channels, files the remaining
+      topics as tickets, and verifies the whole path with an end-to-end check. Not checked at the start, because the
+      value comes from the inventory or the run: ntfy_docker_slack_alerts_key.
+    options:
+      ntfy_docker_image:
+        type: str
+        description: Container image the notification server runs from.
+      ntfy_docker_container_name:
+        type: str
+        description: Name of the notification server container.
+        default: ntfy
+      ntfy_docker_http_port:
+        type: int
+        description: Port the notification server publishes for HTTP clients.
+        default: 8080
+      ntfy_docker_data_dir:
+        type: path
+        description: Directory on the host that holds the server's persistent data.
+        default: /opt/ntfy
+      ntfy_docker_cache_duration:
+        type: str
+        description: How long the server keeps messages for reconnecting subscribers.
+        default: 5m
+      ntfy_docker_attachment_cache_dir:
+        type: path
+        description: Directory the server stores uploaded attachments in.
+        default: /var/cache/ntfy/attachments
+      ntfy_docker_base_url:
+        type: str
+        description: Public base URL clients and the server itself use to reach the notification service.
+      ntfy_docker_topics:
+        type: list
+        elements: str
+        description: Topics the server carries and the downstream fan-out considers.
+      ntfy_docker_slack_routes:
+        type: list
+        elements: str
+        description: Topics that post only to their own channel instead of the shared alert channel.
+        default:
+          - critical
+      ntfy_docker_inform_topics:
+        type: list
+        elements: str
+        description: >-
+          Topics that post only to their own channel and never reach the alert channel or the ticket system.
+        default:
+          - status
+          - youtrack
+      ntfy_docker_slack_optional_inform_topics:
+        type: list
+        elements: str
+        description: Informational topics whose route is skipped while their webhook is not configured.
+        default:
+          - youtrack
+      ntfy_docker_slack_webhooks:
+        type: dict
+        no_log: true
+        description: Mapping of webhook keys to the incoming webhook URLs the forwarders post to.
+      ntfy_docker_slack_alerts_template:
+        type: raw
+        description: Message template the alert forwarder renders for each notification.
+      ntfy_docker_to_slack_version:
+        type: str
+        description: Version of the forwarder binary the role installs.
+      ntfy_docker_to_slack_arch:
+        type: str
+        description: Architecture of the forwarder release package to download.
+        default: Linux-x86_64
+      ntfy_docker_to_slack_release_base:
+        type: str
+        description: Base URL the forwarder release assets are downloaded from.
+      ntfy_docker_to_slack_asset:
+        type: str
+        description: File name of the forwarder release archive to download.
+      ntfy_docker_to_slack_checksums_url:
+        type: str
+        description: URL of the checksum file the downloaded archive is verified against.
+      ntfy_docker_to_slack_install_dir:
+        type: path
+        description: Directory the forwarder binary is installed into.
+        default: /usr/local/bin
+      ntfy_docker_to_slack_env_dir:
+        type: path
+        description: Directory holding the forwarder's environment files.
+        default: /etc/ntfy-to-slack
+      ntfy_docker_zammad_topics:
+        type: list
+        elements: str
+        description: Topics whose messages are considered for ticket creation.
+      ntfy_docker_zammad_priority_filter:
+        type: str
+        description: Message priorities that are allowed to open a ticket.
+        default: default,high,urgent
+      ntfy_docker_zammad_apt_keyring:
+        type: path
+        description: Keyring file the package signing key is stored in.
+        default: /etc/apt/keyrings/ntfy.gpg
+      ntfy_docker_zammad_client_config:
+        type: path
+        description: >-
+          Client configuration file the role writes; the subscriber reads only the default location of the client.
+        default: /etc/ntfy/client.yml
+      ntfy_docker_zammad_env_file:
+        type: path
+        description: Environment file holding the subscriber's settings and credentials.
+        default: /etc/ntfy-zammad/ntfy-zammad.env
+      ntfy_docker_zammad_script_path:
+        type: path
+        description: Path of the script that turns messages into tickets.
+        default: /usr/local/bin/ntfy-zammad
+      ntfy_docker_zammad_state_dir:
+        type: path
+        description: Directory the subscriber keeps its repeat and failure state in.
+        default: /var/lib/ntfy-zammad
+      ntfy_docker_zammad_repeat_interval_seconds:
+        type: int
+        description: Seconds an unchanged firing state is suppressed for, or zero to disable suppression.
+        default: 3600
+      ntfy_docker_zammad_close_denylist:
+        type: list
+        elements: str
+        description: Ticket numbers the subscriber never closes.
+      ntfy_docker_zammad_failure_threshold:
+        type: int
+        description: >-
+          Consecutive API failures before the subscriber stops opening tickets and reports directly.
+        default: 3
+      ntfy_docker_zammad_keystone_topic:
+        type: str
+        description: Topic the subscriber publishes its own failure report to.
+        default: keystone
+      ntfy_docker_zammad_topic_groups:
+        type: dict
+        description: Mapping of topic to the ticket group it is filed in.
+      ntfy_docker_zammad_api_url:
+        type: str
+        description: Base URL of the ticket system API the subscriber talks to.
+      ntfy_docker_zammad_api_token:
+        type: str
+        no_log: true
+        description: API token the subscriber authenticates with.
+      ntfy_docker_zammad_manage_subscriber:
+        type: bool
+        description: Whether the role installs and manages the ticket subscriber.
+        default: true
+      ntfy_docker_canary_topic:
+        type: str
+        description: Topic the end-to-end check publishes to.
+        default: canary
+      ntfy_docker_canary_interval:
+        type: str
+        description: How often the end-to-end check runs.
+        default: 5min
+      ntfy_docker_canary_script_path:
+        type: path
+        description: Path of the script the end-to-end check runs.
+        default: /usr/local/bin/ntfy-canary
+      ntfy_docker_canary_offsite_url:
+        type: str
+        no_log: true
+        description: Off-site URL the check pings so a failure is reported without the server.
+      ntfy_docker_canary_check_name:
+        type: str
+        description: Name the end-to-end check reports under.
+        default: ntfy-canary
+      ntfy_docker_ai_jobs_enabled:
+        type: bool
+        description: Whether the role opens authentication and creates the publish-only job account.
+        default: false
+      ntfy_docker_ai_jobs_topic:
+        type: str
+        description: Topic the publish-only job account may write to.
+        default: ai-jobs
+      ntfy_docker_ai_jobs_user:
+        type: str
+        description: Name of the publish-only account the role creates.
+        default: ai-jobs-publisher
+      ntfy_docker_ai_jobs_token_label:
+        type: str
+        description: Label of the access token issued to the publish-only account.
+        default: ai-jobs-dispatcher
+      ntfy_docker_auth_dir:
+        type: path
+        description: Directory the server's authentication database lives in.
+      ntfy_docker_auth_file:
+        type: path
+        description: Path of the server's authentication database file.
+        default: /var/lib/ntfy/user.db
