@@ -381,10 +381,7 @@ argument_specs:
         description: Project identifiers the board reconcile runs on.
       vikunja_agent_boards_enabled:
         type: bool
-        description: Whether one board project is created per active agent role.
-      vikunja_agent_boards_permission:
-        type: int
-        description: Permission level the clerk receives on the agent boards.
+        description: Whether each Hermes agent's own board project is resolved or created.
       vikunja_agent_boards_owner_username:
         type: str
         description: Account that owns the agent board projects.

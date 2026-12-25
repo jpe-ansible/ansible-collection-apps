@@ -10,22 +10,18 @@
 - name: Reject unknown Vikunja agent project set names
   ansible.builtin.assert:
     that:
-      - item in [
-          'domain',
-          'work',
-          'inbox',
-          'windows',
-          'jobs',
-          'hermes_board',
-          'donna_board',
-          'acceptance',
-          'openhands',
-        ]
+      - >-
+        item in ((vikunja_agent_roles + vikunja_agent_roles_active)
+                 | map(attribute='project_permissions') | map('list') | flatten)
     fail_msg: "Unknown Vikunja agent project set '{{ item }}'."
     quiet: true
   loop: "{{ vikunja_agent_project_sets.keys() | list }}"
   loop_control:
     label: "{{ item }}"
+
+- name: Ensure each Hermes agent's own board
+  ansible.builtin.include_tasks: agent_boards.yml
+  when: vikunja_agent_boards_enabled | bool
 
 - name: Reconcile shares for each enabled Vikunja agent role
   ansible.builtin.include_tasks: agent_role_share_reconcile.yml
