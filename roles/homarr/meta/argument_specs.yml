@@ -6,8 +6,8 @@ argument_specs:
     short_description: Install and configure the Homarr application
     description: >-
       Installs the application from a pinned installer recipe, writes its environment file, and registers its boards
-      and integrations through the application API. Set or computed while the play runs, so not checked at the start:
-      homarr_integrations, homarr_media_integration_candidates, homarr_seerr_endpoint.
+      and integrations through the application API. Not checked at the start, because the value comes from the
+      inventory or the run: homarr_integrations, homarr_media_integration_candidates, homarr_seerr_endpoint.
     options:
       homarr_cs_tag:
         type: str
@@ -61,7 +61,6 @@ argument_specs:
       homarr_version_file:
         type: path
         description: File recording the release the installer deployed.
-        default: /root/.homarr
       homarr_installed_marker:
         type: path
         description: File written after a completed install so the bootstrap is not repeated.
@@ -82,7 +81,7 @@ argument_specs:
         default: sqlite
       homarr_db_url:
         type: path
-        description: Connection string for the application database.
+        description: Path of the database file the application uses.
       homarr_auth_providers:
         type: str
         description: Authentication providers the application is configured to offer.
@@ -145,7 +144,7 @@ argument_specs:
         default: /etc/homarr/admin-password
       homarr_publish_credentials:
         type: bool
-        description: Whether generated credentials are written back to the secret store.
+        description: Whether the API key of the application is published to the secret store.
         default: true
       homarr_force_secret_sync:
         type: bool
@@ -204,7 +203,9 @@ argument_specs:
       homarr_gatus_integration:
         type: list
         elements: dict
-        description: Integration row the role registers for the status monitoring service.
+        description: >-
+          Ready-made integration row for the status monitoring service; it takes effect when homarr_integrations
+          contains it.
       homarr_widgets:
         type: dict
         description: Widget definitions the declarative boards reference by key.

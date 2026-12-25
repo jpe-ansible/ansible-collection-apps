@@ -6,7 +6,7 @@ argument_specs:
     short_description: Run a SQL Server database in a container
     description: >-
       Creates and starts a container that runs a SQL Server database engine, configures the administrator login,
-      publishes the database port, limits the memory used by the container, stores the database files in a directory
+      publishes the database port, limits the memory of the database engine, stores the database files in a directory
       on the host and optionally downloads and restores sample databases.
     options:
       mssql_docker_image:
@@ -22,7 +22,7 @@ argument_specs:
         default: 1433
       mssql_docker_memory_limit_mb:
         type: int
-        description: Memory limit applied to the container in megabytes.
+        description: Memory limit of the database engine in megabytes; the container itself has no limit.
         default: 3072
       mssql_docker_data_dir:
         type: path
@@ -44,4 +44,4 @@ argument_specs:
         type: list
         elements: dict
         description: >-
-          List of sample databases to download and restore, with their download links and logical file names.
+          Sample databases to download, either backups with their logical file names or SQL scripts with the type sql.

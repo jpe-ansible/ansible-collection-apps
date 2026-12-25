@@ -7,8 +7,8 @@ argument_specs:
       Runs a notification server in a container and fans its topics out to chat channels and tickets
     description: >-
       Deploys a containerised notification server, forwards selected topics to chat channels, files the remaining
-      topics as tickets, and verifies the whole path with an end-to-end check. Set or computed while the play runs, so
-      not checked at the start: ntfy_docker_slack_alerts_key.
+      topics as tickets, and verifies the whole path with an end-to-end check. Not checked at the start, because the
+      value comes from the inventory or the run: ntfy_docker_slack_alerts_key.
     options:
       ntfy_docker_image:
         type: str
@@ -105,7 +105,8 @@ argument_specs:
         default: /etc/apt/keyrings/ntfy.gpg
       ntfy_docker_zammad_client_config:
         type: path
-        description: Client configuration file the subscriber reads its connection settings from.
+        description: >-
+          Client configuration file the role writes; the subscriber reads only the default location of the client.
         default: /etc/ntfy/client.yml
       ntfy_docker_zammad_env_file:
         type: path

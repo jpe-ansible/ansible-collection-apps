@@ -7,8 +7,8 @@ argument_specs:
     description: >-
       Renders the configuration for an uptime catalog service and an operator status dashboard, runs both as a single
       compose project, keeps their monitors and health probes in sync with the published inventory, and forwards
-      alerts to the notification service. Set or computed while the play runs, so not checked at the start:
-      status_stack_deadman_endpoints, status_stack_deadman_token.
+      alerts to the notification service. Not checked at the start, because the value comes from the inventory or the
+      run: status_stack_deadman_endpoints, status_stack_deadman_token.
     options:
       status_stack_gatus_image:
         type: str
@@ -37,7 +37,8 @@ argument_specs:
         default: /data/gatus.db
       status_stack_gatus_port:
         type: int
-        description: Port published for the uptime catalog web interface.
+        description: >-
+          Port on which the role checks the uptime catalog; it does not change the port of the service.
       status_stack_kuma_port:
         type: int
         description: Port published for the operator status dashboard web interface.
@@ -47,7 +48,7 @@ argument_specs:
         default: 60s
       status_stack_ui_dashboard_heading:
         type: str
-        description: Heading text displayed at the top of the status dashboard.
+        description: Heading of the web interface of the uptime catalog.
         default: Homelab Status
       status_stack_authelia_error_patterns:
         type: list
@@ -73,7 +74,7 @@ argument_specs:
       status_stack_kuma_keystones:
         type: list
         elements: dict
-        description: Core services listed as reference monitors for the operator status dashboard.
+        description: Core services the uptime catalog watches in the group keystone, with alerts.
       status_stack_deadman_single_endpoints:
         type: list
         elements: dict
@@ -96,7 +97,6 @@ argument_specs:
         default: ""
       status_stack_kuma_admin_password_file:
         type: path
-        no_log: true
         description: File that stores the administrator password of the operator status dashboard.
       status_stack_authenticated_endpoints:
         type: list
@@ -140,7 +140,8 @@ argument_specs:
         default: keystone
       status_stack_ntfy_topic_degraded:
         type: str
-        description: Notification topic used for degraded alerts.
+        description: >-
+          Default notification topic of the uptime catalog, for groups without a topic of their own.
         default: observability
       status_stack_ntfy_priority_urgent:
         type: int
@@ -148,7 +149,8 @@ argument_specs:
         default: 5
       status_stack_ntfy_priority_degraded:
         type: int
-        description: Notification priority sent with degraded alerts.
+        description: >-
+          Default notification priority of the uptime catalog, for groups without a priority of their own.
         default: 3
       status_stack_ntfy_username:
         type: str
@@ -161,5 +163,5 @@ argument_specs:
         default: ""
       status_stack_failure_threshold:
         type: int
-        description: Number of consecutive failures before an endpoint is reported as down.
+        description: Number of consecutive failures before the uptime catalog sends a notification.
         default: 3

@@ -17,7 +17,7 @@ argument_specs:
         description: Base URL of the identity provider consulted for hub authentication.
       youtrack_validate_certs:
         type: bool
-        description: Whether TLS certificates are validated when the role contacts remote services.
+        description: Whether the roles that this role calls validate TLS certificates.
         default: true
       youtrack_projects_declared:
         type: list
@@ -65,7 +65,7 @@ argument_specs:
         default: false
       youtrack_agent_token_publish_openbao:
         type: bool
-        description: Whether the agent-tier token is published to the secret store.
+        description: Whether the tokens of all agent accounts are published to the secret store.
         default: false
       youtrack_agent_write_login:
         type: str
@@ -122,7 +122,7 @@ argument_specs:
       youtrack_agent_hub_roles:
         type: list
         elements: dict
-        description: Hub roles assigned to the agent service user.
+        description: Hub roles the role creates for the agent accounts.
         default: []
       youtrack_agent_clerk_roles:
         type: list

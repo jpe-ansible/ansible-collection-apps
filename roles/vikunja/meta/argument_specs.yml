@@ -340,8 +340,8 @@ argument_specs:
         type: str
         description: Host the feed events are sent to.
       vikunja_task_events_cribl_port:
-        type: int
-        description: Port the feed events are sent to.
+        type: str
+        description: Port the feed events are sent to; empty switches the feed off.
       vikunja_task_events_url:
         type: str
         description: Full address the feed events are posted to.

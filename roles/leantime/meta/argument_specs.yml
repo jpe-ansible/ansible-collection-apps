@@ -32,11 +32,11 @@ argument_specs:
         description: PHP version line selected for the target distribution.
       leantime_user:
         type: str
-        description: System account the application runs as.
+        description: System account that owns the state directories.
         default: www-data
       leantime_group:
         type: str
-        description: System group the application runs as.
+        description: System group that owns the state directories and the configuration file.
         default: www-data
       leantime_install_dir:
         type: path
@@ -47,7 +47,7 @@ argument_specs:
         description: Directory served as the document root of the web site.
       leantime_config_dir:
         type: path
-        description: Directory holding the configuration files of the application.
+        description: Directory that holds the credentials file of the backup.
         default: /etc/leantime
       leantime_marker_file:
         type: path
