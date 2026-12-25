@@ -4,11 +4,12 @@
 # Neither repo carries topology; this role supplies it (config.json, the
 # metrics-query upstream).
 
-# Org-wide pins (inventory/group_vars/all.yml, Renovate-managed).
-wall_version: "{{ homelab_wall_version | default('latest', true) }}"
-wall_feed_version: "{{ homelab_wall_feed_version | default('latest', true) }}"
+# Release tags; `latest` follows the newest release.
+wall_version: latest
+wall_feed_version: latest
 
-wall_release_base: https://github.com/dryvist
+# The address below which both repositories are, for example https://github.com/owner.
+wall_release_base: ""
 wall_site_asset: homelab-wall-site.tar.gz
 wall_feed_asset: homelab-wall-feed-nginx.tar.gz
 
@@ -68,6 +69,20 @@ wall_nginx_group: www-data
 wall_clickhouse_password: >-
   {{ (bao_clickhouse_wall_secrets | default({})).WALL_READER_PASSWORD
      | default('', true) }}
+
+# Repository dependency graph on its own hostname, from a private release that
+# the controller downloads (tasks/repo_graph.yml). It can name private repositories,
+# so nginx asks the login service about every request, whichever way it arrives.
+# Without a hostname the wall serves no graph; without a repository and an OpenBao
+# address and token it keeps the installed release.
+wall_repo_graph_repo: ""
+wall_repo_graph_asset: repo-graph-site.tar.gz
+wall_repo_graph_dir: "{{ wall_home }}/repo-graph"
+wall_repo_graph_fqdn: ""
+# The login service's check address for a proxy, for example Authelia's auth-request.
+wall_repo_graph_auth_url: ""
+wall_bao_addr: ""
+wall_bao_token: ""
 
 wall_title: HOMELAB
 wall_refresh_seconds: 15
