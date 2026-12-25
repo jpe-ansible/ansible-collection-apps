@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.10.0...v0.11.0) (2026-12-25)
+
+
+### Features
+
+* **vikunja:** share the board of the checks with the agents that they test ([#61](https://github.com/jpe-ansible/ansible-collection-apps/issues/61)) ([1d52aae](https://github.com/jpe-ansible/ansible-collection-apps/commit/1d52aaee70468bdef76801653e4cff769c302fe3))
+
+
+### Bug Fixes
+
+* **homarr:** keep the first instance on 1.x ([#62](https://github.com/jpe-ansible/ansible-collection-apps/issues/62)) ([c509533](https://github.com/jpe-ansible/ansible-collection-apps/commit/c5095339eae886fa825119869adf87b7baacb1ea))
+
 ## [0.10.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.9.1...v0.10.0) (2026-12-25)
 
 
