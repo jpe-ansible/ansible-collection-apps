@@ -31,11 +31,11 @@ def _roles(**extra):
     return defaults, _render(defaults["vikunja_agent_roles_active"], defaults)
 
 
-def test_a_hermes_agent_reaches_its_own_board_and_cannot_delete():
+def test_a_hermes_agent_reaches_its_own_board_and_the_checks_and_cannot_delete():
     defaults, rows = _roles()
     reach = {row["role"]: row for row in rows}
-    assert reach["example-guest"]["project_permissions"] == {"example_guest_board": 1}
-    assert reach["donna"]["project_permissions"] == {"donna_board": 1}
+    assert reach["example-guest"]["project_permissions"] == {"example_guest_board": 1, "acceptance": 1}
+    assert reach["donna"]["project_permissions"] == {"donna_board": 1, "acceptance": 1}
     assert reach["donna"]["permissions"] == reach["duet"]["permissions"]
     assert reach["duet"]["project_permissions"] == defaults["vikunja_agent_caller_scope"]["project_permissions"]
 
