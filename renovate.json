@@ -2,5 +2,17 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>JacobPEvans/.github"
+  ],
+  "packageRules": [
+    {
+      "description": "The first Homarr instance (roles/homarr/defaults/main/00-pin.yml) stays on 1.x. Cap that pin below 2; an instance on a later major pins its own version in the inventory.",
+      "matchFileNames": [
+        "roles/homarr/defaults/main/00-pin.yml"
+      ],
+      "matchPackageNames": [
+        "homarr-labs/homarr"
+      ],
+      "allowedVersions": "<2"
+    }
   ]
 }
