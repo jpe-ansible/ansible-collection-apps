@@ -24,6 +24,10 @@ Ansible collection for self-hosted collaboration and dashboard apps. Galaxy name
 | `jacobpevans.apps.idrac_kvm_docker` | Deploy domistyle/idrac6 HTML5 iDRAC KVM viewer as Docker containers (one per iDRAC) |
 | `jacobpevans.apps.mssql_docker` | Deploy Microsoft SQL Server 2022 in Docker on an LXC container |
 
+## Tested with
+
+- `ansible-core` 2.21 and 2.22
+
 ## Install
 
 ```yaml
@@ -40,6 +44,13 @@ collections:
     version: v5
 ```
 
+To build and install from a local checkout:
+
+```sh
+ansible-galaxy collection build
+ansible-galaxy collection install ./jacobpevans-apps-*.tar.gz
+```
+
 ## Use
 
 ```yaml
@@ -47,6 +58,14 @@ collections:
   roles:
     - role: jacobpevans.apps.vikunja
 ```
+
+## Support and contributing
+
+Report issues on [GitHub Issues](https://github.com/jpe-ansible/ansible-collection-apps/issues).
+This collection follows the [Ansible Code of Conduct](https://docs.ansible.com/ansible/latest/community/code_of_conduct.html).
+Releases follow semantic versioning; see [CHANGELOG.md](CHANGELOG.md) for changes.
+See the
+[Ansible collection contributor guide](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html).
 
 ## Licence
 

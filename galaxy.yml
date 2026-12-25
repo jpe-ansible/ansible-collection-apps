@@ -17,6 +17,8 @@ tags:
   - infrastructure
 repository: https://github.com/jpe-ansible/ansible-collection-apps
 issues: https://github.com/jpe-ansible/ansible-collection-apps/issues
+documentation: https://github.com/jpe-ansible/ansible-collection-apps
+homepage: https://github.com/jpe-ansible/ansible-collection-apps
 build_ignore:
   - "*.tar.gz"
   - .DS_Store

@@ -10,7 +10,7 @@ galaxy_info:
     Incidents group, the P1-P4 severities, the knowledge base, and the Mailpit
     notification channel.
   license: Apache-2.0
-  min_ansible_version: "2.15"
+  min_ansible_version: "2.21"
   platforms:
     - name: Debian
       versions:
