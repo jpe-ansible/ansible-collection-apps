@@ -283,13 +283,11 @@ class HermesIdentityDeclaration(unittest.TestCase):
         self.assertEqual(identity["openbao_path"], "ai/hermes")
         self.assertEqual(identity["kv_field"], "HERMES_VIKUNJA_API_TOKEN")
 
-    def test_shared_identity_tokens_use_the_intake_permissions(self):
-        for username in ("donna", "hermes"):
-            with self.subTest(username):
-                self.assertEqual(
-                    self._identity(username)["token_permissions"],
-                    "{{ vikunja_hermes_intake_permissions }}",
-                )
+    def test_hermes_token_uses_the_intake_permissions(self):
+        self.assertEqual(
+            self._identity("hermes")["token_permissions"],
+            "{{ vikunja_hermes_intake_permissions }}",
+        )
 
     def test_intake_permissions_include_task_list_and_creation(self):
         self.assertEqual(
@@ -297,8 +295,12 @@ class HermesIdentityDeclaration(unittest.TestCase):
             {"create", "read_all", "read_one", "update"},
         )
 
-    def test_bridge_table_has_no_task_list_or_creation_routes(self):
+    def test_donna_bridge_token_does_not_get_task_list_or_creation_routes(self):
         bridge = defaults()["vikunja_hermes_bridge_permissions"]
+        self.assertEqual(
+            self._identity("donna")["token_permissions"],
+            "{{ vikunja_hermes_bridge_permissions }}",
+        )
         self.assertEqual(set(bridge["tasks"]), {"read_one", "update"})
 
     def test_hermes_intake_gets_task_list_and_creation_routes(self):
