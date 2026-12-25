@@ -55,13 +55,14 @@ jobs:
           tests/nautobot_seed/verify_empty_array_guard.yml
           tests/template_render/verify/nautobot_allowed_hosts.yml
       # One process per play: facts outlive a play and would replace the next one's fixture inventory.
-      - name: Run the home page and wall plays
+      - name: Run the home page, Leantime and wall plays
         env:
           ANSIBLE_COLLECTIONS_PATH: .ansible/collections
           ANSIBLE_ROLES_PATH: roles
           PROXMOX_SUBDOMAIN: example.invalid
         run: |
-          for play in tests/dashboard_catalog/*.yml tests/template_render/verify/{glance,homepage,wall}_*.yml; do
+          for play in tests/dashboard_catalog/*.yml \
+            tests/template_render/verify/{glance,homepage,leantime,wall}_*.yml; do
             echo "== $play"
             uvx --from ansible-core --with jmespath ansible-playbook -i localhost, -c local \
               -e "render_tmp=$RUNNER_TEMP" "$play"
