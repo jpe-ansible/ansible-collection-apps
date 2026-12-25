@@ -7,7 +7,7 @@ galaxy_info:
     backed by PostgreSQL. Builds and runs LLM/automation workflows for the
     homelab AI-orchestration stack, wired to the LiteLLM router.
   license: MIT
-  min_ansible_version: "2.14"
+  min_ansible_version: "2.21"
   platforms:
     - name: Debian
       versions:

@@ -382,6 +382,10 @@ argument_specs:
       vikunja_agent_boards_enabled:
         type: bool
         description: Whether each Hermes agent's own board project is resolved or created.
+      vikunja_agent_board_roles:
+        type: list
+        elements: dict
+        description: Active agent roles looped over to resolve or create each role's own board project.
       vikunja_agent_boards_owner_username:
         type: str
         description: Account that owns the agent board projects.

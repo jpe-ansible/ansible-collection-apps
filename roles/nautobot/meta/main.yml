@@ -7,7 +7,7 @@ galaxy_info:
     seed from the hand-maintained sources; an export Job publishes the inventory
     artifact to S3.
   license: Apache-2.0
-  min_ansible_version: "2.15"
+  min_ansible_version: "2.21"
   platforms:
     - name: Debian
       versions:
