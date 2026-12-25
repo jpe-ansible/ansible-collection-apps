@@ -42,6 +42,7 @@ server {
 {% if wall_repo_graph_fqdn %}
 # The repository graph can name private repositories, so every request needs an
 # Authelia session, also one that reaches this port without the proxy.
+# nginx picks this server by the Host header, so the name must lead to this host.
 server {
     listen {{ wall_port | trim }};
     listen [::]:{{ wall_port | trim }};
