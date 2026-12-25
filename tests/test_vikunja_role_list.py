@@ -26,6 +26,7 @@ PROJECT_SET_NAMES = {
     "jobs",
     "hermes_board",
     "donna_board",
+    "pepper_board",
     "acceptance",
     "openhands",
 }
@@ -57,7 +58,7 @@ def test_role_list_names_all_callers_and_declared_project_sets():
         name: _render(value, defaults) if isinstance(value, str) else value
         for name, value in defaults["vikunja_agent_project_sets"].items()
     }
-    assert all(ids == [] for ids in sets.values())
+    assert {name: ids for name, ids in sets.items() if ids} == {"hermes_board": [64], "donna_board": [66]}
 
     for row in rows:
         assert set(row["project_permissions"]) <= PROJECT_SET_NAMES

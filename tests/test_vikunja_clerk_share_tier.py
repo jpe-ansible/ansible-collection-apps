@@ -106,14 +106,16 @@ def test_environment_project_sets_merge_over_the_named_defaults(monkeypatch):
         "jobs",
         "hermes_board",
         "donna_board",
+        "pepper_board",
         "acceptance",
         "openhands",
     }
     assert project_sets["domain"] == [918276]
     # The openhands entry is a template that stays unrendered inside the merge,
     # so render each remaining entry on its own before comparing.
+    boards = {"hermes_board": [64], "donna_board": [66]}
     assert all(
-        (_render(value, {}) if isinstance(value, str) else value) == []
+        (_render(value, {}) if isinstance(value, str) else value) == boards.get(name, [])
         for name, value in project_sets.items()
         if name != "domain"
     )
@@ -133,7 +135,11 @@ def test_unknown_environment_project_set_fails_with_its_name(monkeypatch):
     reject = next(task for task in tasks if task.get("name") == "Reject unknown Vikunja agent project set names")
     condition = reject["ansible.builtin.assert"]["that"][0]
 
-    assert _render("{{ " + condition + " }}", {"item": unknown, "vikunja_agent_project_sets": project_sets}) is False
+    assert unknown in project_sets
+    known = {"vikunja_agent_roles": defaults["vikunja_agent_roles"], "vikunja_agent_roles_active": [
+        {"project_permissions": {"example_board": 1}}]}
+    assert _render("{{ " + condition + " }}", {"item": unknown} | known) is False
+    assert _render("{{ " + condition + " }}", {"item": "example_board"} | known) is True
     fail_msg = _render(reject["ansible.builtin.assert"]["fail_msg"], {"item": unknown})
     assert unknown in fail_msg
     assert tasks.index(reject) < next(
