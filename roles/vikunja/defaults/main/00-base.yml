@@ -246,18 +246,6 @@ vikunja_hermes_intake_permissions: >-
   {{ vikunja_hermes_bridge_permissions | combine({'tasks': ['create', 'read_all', 'read_one', 'update']}) }}
 
 vikunja_hermes_bridge_identities:
-  - username: donna
-    # Project 66 is owned by svc-mcp-rw; a wrong owner makes the share grant fail loudly (403/404).
-    project_shares:
-      - project_id: 66
-        owner_username: svc-mcp-rw
-        # models.Permission: 1 = Read & Write. The token's own action list
-        # (token_permissions below) is the real restrictor, not this share.
-        permission: 1
-    token_permissions: "{{ vikunja_hermes_bridge_permissions }}"
-    openbao_mount: secret
-    openbao_path: ai/donna
-    kv_field: DONNA_VIKUNJA_API_TOKEN
   - username: hermes
     # Projects 64 and 55 are owned by svc-mcp-rw. models.Permission: 1 =
     # Read & Write; the token's own action list is the real restrictor.
@@ -272,16 +260,6 @@ vikunja_hermes_bridge_identities:
     openbao_mount: secret
     openbao_path: ai/hermes
     kv_field: HERMES_VIKUNJA_API_TOKEN
-  - username: j_vizzy
-    # J Vizzy's own board, owned by svc-mcp-rw, is the only project it can reach.
-    project_shares:
-      - project_id: 122
-        owner_username: svc-mcp-rw
-        permission: 1
-    token_permissions: "{{ vikunja_hermes_intake_permissions }}"
-    openbao_mount: secret
-    openbao_path: ai/j-vizzy
-    kv_field: J_VIZZY_VIKUNJA_API_TOKEN
 
 # AI Jobs dispatcher identity -> secret/apps/open-llm: its own list and gate.
 # Its token holds the create-task route only, and the probe below verifies it.

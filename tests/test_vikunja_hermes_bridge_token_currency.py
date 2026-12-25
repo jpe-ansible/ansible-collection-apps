@@ -280,14 +280,6 @@ class HermesIdentityDeclaration(unittest.TestCase):
             {"create", "read_all", "read_one", "update"},
         )
 
-    def test_donna_bridge_token_does_not_get_task_list_or_creation_routes(self):
-        bridge = defaults()["vikunja_hermes_bridge_permissions"]
-        self.assertEqual(
-            self._identity("donna")["token_permissions"],
-            "{{ vikunja_hermes_bridge_permissions }}",
-        )
-        self.assertEqual(set(bridge["tasks"]), {"read_one", "update"})
-
     def test_hermes_intake_gets_task_list_and_creation_routes(self):
         self.assertEqual(
             self._identity("hermes")["token_permissions"],

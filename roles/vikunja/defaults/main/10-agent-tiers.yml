@@ -131,6 +131,7 @@ vikunja_agent_roles:
       jobs: 1
       hermes_board: 1
       donna_board: 1
+      pepper_board: 1
       acceptance: 1
     permissions: "{{ vikunja_agent_role_workstation_permissions }}"
   - role: untrusted
@@ -176,7 +177,8 @@ vikunja_agent_roles:
 # dryvist.homelab.agent_callers, rows with app vikunja and caller true) is an
 # active role with no row or switch here: the workstation's project reach with
 # the Hermes board read-only, and the workstation token with every delete action
-# dropped (link, never unlink).
+# dropped (link, never unlink). A caller of the Hermes class reaches one project
+# only, its own board, with the same token.
 vikunja_agent_caller_scope:
   project_permissions: >-
     {{ (vikunja_agent_roles | selectattr('role', 'equalto', 'workstation') | first).project_permissions
@@ -210,7 +212,9 @@ vikunja_agent_roles_active: >-
         'openbao_path': _login.tier,
         'openbao_login_path': _login.login_path,
         'token_field': _login.token_field,
-      } | combine(vikunja_agent_caller_scope)) -%}
+      } | combine(vikunja_agent_caller_scope)
+        | combine({'project_permissions': {(_login.agent | replace('-', '_')) ~ '_board': 1}}
+                  if _login.consumer_class | default('') == 'hermes' else {})) -%}
   {%- endfor -%}
   {{ _rows }}
 
@@ -222,8 +226,9 @@ vikunja_agent_project_sets:
   inbox: []
   windows: []
   jobs: []
-  hermes_board: []
-  donna_board: []
+  hermes_board: [64]
+  donna_board: [66]
+  pepper_board: []
   acceptance: []
   openhands: >-
     {{ [openhands_vikunja_task_project_id | int] if
