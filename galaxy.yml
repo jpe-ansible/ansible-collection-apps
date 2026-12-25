@@ -1,7 +1,7 @@
 ---
 namespace: jacobpevans
 name: apps
-version: 0.11.0  # x-release-please-version
+version: 0.12.0  # x-release-please-version
 readme: README.md
 authors:
   - jpe-ansible
@@ -17,6 +17,8 @@ tags:
   - infrastructure
 repository: https://github.com/jpe-ansible/ansible-collection-apps
 issues: https://github.com/jpe-ansible/ansible-collection-apps/issues
+documentation: https://github.com/jpe-ansible/ansible-collection-apps
+homepage: https://github.com/jpe-ansible/ansible-collection-apps
 build_ignore:
   - "*.tar.gz"
   - .DS_Store
