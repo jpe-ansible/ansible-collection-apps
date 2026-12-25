@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.8.0...v0.9.0) (2026-12-25)
+
+
+### Features
+
+* describe glance and wall and bring the wall up to date ([#49](https://github.com/jpe-ansible/ansible-collection-apps/issues/49)) ([8f733a3](https://github.com/jpe-ansible/ansible-collection-apps/commit/8f733a3958ac5af5fc1aa0ca3cc20eeed5845e25))
+* describe the arguments of the remaining roles ([#51](https://github.com/jpe-ansible/ansible-collection-apps/issues/51)) ([1651a81](https://github.com/jpe-ansible/ansible-collection-apps/commit/1651a819d25878687a5df52b6b306d1d9b259fc5))
+
+
+### Bug Fixes
+
+* **vikunja:** check the agent identities beside their roles ([#39](https://github.com/jpe-ansible/ansible-collection-apps/issues/39)) ([1211af2](https://github.com/jpe-ansible/ansible-collection-apps/commit/1211af22ab1849a449ceb583ae76c5f6656cc656))
+
 ## [0.8.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.7.0...v0.8.0) (2026-12-24)
 
 
