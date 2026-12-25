@@ -21,10 +21,8 @@ Ansible collection for self-hosted collaboration and dashboard apps. Galaxy name
 | `jacobpevans.apps.phpipam` | Deploy phpIPAM (IP address management) via Docker Compose in LXC |
 | `jacobpevans.apps.n8n_docker` | Self-hosted n8n workflow automation (Community Edition) in Docker Compose on an LXC... |
 | `jacobpevans.apps.mailpit_docker` | Deploy Mailpit SMTP relay as a Docker container |
-| `jacobpevans.apps.ntfy_docker` | Deploy ntfy push notification server as a Docker container |
 | `jacobpevans.apps.idrac_kvm_docker` | Deploy domistyle/idrac6 HTML5 iDRAC KVM viewer as Docker containers (one per iDRAC) |
 | `jacobpevans.apps.mssql_docker` | Deploy Microsoft SQL Server 2022 in Docker on an LXC container |
-| `jacobpevans.apps.status_stack` | Gatus catalog uptime probes and Uptime Kuma operator status UI as one Docker-in-LXC... |
 
 ## Install
 
