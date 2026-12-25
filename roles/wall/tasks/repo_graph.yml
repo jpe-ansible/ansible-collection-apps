@@ -54,7 +54,8 @@
 
     # GitHub redirects the asset to a signed storage URL that rejects a second
     # credential, so the token stays on the first request.
-    - name: Download the site asset (checksum-verified)
+    # The digest comes with the release and catches a damaged download; it is no pin.
+    - name: Download the site asset
       ansible.builtin.get_url:
         url: "{{ _asset.url }}"
         dest: "{{ wall_repo_graph_tmp.path }}/site.tar.gz"
@@ -107,8 +108,8 @@
     src: "{{ wall_repo_graph_release.json.tag_name }}"
     state: link
 
-# A plain request to the port must be refused, or the page is open to anyone who
-# can reach this host.
+# A request to the port without a session must be refused, also one that claims to
+# be a user, or the page is open to anyone who can reach this host.
 - name: Verify the graph refuses a request without a session
   ansible.builtin.uri:
     url: "http://127.0.0.1:{{ wall_port }}/"

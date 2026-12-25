@@ -11,6 +11,7 @@ license:
 # Exact versions are pinned in requirements.yml, which Renovate maintains.
 dependencies:
   community.docker: "*"
+  community.hashi_vault: "*"
 tags:
   - ansible
   - infrastructure

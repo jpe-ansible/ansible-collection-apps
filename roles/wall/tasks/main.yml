@@ -7,7 +7,9 @@
   ansible.builtin.assert:
     that:
       - wall_release_base | length > 0
-    fail_msg: wall_release_base is empty; set the address below which the wall repositories are.
+    fail_msg: >-
+      wall_release_base is empty; set it in the inventory's group variables to the address below which
+      the wall repositories are.
     quiet: true
 
 - name: Require a VictoriaMetrics to point the gateway at
