@@ -209,14 +209,6 @@ argument_specs:
       zammad_sso_email:
         type: str
         description: Email address recorded for the single sign-on account.
-      zammad_sso_firstname:
-        type: str
-        description: First name of the single sign-on account, needed when the role creates the account.
-        default: ""
-      zammad_sso_lastname:
-        type: str
-        description: Last name of the single sign-on account, needed when the role creates the account.
-        default: ""
       zammad_sso_trusted_ips:
         type: str
         description: Comma-separated list of source addresses allowed to assert a single sign-on identity.
