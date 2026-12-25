@@ -119,9 +119,6 @@ zammad_overviews:
     tag: stale-new
     order_by: created_at
     order_direction: ASC
-zammad_extra_priority:
-  id: 4
-  name: 4 critical
 
 # Incident-response ticket templates (prefill the create form), seeded
 # idempotently by name — mirrors the zammad_overviews declarative-data pattern.
