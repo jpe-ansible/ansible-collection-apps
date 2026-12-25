@@ -121,6 +121,7 @@ vikunja_agent_roles:
       domain: 0
       hermes_board: 1
       inbox: 1
+      acceptance: 1
     permissions: "{{ vikunja_agent_role_workstation_permissions }}"
   - role: pepper
     project_permissions:
@@ -151,10 +152,13 @@ vikunja_agent_roles:
     project_permissions:
       inbox: 1
     permissions: "{{ vikunja_agent_role_create_permissions }}"
+  # The scheduled checks: the one token that may delete tasks, and its board is the only one it reaches.
   - role: acceptance
     project_permissions:
       acceptance: 1
-    permissions: "{{ vikunja_agent_role_workstation_permissions }}"
+    permissions: >-
+      {{ vikunja_agent_role_workstation_permissions
+         | combine({'tasks': vikunja_agent_role_workstation_permissions.tasks + ['delete']}) }}
   - role: triage
     project_permissions:
       inbox: 1
@@ -177,8 +181,8 @@ vikunja_agent_roles:
 # dryvist.homelab.agent_callers, rows with app vikunja and caller true) is an
 # active role with no row or switch here: the workstation's project reach with
 # the Hermes board read-only, and the workstation token with every delete action
-# dropped (link, never unlink). A caller of the Hermes class reaches one project
-# only, its own board, with the same token.
+# dropped (link, never unlink). A caller of the Hermes class reaches its own board
+# and the board of the checks, with the same token.
 vikunja_agent_caller_scope:
   project_permissions: >-
     {{ (vikunja_agent_roles | selectattr('role', 'equalto', 'workstation') | first).project_permissions
@@ -213,7 +217,7 @@ vikunja_agent_roles_active: >-
         'openbao_login_path': _login.login_path,
         'token_field': _login.token_field,
       } | combine(vikunja_agent_caller_scope)
-        | combine({'project_permissions': {(_login.agent | replace('-', '_')) ~ '_board': 1}}
+        | combine({'project_permissions': {(_login.agent | replace('-', '_')) ~ '_board': 1, 'acceptance': 1}}
                   if _login.consumer_class | default('') == 'hermes' else {})) -%}
   {%- endfor -%}
   {{ _rows }}
