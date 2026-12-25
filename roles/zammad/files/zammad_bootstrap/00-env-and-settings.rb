@@ -33,8 +33,6 @@ sender      = env!('ZAMMAD_NOTIFICATION_SENDER')
 groups      = env!('ZAMMAD_GROUPS').split(',').map(&:strip).reject(&:empty?)
 sso_login   = env!('ZAMMAD_SSO_LOGIN')
 sso_email   = env!('ZAMMAD_SSO_EMAIL')
-sso_first   = env!('ZAMMAD_SSO_FIRSTNAME')
-sso_last    = env!('ZAMMAD_SSO_LASTNAME')
 sso_ips     = env!('ZAMMAD_SSO_TRUSTED_IPS')
 
 def set_setting(name, value)

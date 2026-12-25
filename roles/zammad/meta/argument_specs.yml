@@ -11,9 +11,7 @@ argument_specs:
     options:
       zammad_manage_app:
         type: bool
-        description: >-
-          Controls whether the application itself is installed and configured or only the supporting services are
-          prepared.
+        description: Whether the role installs and configures the application and its supporting services.
         default: true
       zammad_user:
         type: str
@@ -57,15 +55,8 @@ argument_specs:
         description: Password for the database account the application connects with.
       zammad_redis_host:
         type: str
-        description: Hostname of the cache server the application uses.
+        description: Address the cache server listens on.
         default: 127.0.0.1
-      zammad_redis_port:
-        type: int
-        description: Port of the cache server the application uses.
-        default: 6379
-      zammad_redis_url:
-        type: str
-        description: Connection URL for the cache server built from its host and port.
       zammad_es_apt_channel:
         type: str
         description: Package channel used to install the search engine.
@@ -220,12 +211,12 @@ argument_specs:
         description: Email address recorded for the single sign-on account.
       zammad_sso_firstname:
         type: str
-        description: First name recorded for the single sign-on account.
-        default: Jacob
+        description: First name of the single sign-on account, needed when the role creates the account.
+        default: ""
       zammad_sso_lastname:
         type: str
-        description: Last name recorded for the single sign-on account.
-        default: Evans
+        description: Last name of the single sign-on account, needed when the role creates the account.
+        default: ""
       zammad_sso_trusted_ips:
         type: str
         description: Comma-separated list of source addresses allowed to assert a single sign-on identity.
@@ -257,12 +248,6 @@ argument_specs:
         type: list
         elements: dict
         description: Saved filtered views seeded by name together with their filter conditions.
-      zammad_extra_priority:
-        type: dict
-        description: Definition of the additional ticket priority created alongside the built-in ones.
-        default:
-          id: 4
-          name: 4 critical
       zammad_ticket_templates:
         type: list
         elements: dict
@@ -346,10 +331,6 @@ argument_specs:
       zammad_elastic_repo:
         type: str
         description: Repository line for the search engine package source.
-      zammad_api_timeout:
-        type: int
-        description: Seconds to wait for a single health check request to answer.
-        default: 30
       zammad_health_retries:
         type: int
         description: Number of health check attempts made before the run fails.
