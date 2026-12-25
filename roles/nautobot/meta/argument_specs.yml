@@ -6,8 +6,8 @@ argument_specs:
     short_description: Installs and configures a Nautobot source-of-truth application
     description: >-
       Sets up the application virtual environment, web service, database and cache connections, plugins, jobs, seed
-      data, tokens and backups, and renders the runtime environment files they read. Set or computed while the play
-      runs, so not checked at the start: nautobot_env.
+      data, tokens and backups, and renders the runtime environment files they read. Not checked at the start, because
+      the value comes from the inventory or the run: nautobot_env.
     options:
       nautobot_root:
         type: path
@@ -144,11 +144,13 @@ argument_specs:
       nautobot_secret_key:
         type: str
         no_log: true
-        description: Signing key for the application, generated and persisted when left empty.
+        description: >-
+          Signing key for the application, written to nautobot_secret_key_file; the run stops when that file holds
+          another key.
         default: ""
       nautobot_secret_key_file:
         type: path
-        description: File the generated signing key is persisted to.
+        description: File the role writes the signing key to.
       nautobot_superuser_name:
         type: str
         description: Name of the initial administrative account.
@@ -172,21 +174,6 @@ argument_specs:
       nautobot_ro_url:
         type: str
         description: Base URL published next to the read-only inventory token.
-      nautobot_token_openbao_addr:
-        type: str
-        description: Address of the secret store the inventory token is published to.
-      nautobot_token_openbao_token:
-        type: str
-        no_log: true
-        description: Credential used to write to the secret store.
-      nautobot_token_openbao_mount:
-        type: str
-        description: Secret store mount the inventory token is published under.
-        default: secret
-      nautobot_token_openbao_path:
-        type: str
-        description: Secret store path the inventory token is published to.
-        default: apps/nautobot
       nautobot_token_openbao_url_key:
         type: str
         description: Key the API URL is published under.
@@ -300,7 +287,9 @@ argument_specs:
       nautobot_seed_networks:
         type: list
         elements: dict
-        description: VLAN and prefix definitions supplied as JSON for the seed bundle.
+        description: >-
+          VLAN and prefix definitions for the seed bundle; the environment variable NAUTOBOT_SEED_NETWORKS holds them
+          as JSON.
       nautobot_seed_racks:
         type: list
         elements: dict
@@ -331,10 +320,6 @@ argument_specs:
         type: str
         no_log: true
         description: Password used for network device discovery.
-      nautobot_run_discovery:
-        type: bool
-        description: Runs and schedules the network device discovery job.
-        default: false
       nautobot_onboard_targets:
         type: str
         description: Comma-separated addresses swept during discovery.

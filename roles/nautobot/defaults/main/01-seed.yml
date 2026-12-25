@@ -76,9 +76,6 @@ nautobot_run_export: false
 # real SSH targets + a platform are configured.
 nautobot_onboard_username: "{{ lookup('env', 'NAUTOBOT_ONBOARD_USERNAME') | default('', true) }}"
 nautobot_onboard_password: "{{ lookup('env', 'NAUTOBOT_ONBOARD_PASSWORD') | default('', true) }}"
-# Run + schedule the SSOTSyncDevices discovery — off by default; the run is
-# inert unless discovery targets are supplied (empty ip list -> nothing swept).
-nautobot_run_discovery: false
 # Comma-separated target IPs/CIDRs for the SSH-CLI sweep (env-sourced; the only
 # place an IP literal is legitimate, and even then env-derived, not committed).
 nautobot_onboard_targets: "{{ lookup('env', 'NAUTOBOT_ONBOARD_TARGETS') | default('', true) }}"
