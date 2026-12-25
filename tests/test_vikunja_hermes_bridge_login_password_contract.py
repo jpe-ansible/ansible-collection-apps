@@ -27,7 +27,6 @@ def _generated_vikunja_fields() -> list[str]:
     # collection; the assertion stays on this role's identities.
     return [
         "donna_login_password",
-        "j_vizzy_login_password",
         "hermes_login_password",
         "ai_jobs_login_password",
         "openhands_login_password",

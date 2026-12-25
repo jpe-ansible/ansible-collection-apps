@@ -126,7 +126,6 @@ def test_the_login_password_is_generated_with_the_apps_secrets():
     # collection; the assertion stays on this role's identity.
     generated = [
         "donna_login_password",
-        "j_vizzy_login_password",
         "hermes_login_password",
         "ai_jobs_login_password",
         "openhands_login_password",
