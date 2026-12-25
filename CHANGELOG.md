@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.11.0...v0.12.0) (2026-12-25)
+
+
+### Features
+
+* meet the Ansible collection requirements ([#65](https://github.com/jpe-ansible/ansible-collection-apps/issues/65)) ([7e24aff](https://github.com/jpe-ansible/ansible-collection-apps/commit/7e24aff35d16a37cf05bc025314254377be4b136))
+
 ## [0.11.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.10.0...v0.11.0) (2026-12-25)
 
 
