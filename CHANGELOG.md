@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.9.1...v0.10.0) (2026-12-25)
+
+
+### Features
+
+* **vikunja:** give each Hermes agent its own board ([#55](https://github.com/jpe-ansible/ansible-collection-apps/issues/55)) ([160c62f](https://github.com/jpe-ansible/ansible-collection-apps/commit/160c62f92d8247b1bf7a5ca915129544688fc1c0))
+
 ## [0.9.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.9.0...v0.9.1) (2026-12-25)
 
 
