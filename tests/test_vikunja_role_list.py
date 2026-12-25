@@ -74,15 +74,14 @@ def test_create_only_roles_have_no_read_permission():
         assert permissions == {"mcp": ["access"], "tasks": ["create"]}
 
 
-def test_no_role_token_can_delete_tasks_or_write_projects():
+def test_only_the_checks_token_can_delete_tasks_and_none_writes_projects():
     defaults = _vikunja_defaults()
 
     for row in defaults["vikunja_agent_roles"]:
         permissions = _role_permissions(row, defaults)
-        assert not any(
-            action.startswith("delete")
-            for action in permissions.get("tasks", [])
-        )
+        assert ("delete" in permissions["tasks"]) == (row["role"] == "acceptance")
+        if row["role"] == "acceptance":
+            assert row["project_permissions"] == {"acceptance": 1}
         for group, actions in permissions.items():
             if group.startswith("projects"):
                 assert set(actions) <= PROJECT_READ_OR_MOVE

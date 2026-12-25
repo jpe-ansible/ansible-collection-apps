@@ -48,8 +48,10 @@ so a new agent needs no password variable of its own.
 
 ## Agent boards
 
-A caller of the Hermes class reaches one project only: its own board. The board is the
-project set `<role>_board`, so the exact role shares grant it and remove every other share.
+A caller of the Hermes class reaches its own board and the board of the scheduled checks.
+Its own board is the project set `<role>_board` and the checks' board is the set `acceptance`,
+so the exact role shares grant both and remove every other share. Only the role `acceptance`
+may delete tasks, and it reaches the checks' board alone.
 A role in the list above has a board when its `project_permissions` name that set.
 
 When `vikunja_agent_boards_enabled` is on, the role resolves each board. A project id in
