@@ -227,10 +227,10 @@ vikunja_hermes_bridge_publish_openbao: false
 # every declared identity.
 vikunja_hermes_bridge_usernames: []
 
-# Baseline permission table for bridge-only identities. Hermes intake adds
-# task-list/create actions through its own permission table; the AI Jobs
-# identity keeps its own create-only table below. Route groups/actions are
-# validated against the live GET /api/v1/routes response at mint time
+# Baseline permission table of the bridge identities. The intake table below adds
+# the task-list and create actions; the AI Jobs identity keeps its own
+# create-only table below. Route groups/actions are validated against the live
+# GET /api/v1/routes response at mint time
 # (hermes_bridge_identities.yml), same as the vikunja_rw_permissions/
 # vikunja_ro_permissions tables above.
 vikunja_hermes_bridge_permissions:
@@ -240,8 +240,7 @@ vikunja_hermes_bridge_permissions:
   tasks: [read_one, update]
   tasks_comments: [create]
 
-# Hermes intake needs to list tasks and create intake tasks; keep these actions
-# scoped to its own token rather than the shared bridge table.
+# For identities that list tasks and create intake tasks.
 vikunja_hermes_intake_permissions: >-
   {{ vikunja_hermes_bridge_permissions | combine({'tasks': ['create', 'read_all', 'read_one', 'update']}) }}
 
@@ -254,7 +253,7 @@ vikunja_hermes_bridge_shared_identities:
         # models.Permission: 1 = Read & Write. The token's own action list
         # (token_permissions below) is the real restrictor, not this share.
         permission: 1
-    token_permissions: "{{ vikunja_hermes_bridge_permissions }}"
+    token_permissions: "{{ vikunja_hermes_intake_permissions }}"
     openbao_mount: secret
     openbao_path: ai/donna
     kv_field: DONNA_VIKUNJA_API_TOKEN
