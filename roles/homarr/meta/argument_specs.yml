@@ -60,7 +60,8 @@ argument_specs:
         default: 7575
       homarr_version_file:
         type: path
-        description: File recording the release the installer deployed.
+        description: File that holds the version now deployed.
+        default: /root/.homarr
       homarr_installed_marker:
         type: path
         description: File written after a completed install so the bootstrap is not repeated.

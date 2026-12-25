@@ -51,7 +51,7 @@ argument_specs:
         default: /etc/leantime
       leantime_marker_file:
         type: path
-        description: File recording the version of the installed release.
+        description: File that holds the version now deployed.
       leantime_port:
         type: int
         description: Port the application listens on.
