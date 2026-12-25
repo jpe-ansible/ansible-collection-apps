@@ -1,0 +1,405 @@
+---
+# Argument spec for the zammad role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Install and configure the Zammad ticketing and knowledge base application
+    description: >-
+      Installs the ticketing application package together with a colocated search engine and cache, connects it to a
+      managed database, and seeds its settings, groups, overviews, ticket templates, knowledge base answers, jobs,
+      service level agreements, webhooks and triggers from declared data.
+    options:
+      zammad_manage_app:
+        type: bool
+        description: >-
+          Controls whether the application itself is installed and configured or only the supporting services are
+          prepared.
+        default: true
+      zammad_user:
+        type: str
+        description: Name of the system account that owns the application installation.
+        default: zammad
+      zammad_group:
+        type: str
+        description: Name of the group that owns the application installation.
+        default: zammad
+      zammad_root:
+        type: path
+        description: Filesystem path where the application is installed.
+        default: /opt/zammad
+      zammad_web_port:
+        type: int
+        description: Port the web front end listens on.
+      zammad_ui_fqdn:
+        type: str
+        description: Fully qualified name the application uses for its own generated links and settings.
+      zammad_db_host:
+        type: str
+        description: Hostname of the database server the application connects to.
+      zammad_db_port:
+        type: int
+        description: Port of the database server the application connects to.
+      zammad_db_name:
+        type: str
+        description: Name of the database the application uses.
+        default: zammad
+      zammad_db_user:
+        type: str
+        description: Database account the application connects with.
+        default: zammad
+      zammad_db_pool:
+        type: int
+        description: Maximum number of database connections each application process may open.
+        default: 15
+      zammad_db_password:
+        type: str
+        no_log: true
+        description: Password for the database account the application connects with.
+      zammad_redis_host:
+        type: str
+        description: Hostname of the cache server the application uses.
+        default: 127.0.0.1
+      zammad_redis_port:
+        type: int
+        description: Port of the cache server the application uses.
+        default: 6379
+      zammad_redis_url:
+        type: str
+        description: Connection URL for the cache server built from its host and port.
+      zammad_es_apt_channel:
+        type: str
+        description: Package channel used to install the search engine.
+        default: 8.x
+      zammad_es_package:
+        type: str
+        description: Name of the search engine package to install.
+        default: elasticsearch
+      zammad_es_host:
+        type: str
+        description: Hostname of the search engine the application queries.
+        default: 127.0.0.1
+      zammad_es_port:
+        type: int
+        description: Port of the search engine the application queries.
+        default: 9200
+      zammad_es_url:
+        type: str
+        description: Connection URL for the search engine built from its host and port.
+      zammad_es_heap:
+        type: str
+        description: Amount of memory the search engine may use for its heap.
+        default: 2g
+      zammad_admin_user:
+        type: str
+        description: Login name of the administrative account seeded on first run.
+        default: admin
+      zammad_admin_email:
+        type: str
+        description: Email address recorded for the administrative account.
+      zammad_admin_firstname:
+        type: str
+        description: First name recorded for the administrative account.
+        default: Zammad
+      zammad_admin_lastname:
+        type: str
+        description: Last name recorded for the administrative account.
+        default: Admin
+      zammad_admin_password:
+        type: str
+        no_log: true
+        description: Password for the administrative account.
+      zammad_hermes_email:
+        type: str
+        description: Email address of the autonomous agent service account.
+      zammad_ai_email:
+        type: str
+        description: Email address of the interactive assistant service account.
+      zammad_agent_write_email:
+        type: str
+        description: Email address of the service account used for write-tier ticket updates.
+      zammad_splunk_email:
+        type: str
+        description: Email address of the service account used by the alerting integration.
+      zammad_ntfy_email:
+        type: str
+        description: Email address of the service account used by the notification subscriber.
+      zammad_cribl_email:
+        type: str
+        description: Email address of the service account used by the log pipeline integration.
+      zammad_triage_email:
+        type: str
+        description: Email address of the service account that reads every incident group.
+      zammad_clerk_email:
+        type: str
+        description: Email address of the service account that writes to the clerk groups.
+      zammad_hermes_api_token:
+        type: str
+        no_log: true
+        description: API token issued to the autonomous agent service account.
+      zammad_ai_api_token:
+        type: str
+        no_log: true
+        description: API token issued to the interactive assistant service account.
+      zammad_agent_write_api_token:
+        type: str
+        no_log: true
+        description: API token issued to the write-tier service account.
+      zammad_splunk_api_token:
+        type: str
+        no_log: true
+        description: API token issued to the alerting integration service account.
+      zammad_ntfy_api_token:
+        type: str
+        no_log: true
+        description: API token issued to the notification subscriber service account.
+      zammad_cribl_api_token:
+        type: str
+        no_log: true
+        description: API token issued to the log pipeline service account.
+      zammad_triage_api_token:
+        type: str
+        no_log: true
+        description: API token issued to the read-tier triage service account.
+      zammad_clerk_api_token:
+        type: str
+        no_log: true
+        description: API token issued to the clerk service account.
+      zammad_ai_enabled:
+        type: bool
+        description: >-
+          Controls whether the built-in AI features are configured against an external model endpoint.
+        default: true
+      zammad_ai_provider_name:
+        type: str
+        description: Provider type used for the built-in AI features.
+        default: custom_open_ai
+      zammad_ai_provider_url:
+        type: str
+        description: Base URL of the model endpoint the built-in AI features call.
+      zammad_ai_model:
+        type: str
+        description: Name of the model role the built-in AI features request.
+      zammad_ai_provider_token:
+        type: str
+        no_log: true
+        description: Bearer token presented to the model endpoint.
+      zammad_ai_features:
+        type: list
+        elements: str
+        description: Names of the individual AI features enabled once the provider is configured.
+        default:
+          - ai_assistance_ticket_summary
+          - ai_assistance_text_tools
+      zammad_settings:
+        type: dict
+        description: Mapping of application settings asserted on every run so manual changes are reverted.
+      zammad_disabled_schedulers:
+        type: list
+        elements: str
+        description: Names of the scheduled cleanup jobs deactivated so history is retained.
+        default:
+          - Delete old activity stream entries.
+          - Clean up 'HttpLog'.
+      zammad_configure_github:
+        type: bool
+        description: Controls whether the native issue-tracker integration is configured.
+        default: false
+      zammad_github_endpoint:
+        type: str
+        description: GraphQL endpoint used by the issue-tracker integration.
+        default: https://api.github.com/graphql
+      zammad_github_api_token:
+        type: str
+        no_log: true
+        description: Token used by the issue-tracker integration.
+      zammad_sso_login:
+        type: str
+        description: Login name matched against the identity supplied by the single sign-on proxy.
+      zammad_sso_email:
+        type: str
+        description: Email address recorded for the single sign-on account.
+      zammad_sso_firstname:
+        type: str
+        description: First name recorded for the single sign-on account.
+        default: Jacob
+      zammad_sso_lastname:
+        type: str
+        description: Last name recorded for the single sign-on account.
+        default: Evans
+      zammad_sso_trusted_ips:
+        type: str
+        description: Comma-separated list of source addresses allowed to assert a single sign-on identity.
+      zammad_groups:
+        type: list
+        elements: str
+        description: Names of the ticket groups created and reconciled by the role.
+      zammad_agent_write_groups:
+        type: list
+        elements: str
+        description: Names of the ticket groups the write-tier service account files tickets into.
+      zammad_clerk_groups:
+        type: list
+        elements: str
+        description: Names of the ticket groups the clerk service account writes tickets in.
+      zammad_clerk_read_groups:
+        type: list
+        elements: str
+        description: Names of the ticket groups the clerk service account may read without writing.
+        default: []
+      zammad_organization:
+        type: str
+        description: Name of the top-level customer organization the administrative account belongs to.
+      zammad_hermes_organization:
+        type: str
+        description: Name of the separate organization used for automatically filed tickets.
+        default: Hermes
+      zammad_overviews:
+        type: list
+        elements: dict
+        description: Saved filtered views seeded by name together with their filter conditions.
+      zammad_extra_priority:
+        type: dict
+        description: Definition of the additional ticket priority created alongside the built-in ones.
+        default:
+          id: 4
+          name: 4 critical
+      zammad_ticket_templates:
+        type: list
+        elements: dict
+        description: Ticket creation templates seeded by name with their prefilled fields.
+      zammad_kb_docs_category:
+        type: str
+        description: Name of the knowledge base category that holds the documentation answers.
+        default: Documentation
+      zammad_kb_answers:
+        type: list
+        elements: dict
+        description: Knowledge base answers seeded by title with their body text and outbound link.
+      zammad_jobs:
+        type: list
+        elements: dict
+        description: Time-based automation jobs seeded by name with their schedule and conditions.
+      zammad_sla_calendar_name:
+        type: str
+        description: Name of the calendar the service level agreements reference.
+        default: 24x7
+      zammad_slas:
+        type: list
+        elements: dict
+        description: Service level agreements seeded by name with their response deadlines.
+        default:
+          - name: incident-first-response
+            state: new
+            first_response_minutes: 10080
+      zammad_webhooks:
+        type: list
+        elements: dict
+        description: Outbound webhook definitions seeded by name.
+        default: []
+      zammad_triggers:
+        type: list
+        elements: dict
+        description: Ticket-event triggers seeded by name that fire the declared webhooks.
+        default: []
+      zammad_smtp_host:
+        type: str
+        description: Hostname of the mail relay used for outbound email.
+      zammad_smtp_port:
+        type: int
+        description: Port of the mail relay used for outbound email.
+      zammad_notification_sender:
+        type: str
+        description: Sender address and display name used on outbound notifications.
+      zammad_packager_key_url:
+        type: str
+        description: Location the application repository signing key is downloaded from.
+        default: https://go.packager.io/srv/deb/zammad/zammad/gpg-key.asc
+      zammad_packager_key_staging_path:
+        type: path
+        description: Temporary path the application repository signing key is staged at before being copied.
+        default: /tmp/zammad-packager-key.asc
+      zammad_packager_keyring:
+        type: path
+        description: Path of the installed keyring used to verify the application repository.
+        default: /usr/share/keyrings/zammad.asc
+      zammad_packager_gpg_sha256:
+        type: str
+        description: Expected checksum of the downloaded application repository signing key.
+      zammad_packager_repo:
+        type: str
+        description: Repository line for the application package source.
+      zammad_elastic_key_url:
+        type: str
+        description: Location the search engine repository signing key is downloaded from.
+        default: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+      zammad_elastic_key_staging_path:
+        type: path
+        description: Temporary path the search engine repository signing key is staged at before being copied.
+        default: /tmp/zammad-elastic-key.asc
+      zammad_elastic_keyring:
+        type: path
+        description: Path of the installed keyring used to verify the search engine repository.
+        default: /usr/share/keyrings/elasticsearch.asc
+      zammad_elastic_gpg_sha256:
+        type: str
+        description: Expected checksum of the downloaded search engine repository signing key.
+      zammad_elastic_repo:
+        type: str
+        description: Repository line for the search engine package source.
+      zammad_api_timeout:
+        type: int
+        description: Seconds to wait for a single health check request to answer.
+        default: 30
+      zammad_health_retries:
+        type: int
+        description: Number of health check attempts made before the run fails.
+        default: 30
+      zammad_health_delay:
+        type: int
+        description: Seconds to wait between health check attempts.
+        default: 10
+      zammad_token_publish_openbao:
+        type: bool
+        description: Controls whether the connection details are written to the secret store.
+        default: false
+      zammad_agent_token_publish_openbao:
+        type: bool
+        description: Controls whether the write-tier token alone is written to the secret store.
+      zammad_clerk_token_publish_openbao:
+        type: bool
+        description: Controls whether the clerk token is written to the secret store.
+        default: false
+      zammad_seed_incidents:
+        type: bool
+        description: Controls whether the incident tracking custom fields are created.
+        default: false
+      zammad_token_openbao_addr:
+        type: str
+        description: Address of the secret store the connection details are written to.
+      zammad_token_openbao_token:
+        type: str
+        no_log: true
+        description: Token used to authenticate against the secret store.
+      zammad_token_openbao_mount:
+        type: str
+        description: Secret store mount the connection details are written under.
+        default: secret
+      zammad_token_openbao_path:
+        type: str
+        description: Secret store path the connection details are written to.
+        default: ai/mcp/zammad
+      zammad_url_openbao_key:
+        type: str
+        description: Key name the connection URL is stored under in the secret store.
+        default: ZAMMAD_MCP_URL
+      zammad_token_openbao_key:
+        type: str
+        description: Key name the connection token is stored under in the secret store.
+        default: ZAMMAD_MCP_TOKEN
+      zammad_publish_token:
+        type: str
+        no_log: true
+        description: Token written to the secret store for the selected consumer.
+      zammad_mcp_url:
+        type: str
+        description: Base API URL published for the model context protocol server.

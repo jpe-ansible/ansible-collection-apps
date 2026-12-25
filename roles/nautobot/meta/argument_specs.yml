@@ -1,0 +1,381 @@
+---
+# Argument spec for the nautobot role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Installs and configures a Nautobot source-of-truth application
+    description: >-
+      Sets up the application virtual environment, web service, database and cache connections, plugins, jobs, seed
+      data, tokens and backups, and renders the runtime environment files they read. Set or computed while the play
+      runs, so not checked at the start: nautobot_env.
+    options:
+      nautobot_root:
+        type: path
+        description: Filesystem path of the application root directory.
+        default: /opt/nautobot
+      nautobot_user:
+        type: str
+        description: System account that owns and runs the application.
+        default: nautobot
+      nautobot_group:
+        type: str
+        description: System group that owns the application files.
+        default: nautobot
+      nautobot_server_via_collection:
+        type: bool
+        description: >-
+          Selects whether the server layer is installed by the external collection role instead of by this role.
+        default: false
+      nautobot_system_packages:
+        type: list
+        elements: str
+        description: System packages installed before the application virtual environment is built.
+      nautobot_version:
+        type: str
+        description: Exact version of the application installed into the virtual environment.
+      nautobot_ssot_version:
+        type: str
+        description: >-
+          Exact version of the single-source-of-truth synchronization plugin installed into the virtual environment.
+      nautobot_device_onboarding_version:
+        type: str
+        description: Exact version of the device onboarding plugin installed into the virtual environment.
+      nautobot_pip_packages:
+        type: list
+        elements: str
+        description: Python distribution requirements installed into the application virtual environment.
+      nautobot_oidc_enabled:
+        type: bool
+        description: Enables OpenID Connect single sign-on for the web interface.
+        default: false
+      nautobot_oidc_client_id:
+        type: str
+        description: Client identifier registered with the identity provider.
+        default: nautobot
+      nautobot_oidc_issuer_url:
+        type: str
+        description: Base URL of the identity provider used for discovery.
+      nautobot_oidc_scope:
+        type: list
+        elements: str
+        description: Scopes requested from the identity provider.
+        default:
+          - openid
+          - profile
+          - email
+          - groups
+      nautobot_oidc_superuser_groups:
+        type: list
+        elements: str
+        description: Identity provider groups whose members are granted superuser rights.
+        default: []
+      nautobot_oidc_staff_groups:
+        type: list
+        elements: str
+        description: Identity provider groups whose members are granted staff rights.
+        default: []
+      nautobot_plugins:
+        type: list
+        elements: str
+        description: Application plugins loaded at startup.
+        default:
+          - nautobot_ssot
+          - nautobot_device_onboarding
+      nautobot_web_port:
+        type: int
+        description: Port the application serves HTTP on.
+        default: 8080
+      nautobot_web_bind:
+        type: str
+        description: Address the application binds its HTTP listener to.
+        default: 0.0.0.0
+      nautobot_uwsgi_processes:
+        type: int
+        description: Number of application worker processes.
+        default: 3
+      nautobot_uwsgi_threads:
+        type: int
+        description: Number of threads per application worker process.
+        default: 2
+      nautobot_db_host:
+        type: str
+        description: Host of the database server.
+        default: 127.0.0.1
+      nautobot_db_port:
+        type: int
+        description: Port of the database server.
+        default: 5432
+      nautobot_db_name:
+        type: str
+        description: Name of the application database.
+        default: nautobot
+      nautobot_db_user:
+        type: str
+        description: Database account the application connects with.
+        default: nautobot
+      nautobot_db_password:
+        type: str
+        no_log: true
+        description: Password of the database account.
+        default: ""
+      nautobot_redis_host:
+        type: str
+        description: Host of the cache and message broker server.
+        default: 127.0.0.1
+      nautobot_redis_port:
+        type: int
+        description: Port of the cache and message broker server.
+        default: 6379
+      nautobot_ui_fqdn:
+        type: str
+        description: Fully qualified name the web interface is reached under.
+        default: localhost
+      nautobot_direct_probe_host:
+        type: str
+        description: Name or address used for the direct health probe of the service.
+      nautobot_allowed_hosts:
+        type: list
+        elements: str
+        description: Host names the web interface accepts requests for.
+      nautobot_trust_proxy_ssl_header:
+        type: bool
+        description: Trusts the forwarded protocol header sent by the terminating proxy.
+        default: true
+      nautobot_secret_key:
+        type: str
+        no_log: true
+        description: Signing key for the application, generated and persisted when left empty.
+        default: ""
+      nautobot_secret_key_file:
+        type: path
+        description: File the generated signing key is persisted to.
+      nautobot_superuser_name:
+        type: str
+        description: Name of the initial administrative account.
+        default: admin
+      nautobot_superuser_email:
+        type: str
+        description: Email address of the initial administrative account.
+      nautobot_superuser_password:
+        type: str
+        no_log: true
+        description: Password of the initial administrative account.
+        default: ""
+      nautobot_token_publish_openbao:
+        type: bool
+        description: Publishes the read-only inventory token to the secret store.
+        default: false
+      nautobot_ro_username:
+        type: str
+        description: Account the read-only inventory token belongs to.
+        default: svc-inventory-ro
+      nautobot_ro_url:
+        type: str
+        description: Base URL published next to the read-only inventory token.
+      nautobot_token_openbao_addr:
+        type: str
+        description: Address of the secret store the inventory token is published to.
+      nautobot_token_openbao_token:
+        type: str
+        no_log: true
+        description: Credential used to write to the secret store.
+      nautobot_token_openbao_mount:
+        type: str
+        description: Secret store mount the inventory token is published under.
+        default: secret
+      nautobot_token_openbao_path:
+        type: str
+        description: Secret store path the inventory token is published to.
+        default: apps/nautobot
+      nautobot_token_openbao_url_key:
+        type: str
+        description: Key the API URL is published under.
+        default: inventory_url
+      nautobot_token_openbao_token_key:
+        type: str
+        description: Key the read-only inventory token is published under.
+        default: inventory_ro_token
+      nautobot_mcp_token_publish_openbao:
+        type: bool
+        description: Publishes the read-only assistant token to the secret store.
+        default: false
+      nautobot_mcp_username:
+        type: str
+        description: Account the read-only assistant token belongs to.
+        default: svc-mcp-ro
+      nautobot_mcp_url:
+        type: str
+        description: Base URL published next to the read-only assistant token.
+      nautobot_mcp_token_openbao_addr:
+        type: str
+        description: Address of the secret store the assistant token is published to.
+      nautobot_mcp_token_openbao_token:
+        type: str
+        no_log: true
+        description: Credential used to write to the secret store.
+      nautobot_mcp_token_openbao_mount:
+        type: str
+        description: Secret store mount the assistant token is published under.
+        default: secret
+      nautobot_mcp_token_openbao_path:
+        type: str
+        description: Secret store path the assistant token is published to.
+        default: ai/mcp/nautobot
+      nautobot_mcp_token_openbao_url_key:
+        type: str
+        description: Key the API URL is published under.
+        default: NAUTOBOT_MCP_URL
+      nautobot_mcp_token_openbao_token_key:
+        type: str
+        description: Key the read-only assistant token is published under.
+        default: NAUTOBOT_MCP_TOKEN
+      nautobot_jobs_root:
+        type: path
+        description: Directory the job scripts are copied into.
+      nautobot_seed_file:
+        type: path
+        description: File the assembled seed data is written to.
+      nautobot_export_s3_bucket_default:
+        type: str
+        description: Object storage bucket used for the export when the environment does not override it.
+        default: iac-inventory
+      nautobot_export_s3_bucket:
+        type: str
+        description: Object storage bucket the export is published to.
+      nautobot_export_s3_key:
+        type: str
+        description: Object key the export is written to.
+        default: nautobot/nautobot_export.json
+      nautobot_export_s3_endpoint:
+        type: str
+        description: Endpoint of an S3-compatible object store used for the export.
+      nautobot_export_s3_access_key:
+        type: str
+        no_log: true
+        description: Access key used to upload the export.
+      nautobot_export_s3_secret_key:
+        type: str
+        no_log: true
+        description: Secret key used to upload the export.
+      nautobot_export_schema_dir:
+        type: path
+        description: Directory holding the export contract schema.
+      nautobot_export_schema_file:
+        type: path
+        description: Schema file the exported data is validated against.
+      nautobot_export_schedule_hour:
+        type: int
+        description: Hour of the day the export job runs.
+        default: 6
+      nautobot_export_schedule_minute:
+        type: int
+        description: Minute of the hour the export job runs.
+        default: 17
+      nautobot_env_without_secret_key:
+        type: dict
+        no_log: true
+        description: Environment variables rendered without the signing key.
+      nautobot_env_base:
+        type: dict
+        description: Base environment variables shared by every rendered environment file.
+      nautobot_build_seed:
+        type: bool
+        description: Rebuilds the seed bundle from the available sources during the run.
+        default: true
+      nautobot_seed_sops_path:
+        type: path
+        description: Encrypted source file the seed bundle reads inventory from.
+      nautobot_seed_fixed_ips_path:
+        type: path
+        description: File with fixed address assignments merged into the seed bundle.
+      nautobot_seed_hosts_yml_path:
+        type: path
+        description: Inventory file with hypervisor hosts merged into the seed bundle.
+      nautobot_seed_hardware_path:
+        type: path
+        description: File with the hardware slice merged into the seed bundle.
+      nautobot_seed_drives_path:
+        type: path
+        description: File with the physical drive slice synced into the seed bundle.
+      nautobot_seed_networks:
+        type: list
+        elements: dict
+        description: VLAN and prefix definitions supplied as JSON for the seed bundle.
+      nautobot_seed_racks:
+        type: list
+        elements: dict
+        description: Rack definitions the seed bundle places devices in.
+        default:
+          - name: homelab-rack-1
+            site: homelab
+      nautobot_seed_hosts_group:
+        type: str
+        description: Inventory group name read as the hypervisor hosts for the seed bundle.
+        default: proxmox
+      nautobot_manage_app:
+        type: bool
+        description: Runs the install, migration and service layer of the role.
+        default: true
+      nautobot_run_seed_jobs:
+        type: bool
+        description: Runs the seed jobs that load the assembled bundle into the application.
+        default: true
+      nautobot_run_export:
+        type: bool
+        description: Runs the export job that publishes the inventory to object storage.
+        default: false
+      nautobot_onboard_username:
+        type: str
+        description: Account used for network device discovery.
+      nautobot_onboard_password:
+        type: str
+        no_log: true
+        description: Password used for network device discovery.
+      nautobot_run_discovery:
+        type: bool
+        description: Runs and schedules the network device discovery job.
+        default: false
+      nautobot_onboard_targets:
+        type: str
+        description: Comma-separated addresses swept during discovery.
+      nautobot_onboard_platform:
+        type: str
+        description: Platform driver used when discovering devices.
+      nautobot_onboard_location:
+        type: str
+        description: Location discovered devices are assigned to.
+      nautobot_onboard_port:
+        type: int
+        description: Port used to reach devices during discovery.
+        default: 22
+      nautobot_discovery_schedule_hour:
+        type: int
+        description: Hour of the day the discovery job runs.
+        default: 5
+      nautobot_discovery_schedule_minute:
+        type: int
+        description: Minute of the hour the discovery job runs.
+        default: 43
+      nautobot_seed_core_arrays:
+        type: list
+        elements: str
+        description: Seed sections that must never be assembled empty.
+        default:
+          - nodes
+          - devices
+          - virtual_machines
+      nautobot_seed_allow_empty:
+        type: list
+        elements: str
+        description: Seed sections allowed to be empty for a first seed.
+        default: []
+      nautobot_restic_password:
+        type: str
+        no_log: true
+        description: Password protecting the backup repository.
+        default: ""
+      nautobot_backup_repositories:
+        type: list
+        elements: dict
+        description: Backup repositories the database is stored in.
+        default: []
