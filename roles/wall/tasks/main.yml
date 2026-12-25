@@ -3,6 +3,15 @@
 # directories, a config.json rendered from the shared catalog, and one nginx
 # site that serves the pages and includes the gateway.
 
+- name: Require the address of the releases
+  ansible.builtin.assert:
+    that:
+      - wall_release_base | length > 0
+    fail_msg: >-
+      wall_release_base is empty; set it in the inventory's group variables to the address below which
+      the wall repositories are.
+    quiet: true
+
 - name: Require a VictoriaMetrics to point the gateway at
   ansible.builtin.assert:
     that:
@@ -248,3 +257,20 @@
   when: >-
     not ansible_check_mode or
     not (wall_nginx_service.changed | default(false))
+
+# Last, so a failed download leaves the rest of the wall serving.
+- name: Install the repository graph
+  ansible.builtin.include_tasks: repo_graph.yml
+  when:
+    - not ansible_check_mode
+    - wall_repo_graph_fqdn | length > 0
+    - wall_repo_graph_repo | length > 0
+    - wall_bao_addr | length > 0
+    - wall_bao_token | length > 0
+
+- name: Warn that the repository graph was not refreshed
+  ansible.builtin.debug:
+    msg: The graph keeps its installed release; it needs wall_repo_graph_repo and an OpenBao address and token.
+  when:
+    - wall_repo_graph_fqdn | length > 0
+    - wall_repo_graph_repo | length == 0 or wall_bao_addr | length == 0 or wall_bao_token | length == 0

@@ -1,7 +1,7 @@
 ---
 namespace: jacobpevans
 name: apps
-version: 0.8.0  # x-release-please-version
+version: 0.9.0  # x-release-please-version
 readme: README.md
 authors:
   - jpe-ansible
@@ -11,6 +11,7 @@ license:
 # Exact versions are pinned in requirements.yml, which Renovate maintains.
 dependencies:
   community.docker: "*"
+  community.hashi_vault: "*"
 tags:
   - ansible
   - infrastructure

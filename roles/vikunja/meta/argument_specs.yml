@@ -1,0 +1,405 @@
+---
+# Argument spec for the vikunja role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Installs and configures the Vikunja task-management application
+    description: >-
+      Deploys the Vikunja binary, writes its configuration for the database, the identity provider, outgoing requests
+      and rate limiting, reconciles service and agent accounts with their project shares, mints scoped API tokens and
+      publishes them to the secret store, and applies the tracker label, board and declared project conventions.
+    options:
+      vikunja_version:
+        type: str
+        description: Version of the application release to install.
+      vikunja_release_zip:
+        type: str
+        description: File name of the release archive to download.
+      vikunja_release_zip_url:
+        type: str
+        description: Address the release archive is downloaded from.
+      vikunja_release_zip_sha256:
+        type: str
+        description: Expected checksum of the release archive before it is extracted.
+      vikunja_binary_name:
+        type: str
+        description: File name of the extracted application binary.
+      vikunja_user:
+        type: str
+        description: System account that runs the application.
+      vikunja_group:
+        type: str
+        description: Group the service account belongs to.
+      vikunja_install_dir:
+        type: path
+        description: Directory the application binary is installed into.
+      vikunja_binary_path:
+        type: path
+        description: Full path of the installed application binary.
+      vikunja_config_dir:
+        type: path
+        description: Directory that holds the application configuration.
+      vikunja_config_file:
+        type: path
+        description: Full path of the application configuration file.
+      vikunja_files_dir:
+        type: path
+        description: Directory that stores uploaded file attachments.
+      vikunja_port:
+        type: int
+        description: Port the application listens on for web and API traffic.
+      vikunja_public_url:
+        type: str
+        description: Public base address the application uses for generated links.
+      vikunja_oidc_client_id:
+        type: str
+        description: Identifier the identity provider knows the application by.
+      vikunja_oidc_provider_name:
+        type: str
+        description: Name shown for the OpenID Connect provider at sign-in.
+      vikunja_oidc_provider_url:
+        type: str
+        description: Base address of the OpenID Connect provider.
+      vikunja_db_host:
+        type: str
+        description: Host the database server is reached on.
+      vikunja_db_port:
+        type: int
+        description: Port the database server listens on.
+      vikunja_db_name:
+        type: str
+        description: Name of the database the application stores its state in.
+      vikunja_db_user:
+        type: str
+        description: Database account the application connects with.
+      vikunja_db_password:
+        type: str
+        no_log: true
+        description: Password for the database account.
+      vikunja_jwt_secret:
+        type: str
+        no_log: true
+        description: Secret used to sign session tokens.
+      vikunja_admin_user:
+        type: str
+        description: Name of the break-glass administrator account.
+      vikunja_admin_email:
+        type: str
+        description: Email address recorded for the administrator account.
+      vikunja_admin_password:
+        type: str
+        no_log: true
+        description: Password for the administrator account.
+      vikunja_operator_username:
+        type: str
+        description: Name of the account used for day-to-day human access.
+      vikunja_operator_password:
+        type: str
+        no_log: true
+        description: Password for the day-to-day account.
+      vikunja_operator_email:
+        type: str
+        description: Email address recorded for the day-to-day account.
+      vikunja_operator_share_users:
+        type: list
+        elements: str
+        description: Usernames the owned projects are shared with for day-to-day access.
+      vikunja_operator_share_owner_usernames:
+        type: list
+        elements: str
+        description: Usernames whose owned projects are shared with the day-to-day account.
+      vikunja_operator_permission:
+        type: int
+        description: Permission level the day-to-day account receives on shared projects.
+      vikunja_api_timeout:
+        type: int
+        description: Seconds to wait for an API request to answer.
+      vikunja_login_retries:
+        type: int
+        description: How many times a refused sign-in is tried again.
+      vikunja_login_retry_delay:
+        type: int
+        description: Seconds between sign-in attempts.
+      vikunja_token_publish_openbao:
+        type: bool
+        description: Whether minted API tokens are written to the secret store.
+      vikunja_token_openbao_addr:
+        type: str
+        description: Address of the secret store the tokens are published to.
+      vikunja_token_openbao_token:
+        type: str
+        no_log: true
+        description: Credential used to write to the secret store.
+      vikunja_token_openbao_mount:
+        type: str
+        description: Secret store mount the tokens are published under.
+      vikunja_token_openbao_path:
+        type: str
+        description: Secret store path the shared connection is published to.
+      vikunja_url_openbao_key:
+        type: str
+        description: Field name the shared connection address is published to.
+      vikunja_mcp_url:
+        type: str
+        description: Base address of the API published alongside the tokens.
+      vikunja_token_expiry_days:
+        type: int
+        description: Lifetime in days of a minted API token.
+      vikunja_mcp_token_scopes:
+        type: list
+        elements: str
+        description: Route groups the minted API tokens may act on.
+      vikunja_mcp_token_users:
+        type: list
+        elements: dict
+        description: Service accounts that receive an API token and the store field each one publishes to.
+      vikunja_mcp_token_only_users:
+        type: list
+        elements: str
+        description: Usernames the token step acts for in one run, empty for every declared identity.
+      vikunja_dispatch_queue_permissions:
+        type: dict
+        description: Permission table for the queue polling token.
+      vikunja_hermes_bridge_publish_openbao:
+        type: bool
+        description: Whether bridge identity tokens are written to the secret store.
+      vikunja_hermes_bridge_usernames:
+        type: list
+        elements: str
+        description: Bridge identities to provision, empty for every declared identity.
+      vikunja_hermes_bridge_permissions:
+        type: dict
+        description: Baseline permission table for bridge identities.
+      vikunja_hermes_intake_permissions:
+        type: dict
+        description: Permission table for the intake bridge identity.
+      vikunja_hermes_bridge_identities:
+        type: list
+        elements: dict
+        description: Bridge identities with their project shares, token permissions and secret store targets.
+      vikunja_ai_jobs_publish_openbao:
+        type: bool
+        description: Whether the dispatch identity token is written to the secret store.
+      vikunja_ai_jobs_project_id:
+        type: int
+        description: Project the dispatch identity is shared on and may create tasks in.
+      vikunja_ai_jobs_permissions:
+        type: dict
+        description: Permission table for the dispatch identity token.
+      vikunja_ai_jobs_identities:
+        type: list
+        elements: dict
+        description: >-
+          Dispatch identities with their project shares, token permissions and secret store targets.
+      vikunja_service_users:
+        type: list
+        elements: dict
+        no_log: true
+        description: Service accounts created for API automation with the password each one uses.
+      vikunja_mcp_ro_share_owner_usernames:
+        type: list
+        elements: str
+        description: Usernames whose projects are shared with the read-only account.
+      vikunja_mcp_ro_share_permission:
+        type: int
+        description: Permission level the read-only account receives on shared projects.
+      vikunja_outgoing_requests_allow_non_routable_ips:
+        type: bool
+        description: Whether outgoing requests may target non-routable addresses.
+      vikunja_ratelimit_enabled:
+        type: bool
+        description: Whether request rate limiting is turned on.
+      vikunja_ratelimit_kind:
+        type: str
+        description: What the rate limit budget is counted per.
+      vikunja_ratelimit_period:
+        type: int
+        description: Length of the rate limit window in seconds.
+      vikunja_ratelimit_limit:
+        type: int
+        description: Number of requests allowed per rate limit window.
+      vikunja_ratelimit_store:
+        type: str
+        description: Store that keeps the rate limit counters.
+      vikunja_agent_passwords:
+        type: dict
+        no_log: true
+        description: Passwords for the agent accounts, keyed by the field each row names.
+      vikunja_agent_read_allowlist:
+        type: list
+        elements: int
+        description: Project identifiers the read-only agent tier may reach.
+      vikunja_agent_write_allowlist:
+        type: list
+        elements: int
+        description: Project identifiers the writer agent tier may reach.
+      vikunja_agent_write_permissions:
+        type: dict
+        description: Permission table for the writer agent tier token.
+      vikunja_agent_tiers:
+        type: list
+        elements: dict
+        description: Agent tiers with their account, token, secret store target and project allowlist.
+      vikunja_agent_role_workstation_permissions:
+        type: dict
+        description: Permission table for agent roles with full workstation reach.
+      vikunja_agent_role_create_permissions:
+        type: dict
+        description: Permission table for agent roles that only create tasks.
+      vikunja_agent_role_machines_permissions:
+        type: dict
+        description: Permission table for agent roles that manage machine tasks.
+      vikunja_agent_role_jobs_permissions:
+        type: dict
+        description: Permission table for agent roles that work the job queue.
+      vikunja_agent_role_comment_permissions:
+        type: dict
+        description: Permission table for agent roles that read one task and comment on it.
+      vikunja_agent_roles_enabled:
+        type: list
+        elements: str
+        description: Agent roles to provision, empty for none.
+      vikunja_agent_roles:
+        type: list
+        elements: dict
+        description: Agent roles with their project reach and permission table.
+      vikunja_agent_caller_scope:
+        type: dict
+        description: Project reach and permission table given to registered callers.
+      vikunja_agent_roles_active:
+        type: list
+        elements: dict
+        description: Resolved agent role rows the reconcile steps loop over.
+      vikunja_agent_project_sets:
+        type: dict
+        description: Named project identifier sets the shares and boards are built from.
+      vikunja_openhands_project_id:
+        type: int
+        description: Project the trigger bot is shared on.
+      vikunja_openhands_permission:
+        type: int
+        description: Permission level the trigger bot receives on its project.
+      vikunja_openhands_permissions:
+        type: dict
+        description: Permission table for the trigger bot token.
+      vikunja_openhands_labels:
+        type: list
+        elements: str
+        description: Status labels the trigger bot applies to the tasks it works on.
+      vikunja_openhands_token_users:
+        type: list
+        elements: dict
+        description: Token rows for the trigger bot with its permission table and secret store target.
+      vikunja_clerk_task_permissions:
+        type: dict
+        description: Permission table for the clerk tokens.
+      vikunja_hermes_clerk_permissions:
+        type: dict
+        description: Permission table for the clerk agent tier token.
+      vikunja_clerk_project_allowlist:
+        type: list
+        elements: int
+        description: Project identifiers the clerk accounts may reach.
+      vikunja_clerk_token_users:
+        type: list
+        elements: dict
+        description: Token rows for the clerk accounts with their titles and secret store fields.
+      vikunja_clerk_share_password:
+        type: str
+        no_log: true
+        description: Password used to sign in as the share-only clerk account.
+      vikunja_share_only_tiers:
+        type: list
+        elements: dict
+        description: Share-only tiers with their account, permission level and project allowlist.
+      vikunja_task_webhooks:
+        type: list
+        elements: dict
+        description: Project webhooks that notify a receiver on task events.
+      vikunja_task_webhook_secret:
+        type: str
+        no_log: true
+        description: Secret the project webhooks are signed with.
+      vikunja_webhook_status_since:
+        type: str
+        description: How far back the webhook status step reads the service journal.
+      vikunja_task_events_enabled:
+        type: bool
+        description: Whether the task change feed is configured.
+      vikunja_task_events_owner:
+        type: str
+        description: Account that owns the feed configuration.
+      vikunja_task_events_basic_user:
+        type: str
+        description: Username the feed receiver authenticates with.
+      vikunja_task_events_basic_password:
+        type: str
+        no_log: true
+        description: Password the feed receiver authenticates with.
+      vikunja_task_events_cribl_host:
+        type: str
+        description: Host the feed events are sent to.
+      vikunja_task_events_cribl_port:
+        type: str
+        description: Port the feed events are sent to; empty switches the feed off.
+      vikunja_task_events_url:
+        type: str
+        description: Full address the feed events are posted to.
+      vikunja_task_events_events:
+        type: list
+        elements: str
+        description: Task event names the feed reports.
+      vikunja_tracker_labels:
+        type: list
+        elements: dict
+        description: Labels reconciled onto the tracked projects.
+      vikunja_tracker_label_renames:
+        type: dict
+        description: Old label titles mapped to the title they are renamed to.
+      vikunja_tracker_label_catalog_title:
+        type: str
+        description: Title of the project that carries every declared label.
+      vikunja_tracker_label_catalog_description:
+        type: str
+        description: Description written on the project that carries every declared label.
+      vikunja_tracker_buckets:
+        type: list
+        elements: dict
+        description: Kanban buckets reconciled onto the tracked boards.
+      vikunja_tracker_default_bucket:
+        type: str
+        description: Bucket a new task lands in.
+      vikunja_tracker_done_bucket:
+        type: str
+        description: Bucket that marks a task finished.
+      vikunja_tracker_bucket_renames:
+        type: dict
+        description: Old bucket titles mapped to the title they are renamed to.
+      vikunja_tracker_board_projects:
+        type: list
+        elements: int
+        description: Project identifiers the board reconcile runs on.
+      vikunja_agent_boards_enabled:
+        type: bool
+        description: Whether one board project is created per active agent role.
+      vikunja_agent_boards_permission:
+        type: int
+        description: Permission level the clerk receives on the agent boards.
+      vikunja_agent_boards_owner_username:
+        type: str
+        description: Account that owns the agent board projects.
+      vikunja_agent_boards_kanban_title:
+        type: str
+        description: Title of the kanban view created on a board that has none.
+      vikunja_declared_projects:
+        type: list
+        elements: dict
+        description: Projects declared by title with an optional identifier and parent.
+      vikunja_declared_projects_owner_username:
+        type: str
+        description: Account that owns the declared projects.
+      vikunja_oidc_client_secret:
+        type: str
+        no_log: true
+        description: >-
+          Client secret the application uses against the OpenID Connect provider; the role has no default for it.

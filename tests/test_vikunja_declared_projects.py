@@ -109,7 +109,7 @@ def test_every_assert_stands_before_the_first_write():
         for i, task in enumerate(tasks)
         if task.get("ansible.builtin.uri", {}).get("method") in ("POST", "PUT")
     ]
-    assert len(asserts) == 4
+    assert len(asserts) == 5
     assert max(asserts) < min(writes)
     untitled = next(
         task["vars"]["vikunja_declared_projects_untitled"]

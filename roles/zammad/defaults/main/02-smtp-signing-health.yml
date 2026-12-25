@@ -31,7 +31,6 @@ zammad_elastic_repo: >-
   https://artifacts.elastic.co/packages/{{ zammad_es_apt_channel }}/apt stable main
 
 # HTTP liveness poll for the nginx front after the app is up.
-zammad_api_timeout: 30
 zammad_health_retries: 30
 zammad_health_delay: 10
 

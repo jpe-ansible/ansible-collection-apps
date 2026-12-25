@@ -27,8 +27,7 @@ sso_roles = Role.where(name: %w[Admin Agent]).to_a
 sso_user = User.find_by(login: sso_login.downcase)
 if sso_user.nil?
   sso_user = User.create!(
-    login: sso_login.downcase, firstname: sso_first, lastname: sso_last,
-    email: sso_email.downcase, roles: sso_roles, active: true
+    login: sso_login.downcase, email: sso_email.downcase, roles: sso_roles, active: true
   )
   changed = true
 else

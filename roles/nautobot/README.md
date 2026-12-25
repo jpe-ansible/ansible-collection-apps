@@ -164,7 +164,6 @@ Rebuilding without running leaves the fresh bundle unread.
 | `nautobot_build_seed` | `true` | Assembles `nautobot_seed.json` — a file only, no DB write. | Production path (default). |
 | `nautobot_run_seed_jobs` | `true` | DiffSyncs the seed into live Nautobot (additive). | Production path (default). |
 | `nautobot_run_export` | `false` | One-shot publish of the export during the converge. | Optional. |
-| `nautobot_run_discovery` | `false` | SSH-CLI device onboarding (netmiko). | Optional; out of scope. |
 
 ### OpenID Connect login
 
@@ -195,7 +194,6 @@ Caveats:
   `tests/nautobot_seed/verify_seed_bundle.yml` covers assembly instead.
 - **`run_seed_jobs`** — every model's `delete()` is a no-op, so re-runs are safe and cannot delete another owner's objects; an empty bundle is a no-op.
 - **`run_export`** — only meaningful with `run_seed_jobs`; steady-state publishing already runs daily via the beat schedule.
-- **`run_discovery`** — inert unless `NAUTOBOT_ONBOARD_TARGETS` is set; native-API discovery of Proxmox/iDRAC/UniFi is a tracked follow-up.
 
 **Publish safety:** the export writes a **separate S3 key**
 (`nautobot/nautobot_export.json`) — distinct from terraform's authoritative

@@ -1,0 +1,166 @@
+---
+# Argument spec for the youtrack role: ansible-doc renders it, and Ansible
+# checks and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: >-
+      Configures an issue tracker instance, its hub authentication and the service accounts it needs
+    description: >-
+      Ensures projects, state bundles, custom fields and sharing on the issue tracker, configures hub authentication
+      and identity links, and provisions the service accounts and tokens the role needs.
+    options:
+      youtrack_hub_base_url:
+        type: str
+        description: Base URL of the issue tracker hub used for administrative requests.
+      youtrack_hub_provider_url:
+        type: str
+        description: Base URL of the identity provider consulted for hub authentication.
+      youtrack_validate_certs:
+        type: bool
+        description: Whether the roles that this role calls validate TLS certificates.
+        default: true
+      youtrack_projects_declared:
+        type: list
+        elements: dict
+        description: >-
+          Projects the converge ensures, each entry following the projects structure of the collection role.
+        default: []
+      youtrack_state_bundles_declared:
+        type: list
+        elements: dict
+        description: >-
+          State bundles the converge ensures, each entry following the bundles_state structure of the collection role.
+        default: []
+      youtrack_custom_fields_reset:
+        type: list
+        elements: dict
+        description: >-
+          Custom field detachments applied before the declared fields, each entry following the custom_fields_declared
+          structure of the collection role.
+        default: []
+      youtrack_custom_fields_declared:
+        type: list
+        elements: dict
+        description: >-
+          Custom fields the converge ensures, each entry following the custom_fields_declared structure of the
+          collection role.
+        default: []
+      youtrack_admin_sharing_declared:
+        type: list
+        elements: dict
+        description: >-
+          Sharing of existing tags and saved searches owned by the administrative account, each entry following the
+          sharing_declared structure of the collection role.
+        default: []
+      youtrack_agent_write_sharing_declared:
+        type: list
+        elements: dict
+        description: >-
+          Sharing of existing tags and saved searches owned by the write account, each entry following the
+          sharing_declared structure of the collection role.
+        default: []
+      youtrack_closure_log_enabled:
+        type: bool
+        description: Whether the optional closure-log app is installed.
+        default: false
+      youtrack_agent_token_publish_openbao:
+        type: bool
+        description: Whether the tokens of all agent accounts are published to the secret store.
+        default: false
+      youtrack_agent_write_login:
+        type: str
+        description: Login of the service account used for the agent write tier.
+        default: svc-ai
+      youtrack_agent_write_token_name:
+        type: str
+        description: Name of the permanent API token created for the agent write account.
+        default: agent-tier-youtrack-write
+      youtrack_agent_write_token_remint:
+        type: bool
+        description: Whether the agent write token is deleted and re-created.
+        default: false
+      youtrack_agent_write_openbao_mount:
+        type: str
+        description: Secret store mount that receives the agent write token.
+        default: agent-tier
+      youtrack_agent_write_openbao_path:
+        type: str
+        description: Secret store path that receives the agent write token.
+        default: youtrack-write
+      youtrack_agent_write_openbao_field:
+        type: str
+        description: Secret store field that holds the agent write token.
+        default: YOUTRACK_AGENT_WRITE_TOKEN
+      youtrack_admin_api_token_publish_openbao:
+        type: bool
+        description: Whether the administrative API token is published to the secret store.
+        default: false
+      youtrack_admin_api_login:
+        type: str
+        description: Hub login used to mint the administrative API token.
+        default: admin
+      youtrack_admin_api_token_name:
+        type: str
+        description: Name of the permanent API token held by the administrative account.
+        default: ansible-youtrack-api
+      youtrack_admin_api_openbao_mount:
+        type: str
+        description: Secret store mount that receives the administrative API token.
+        default: int
+      youtrack_admin_api_openbao_path:
+        type: str
+        description: Secret store path that receives the administrative API token.
+        default: youtrack/admin-api/rw
+      youtrack_admin_api_openbao_field:
+        type: str
+        description: Secret store field that holds the administrative API token.
+        default: YOUTRACK_ADMIN_API_RW_API_TOKEN
+      youtrack_admin_api_token_remint:
+        type: bool
+        description: Whether the named administrative token is deleted and re-created.
+        default: false
+      youtrack_agent_hub_roles:
+        type: list
+        elements: dict
+        description: Hub roles the role creates for the agent accounts.
+        default: []
+      youtrack_agent_clerk_roles:
+        type: list
+        elements: dict
+        description: Hub roles assigned to the clerk service user.
+        default: []
+      youtrack_agent_clerk_token_remint:
+        type: bool
+        description: Whether the clerk token is deleted and re-created.
+        default: false
+      youtrack_agent_eval_token_remint:
+        type: bool
+        description: Whether the evaluation token is deleted and re-created.
+        default: false
+      youtrack_agent_accounts:
+        type: list
+        elements: dict
+        description: Service accounts the converge ensures, with their roles, tokens and secret store targets.
+      youtrack_openbao_addr:
+        type: str
+        description: Address of the secret store used for token publication.
+      youtrack_openbao_token:
+        type: str
+        no_log: true
+        description: Credential used to authenticate against the secret store.
+      youtrack_hub_auth_module_name:
+        type: str
+        description: Name of the authentication module configured on the hub.
+        default: Authelia
+      youtrack_hub_auth_module_fields:
+        type: dict
+        description: Field mapping applied to the hub authentication module.
+      youtrack_hub_identity_links:
+        type: list
+        elements: dict
+        description: >-
+          Identity links the converge ensures on the hub, each entry pairing a login with an identifier.
+      youtrack_hub_admin_token:
+        type: str
+        no_log: true
+        description: Administrative token used for hub requests; the role has no default for it.

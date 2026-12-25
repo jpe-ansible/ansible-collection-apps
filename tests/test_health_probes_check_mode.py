@@ -10,10 +10,18 @@ PROBES = (
         "roles/nautobot/tasks/application_bringup.yml",
         "Wait for the Nautobot web UI to answer",
     ),
+    ("roles/vikunja/tasks/main.yml", "Wait for Vikunja to answer its info endpoint"),
+    ("roles/zammad/tasks/main/search_and_health.yml", "Wait for the Zammad web UI to answer through nginx"),
+    ("roles/zammad/tasks/main/search_and_health.yml", "Wait for the Zammad web UI to answer after the restart"),
+    ("roles/zammad/tasks/main/elasticsearch_and_package.yml", "Wait for Elasticsearch to answer"),
 )
 
 FIRST_INSTALL_GUARDS = {
     ("roles/nautobot/tasks/application_bringup.yml", "Wait for the Nautobot web UI to answer"): "nautobot_server_binary",
+    ("roles/vikunja/tasks/main.yml", "Wait for Vikunja to answer its info endpoint"): "vikunja_service",
+    ("roles/zammad/tasks/main/search_and_health.yml", "Wait for the Zammad web UI to answer through nginx"): "zammad_searchindex_marker",
+    ("roles/zammad/tasks/main/search_and_health.yml", "Wait for the Zammad web UI to answer after the restart"): "zammad_searchindex_marker",
+    ("roles/zammad/tasks/main/elasticsearch_and_package.yml", "Wait for Elasticsearch to answer"): "zammad_es_service",
 }
 
 REGISTERED_RESULTS = (
@@ -22,6 +30,8 @@ REGISTERED_RESULTS = (
         "Read whether the Nautobot server binary exists",
         "nautobot_server_binary",
     ),
+    ("roles/vikunja/tasks/main.yml", "Enable and start Vikunja", "vikunja_service"),
+    ("roles/zammad/tasks/main/elasticsearch_and_package.yml", "Enable and start Elasticsearch", "zammad_es_service"),
 )
 
 

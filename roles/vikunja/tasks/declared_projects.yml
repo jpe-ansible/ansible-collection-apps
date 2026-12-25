@@ -21,15 +21,19 @@
   block:
     - name: Require the catalog session to belong to the declared projects' owner
       ansible.builtin.assert:
-        that:
-          - vikunja_declared_projects_owner_username == vikunja_operator_share_owner_usernames | last
-          - >-
-            vikunja_project_share_owner_password_map.get(vikunja_declared_projects_owner_username, '')
-            | default('', true) | length > 0
+        that: vikunja_declared_projects_owner_username == vikunja_operator_share_owner_usernames | last
         fail_msg: >-
           vikunja_declared_projects_owner_username must be the last entry of
-          vikunja_operator_share_owner_usernames and hold a resolvable credential.
+          vikunja_operator_share_owner_usernames.
         quiet: true
+
+    - name: Require a password for the declared projects' owner
+      ansible.builtin.assert:
+        that: >-
+          vikunja_project_share_owner_password_map.get(vikunja_declared_projects_owner_username, '')
+          | default('', true) | length > 0
+        quiet: true
+      no_log: true
 
     - name: Require a title on every declared project
       ansible.builtin.assert:
