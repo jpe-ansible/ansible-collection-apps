@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.9.0...v0.9.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **mailpit_docker:** restart Mailpit in a deployment without a plane host ([#56](https://github.com/jpe-ansible/ansible-collection-apps/issues/56)) ([5956a84](https://github.com/jpe-ansible/ansible-collection-apps/commit/5956a84d3a568565149239301149ef56bef76e10))
+
 ## [0.9.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.8.0...v0.9.0) (2026-12-25)
 
 
