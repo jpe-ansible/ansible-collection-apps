@@ -27,7 +27,6 @@ PROJECT_SET_NAMES = {
     "jobs",
     "hermes_board",
     "donna_board",
-    "pepper_board",
     "acceptance",
     "openhands",
 }
@@ -198,6 +197,16 @@ def test_openhands_role_reads_one_task_and_comments_on_it():
     assert _render(set_value, defaults) == []
     assert _render(set_value, defaults | {"openhands_vikunja_task_project_id": 0}) == []
     assert _render(set_value, defaults | {"openhands_vikunja_task_project_id": 90}) == [90]
+
+
+def test_the_loop_role_deletes_nothing_but_a_label_on_a_task():
+    defaults = _vikunja_defaults()
+    row = {row["role"]: row for row in defaults["vikunja_agent_roles"]}["loop"]
+    scopes = _role_permissions(row, defaults)
+
+    assert [group for group, actions in scopes.items() if "delete" in actions] == ["tasks_labels"]
+    assert set(scopes) == {"mcp", "labels", "projects", "tasks", "tasks_comments", "tasks_labels"}
+    assert "create" not in scopes["tasks"]
 
 
 def test_a_registry_caller_is_an_active_role_with_no_row_or_switch():
