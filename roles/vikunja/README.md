@@ -26,9 +26,9 @@ loop to named identities with
 ## Agent roles
 
 The per-caller roles are `workstation`, `hermes`, `pepper`, `untrusted`,
-`machines`, `jobs`, `inbox`, `acceptance`, `triage`, `nightly`, `windows` and
-`openhands`. `vikunja_agent_roles_enabled` is the on/off list and defaults to
-empty. The `vikunja_agent_project_sets` map names `domain`, `work`, `inbox`,
+`machines`, `jobs`, `inbox`, `acceptance`, `triage`, `nightly`, `windows`,
+`openhands` and `loop`. `vikunja_agent_roles_enabled` is the on/off list and
+defaults to empty. The `vikunja_agent_project_sets` map names `domain`, `work`, `inbox`,
 `windows`, `jobs`, `hermes_board`, `donna_board`, `acceptance` and `openhands`;
 each list defaults to empty, except `openhands`, which is
 `[openhands_vikunja_task_project_id]` when that shared value is set and empty
@@ -116,8 +116,9 @@ the tracker matching it on every run. Two lists live in
 `defaults/main/17-tracker-conventions.yml`: `vikunja_tracker_labels` declares
 the labels `epic`, `needs:split`, `needs:info`, `from:untrusted`,
 `operator:step`, `openhands:ready`, `gpu:yes`, `gpu:no`, `check:stale`,
-`check:duplicate`, `coding:no`, `dev-job`, `dev-job:planned`,
-`dev-job:validated`, `dev-job:blocked` and `review`, each with a colour and a
+`check:duplicate`, `coding:no`, `asked`, `dev-job:proposed`, `approved`,
+`dev-job`, `dev-job:planned`, `dev-job:validated`, `dev-job:blocked` and
+`review`, each with a colour and a
 description, and `vikunja_tracker_buckets` declares the kanban buckets
 `Backlog`, `Ready`, `In progress`, `Blocked` and `Done` — only `Ready` carries
 a work-in-progress limit (10; 0 means no limit). The declared default bucket is `Backlog` and the
