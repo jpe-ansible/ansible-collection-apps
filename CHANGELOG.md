@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.14.0...v0.15.0) (2026-12-26)
+
+
+### Features
+
+* **vikunja:** give the coding work loop its own permission map ([#74](https://github.com/jpe-ansible/ansible-collection-apps/issues/74)) ([39bf09b](https://github.com/jpe-ansible/ansible-collection-apps/commit/39bf09beb704b2a7743ee7b93abe2f40eafce430))
+
 ## [0.14.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.13.0...v0.14.0) (2026-12-26)
 
 
