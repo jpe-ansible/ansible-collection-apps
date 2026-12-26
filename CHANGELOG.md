@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.12.0...v0.13.0) (2026-12-26)
+
+
+### Features
+
+* **vikunja:** add the role and labels of the coding work loop ([#68](https://github.com/jpe-ansible/ansible-collection-apps/issues/68)) ([bcd81fa](https://github.com/jpe-ansible/ansible-collection-apps/commit/bcd81fa4d9d4a9443784a1f14fe79005041d6a10))
+
 ## [0.12.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.11.0...v0.12.0) (2026-12-25)
 
 
