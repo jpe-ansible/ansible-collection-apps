@@ -1,21 +1,12 @@
 ---
-- name: "Log in to read the owned project shares as {{ vikunja_share_owner }}"
-  ansible.builtin.uri:
-    url: "http://localhost:{{ vikunja_port }}/api/v1/login"
-    method: POST
-    body_format: json
-    body:
-      username: "{{ vikunja_share_owner }}"
-      password: >-
-        {{ vikunja_share_owner_password
-           | default(vikunja_project_share_owner_password_map.get(vikunja_share_owner, ''), true) }}
-    status_code: [200]
-    timeout: "{{ vikunja_api_timeout }}"
-  register: vikunja_share_owner_read_login
-  retries: "{{ vikunja_login_retries }}"
-  delay: "{{ vikunja_login_retry_delay }}"
-  until: vikunja_share_owner_read_login.status | default(0) != 429
-  check_mode: false
+# Project reads use the owner's username-keyed session.
+- name: "Use the session to read owned project shares as {{ vikunja_share_owner }}"
+  ansible.builtin.include_tasks: session.yml
+  vars:
+    vikunja_session_username: "{{ vikunja_share_owner }}"
+    vikunja_session_password: >-
+      {{ vikunja_share_owner_password
+         | default(vikunja_project_share_owner_password_map.get(vikunja_share_owner, ''), true) }}
   no_log: true
 
 - name: "Read page one of projects visible to {{ vikunja_share_owner }}"
@@ -23,7 +14,7 @@
     url: "http://localhost:{{ vikunja_port }}/api/v1/projects?page=1"
     method: GET
     headers:
-      Authorization: "Bearer {{ vikunja_share_owner_read_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_share_owner].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   register: vikunja_share_owner_projects_p1
@@ -36,7 +27,7 @@
     url: "http://localhost:{{ vikunja_port }}/api/v1/projects?page={{ item }}"
     method: GET
     headers:
-      Authorization: "Bearer {{ vikunja_share_owner_read_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_share_owner].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   loop: >-
@@ -63,7 +54,7 @@
     url: "http://localhost:{{ vikunja_port }}/api/v1/projects/{{ item.id }}/users"
     method: GET
     headers:
-      Authorization: "Bearer {{ vikunja_share_owner_read_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_share_owner].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   loop: "{{ vikunja_share_owner_projects }}"

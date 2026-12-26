@@ -1,7 +1,7 @@
 ---
 # Resolves or creates each Hermes agent's board and puts its id into the project set
-# <role>_board. The last login of the catalog walk (vikunja_catalog_login) is the board
-# owner's. An existing project is never renamed, moved or deleted.
+# <role>_board. The final catalog owner is the board owner, so board requests
+# use that owner's session. An existing project is never renamed, moved or deleted.
 - name: Ensure each agent's board and kanban view
   ansible.builtin.include_tasks: agent_board_one.yml
   loop: "{{ vikunja_agent_board_roles }}"

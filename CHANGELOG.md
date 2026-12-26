@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.16.1...v0.16.2) (2026-12-26)
+
+
+### Performance
+
+* **vikunja:** sign in once per account and reuse the session ([#83](https://github.com/jpe-ansible/ansible-collection-apps/issues/83)) ([0afaf4e](https://github.com/jpe-ansible/ansible-collection-apps/commit/0afaf4e23caf96acef7d7ed135fa16d778ba8773))
+
 ## [0.16.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.16.0...v0.16.1) (2026-12-26)
 
 
