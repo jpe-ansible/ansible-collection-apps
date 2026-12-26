@@ -207,7 +207,7 @@ def _run(tmp_path, initial_shares, accounts=ACCOUNTS, allowlist=None, projects=P
 @pytest.mark.parametrize(
     ("initial_shares", "expected_owner_logins", "expected_writes", "expected_permission_reads"),
     [
-        (CHANGED_SHARES, 2, EXPECTED_CHANGES, [("agent-a", 10), ("agent-a", 11), ("agent-a", 12)]),
+        (CHANGED_SHARES, 1, EXPECTED_CHANGES, [("agent-a", 10), ("agent-a", 11), ("agent-a", 12)]),
         (EQUAL_SHARES, 1, [], []),
     ],
     ids=["one-grant-one-correction-one-equal", "no-differences"],

@@ -1,21 +1,11 @@
 ---
-- &vikunja_agent_tier_login_task
-  name: "Log in to Vikunja for exact access reconcile as {{ vikunja_agent_tier.username }}"
-  ansible.builtin.uri:
-    url: "http://localhost:{{ vikunja_port }}/api/v1/login"
-    method: POST
-    body_format: json
-    body:
-      username: "{{ vikunja_agent_tier.username }}"
-      password: "{{ vikunja_agent_passwords.get(vikunja_agent_tier.password_field, '') }}"
-    status_code: [200]
-    timeout: "{{ vikunja_api_timeout }}"
-  register: vikunja_agent_tier_login
-  # The tracker limits sign-ins per minute: wait for the window to pass.
-  retries: "{{ vikunja_login_retries }}"
-  delay: "{{ vikunja_login_retry_delay }}"
-  until: vikunja_agent_tier_login.status | default(0) != 429
-  check_mode: false
+# One tier session covers project, membership, and final access reads while fresh.
+# A long share loop reaches the helper again, which refreshes an older session.
+- name: "Use the session for exact access reconcile as {{ vikunja_agent_tier.username }}"
+  ansible.builtin.include_tasks: session.yml
+  vars:
+    vikunja_session_username: "{{ vikunja_agent_tier.username }}"
+    vikunja_session_password: "{{ vikunja_agent_passwords.get(vikunja_agent_tier.password_field, '') }}"
   no_log: true
 
 - name: "Read page one of projects visible to {{ vikunja_agent_tier.username }}"
@@ -23,7 +13,7 @@
     url: "http://localhost:{{ vikunja_port }}/api/v1/projects?page=1"
     method: GET
     headers:
-      Authorization: "Bearer {{ vikunja_agent_tier_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_agent_tier.username].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   register: vikunja_agent_projects_p1
@@ -36,7 +26,7 @@
     url: "http://localhost:{{ vikunja_port }}/api/v1/projects?page={{ item }}"
     method: GET
     headers:
-      Authorization: "Bearer {{ vikunja_agent_tier_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_agent_tier.username].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   loop: >-
@@ -162,15 +152,19 @@
 # Link shares use an independent bearer secret, not an account membership.
 # Team memberships are account-linked and are removed below; final readback is
 # the effective-access proof for this login.
-# The share loops above can outlast the login session, so log in again before the next token use.
-- *vikunja_agent_tier_login_task
+- name: "Reuse the session for team membership reads as {{ vikunja_agent_tier.username }}"
+  ansible.builtin.include_tasks: session.yml
+  vars:
+    vikunja_session_username: "{{ vikunja_agent_tier.username }}"
+    vikunja_session_password: "{{ vikunja_agent_passwords.get(vikunja_agent_tier.password_field, '') }}"
+  no_log: true
 
 - name: Read the first page of team memberships for the tier account
   ansible.builtin.uri:
     url: "http://localhost:{{ vikunja_port }}/api/v1/teams?page=1"
     method: GET
     headers:
-      Authorization: "Bearer {{ vikunja_agent_tier_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_agent_tier.username].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   register: vikunja_agent_teams_p1
@@ -183,7 +177,7 @@
     url: "http://localhost:{{ vikunja_port }}/api/v1/teams?page={{ item }}"
     method: GET
     headers:
-      Authorization: "Bearer {{ vikunja_agent_tier_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_agent_tier.username].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   loop: >-
@@ -201,7 +195,7 @@
         vikunja_agent_tier.username | urlencode }}
     method: DELETE
     headers:
-      Authorization: "Bearer {{ vikunja_agent_tier_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_agent_tier.username].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   loop: >-
@@ -229,15 +223,19 @@
     | default('', true) | length > 0
   no_log: true
 
-# The share loops above can outlast the login session, so log in again before the next token use.
-- *vikunja_agent_tier_login_task
+- name: "Reuse the session for final access readback as {{ vikunja_agent_tier.username }}"
+  ansible.builtin.include_tasks: session.yml
+  vars:
+    vikunja_session_username: "{{ vikunja_agent_tier.username }}"
+    vikunja_session_password: "{{ vikunja_agent_passwords.get(vikunja_agent_tier.password_field, '') }}"
+  no_log: true
 
 - name: Read back all project pages visible to the tier account
   ansible.builtin.uri:
     url: "{{ vikunja_mcp_url }}/projects?page={{ item }}"
     method: GET
     headers:
-      Authorization: "Bearer {{ vikunja_agent_tier_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_agent_tier.username].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   loop: "{{ range(1, vikunja_agent_projects_p1.x_pagination_total_pages | default(1, true) | int + 1) | list }}"
@@ -272,7 +270,7 @@
     url: "{{ vikunja_mcp_url }}/projects/{{ item }}"
     method: GET
     headers:
-      Authorization: "Bearer {{ vikunja_agent_tier_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_agent_tier.username].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   loop: >-

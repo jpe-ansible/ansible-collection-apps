@@ -31,26 +31,17 @@
                    if vikunja_mcp_user.allowlist_field is defined else {}) }}
   no_log: true
 
-- name: "Log in to Vikunja as {{ vikunja_mcp_user.username }}"
-  ansible.builtin.uri:
-    url: "http://localhost:{{ vikunja_port }}/api/v1/login"
-    method: POST
-    body_format: json
-    body:
-      username: "{{ vikunja_mcp_user.username }}"
-      password: >-
-        {{ vikunja_agent_passwords.get(vikunja_mcp_user.password_field, '')
-           if vikunja_mcp_user.password_field is defined else
-           (vikunja_service_users
-            | selectattr('username', 'equalto', vikunja_mcp_user.username)
-            | first).password }}
-    status_code: [200]
-  register: vikunja_mcp_login
-  # The tracker limits sign-ins per minute: wait for the window to pass.
-  retries: "{{ vikunja_login_retries }}"
-  delay: "{{ vikunja_login_retry_delay }}"
-  until: vikunja_mcp_login.status | default(0) != 429
-  check_mode: false
+# Token checks reuse the same account session as access reconciliation while it is fresh.
+- name: "Use the token validation session of {{ vikunja_mcp_user.username }}"
+  ansible.builtin.include_tasks: session.yml
+  vars:
+    vikunja_session_username: "{{ vikunja_mcp_user.username }}"
+    vikunja_session_password: >-
+      {{ vikunja_agent_passwords.get(vikunja_mcp_user.password_field, '')
+         if vikunja_mcp_user.password_field is defined else
+         (vikunja_service_users
+          | selectattr('username', 'equalto', vikunja_mcp_user.username)
+          | first).password }}
   no_log: true
 
 - name: "List existing API tokens for {{ vikunja_mcp_user.username }}"
@@ -58,7 +49,7 @@
     url: "http://localhost:{{ vikunja_port }}/api/v1/tokens"
     method: GET
     headers:
-      Authorization: "Bearer {{ vikunja_mcp_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_mcp_user.username].token }}"
     status_code: [200]
   register: vikunja_mcp_token_list
   check_mode: false
@@ -138,7 +129,7 @@
     url: "http://localhost:{{ vikunja_port }}/api/v1/tokens/{{ item }}"
     method: DELETE
     headers:
-      Authorization: "Bearer {{ vikunja_mcp_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_mcp_user.username].token }}"
     status_code: [200]
   loop: "{{ vikunja_mcp_token_delete_ids }}"
   register: vikunja_mcp_token_delete
@@ -162,7 +153,7 @@
     url: "http://localhost:{{ vikunja_port }}/api/v1/tokens"
     method: PUT
     headers:
-      Authorization: "Bearer {{ vikunja_mcp_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_mcp_user.username].token }}"
     body_format: json
     body:
       title: "{{ vikunja_mcp_token_title }}"
