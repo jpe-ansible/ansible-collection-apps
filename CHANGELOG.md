@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.15.0...v0.16.0) (2026-12-26)
+
+
+### Features
+
+* **vikunja:** declare a board of its own for the role pepper ([#77](https://github.com/jpe-ansible/ansible-collection-apps/issues/77)) ([7db66e5](https://github.com/jpe-ansible/ansible-collection-apps/commit/7db66e5914574c8b1d7704d2f6f26406e6746f8b))
+
 ## [0.15.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.14.0...v0.15.0) (2026-12-26)
 
 
