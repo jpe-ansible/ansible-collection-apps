@@ -17,6 +17,7 @@ ROLE_NAMES = {
     "nightly",
     "windows",
     "openhands",
+    "loop",
 }
 PROJECT_SET_NAMES = {
     "domain",
@@ -151,9 +152,13 @@ def test_active_rows_derive_user_and_store_names_from_the_role_name():
     defaults = _vikunja_defaults()
     assert _render(defaults["vikunja_agent_roles_active"], defaults) == []
 
-    enabled = defaults | {"vikunja_agent_roles_enabled": ["workstation", "nightly"]}
+    enabled = defaults | {"vikunja_agent_roles_enabled": ["workstation", "nightly", "loop"]}
     rows = {row["role"]: row for row in _render(defaults["vikunja_agent_roles_active"], enabled)}
-    assert set(rows) == {"workstation", "nightly"}
+    assert set(rows) == {"workstation", "nightly", "loop"}
+    assert (rows["loop"]["username"], rows["loop"]["project_permissions"]) == (
+        "svc-agent-loop",
+        {"domain": 1, "work": 1, "inbox": 1, "hermes_board": 1, "openhands": 1},
+    )
     mount = defaults["vikunja_agent_tiers"][0]["openbao_mount"]
     assert {
         key: rows["nightly"][key]

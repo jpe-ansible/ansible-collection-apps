@@ -176,6 +176,15 @@ vikunja_agent_roles:
     project_permissions:
       openhands: 1
     permissions: "{{ vikunja_agent_role_comment_permissions }}"
+  # The coding work loop: it reads and labels tasks, records approvals and starts the coder.
+  - role: loop
+    project_permissions:
+      domain: 1
+      work: 1
+      inbox: 1
+      hermes_board: 1
+      openhands: 1
+    permissions: "{{ vikunja_agent_role_workstation_permissions }}"
 
 # Every caller the shared registry gives app logins (agent_callers_app_logins from
 # dryvist.homelab.agent_callers, rows with app vikunja and caller true) is an
