@@ -1,0 +1,43 @@
+---
+# The username key keeps a multi-account play from reusing another account's token.
+# Missing or incomplete entries are treated as stale before any token use.
+# The non-cacheable fact keeps these sessions within the current play run.
+# Freshness is checked on every include, including after long share loops.
+# Record time after a successful sign-in so 429 retries do not consume the reuse window.
+# Refreshing at 240 seconds leaves margin inside the 600-second token lifetime.
+- name: "Log in to Vikunja as {{ vikunja_session_username }}"
+  ansible.builtin.uri:
+    url: "http://localhost:{{ vikunja_port }}/api/v1/login"
+    method: POST
+    body_format: json
+    body:
+      username: "{{ vikunja_session_username }}"
+      password: "{{ vikunja_session_password }}"
+    status_code: [200]
+    timeout: "{{ vikunja_api_timeout }}"
+  register: vikunja_session_login
+  retries: "{{ vikunja_login_retries }}"
+  delay: "{{ vikunja_login_retry_delay }}"
+  until: vikunja_session_login.status | default(0) != 429
+  check_mode: false
+  no_log: true
+  vars:
+    vikunja_session_cached: "{{ (vikunja_sessions | default({})).get(vikunja_session_username, {}) }}"
+  when: >-
+    vikunja_session_cached.token is not defined
+    or vikunja_session_cached.token | default('', true) | length == 0
+    or vikunja_session_cached.signed_in_at is not defined
+    or ((now(utc=true, fmt='%Y-%m-%d %H:%M:%S') | to_datetime
+         - (vikunja_session_cached.signed_in_at | to_datetime)).total_seconds() >= 240)
+
+- name: "Cache the Vikunja session for {{ vikunja_session_username }}"
+  ansible.builtin.set_fact:
+    vikunja_sessions: >-
+      {{ (vikunja_sessions | default({})) | combine({
+        vikunja_session_username: {
+          'token': vikunja_session_login.json.token,
+          'signed_in_at': now(utc=true, fmt='%Y-%m-%d %H:%M:%S')
+        }
+      }) }}
+  when: vikunja_session_login is not skipped
+  no_log: true

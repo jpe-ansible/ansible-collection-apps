@@ -10,22 +10,12 @@
     quiet: true
   no_log: true
 
-- name: "Log in to the owner of project {{ vikunja_agent_project.id }}"
-  ansible.builtin.uri:
-    url: "http://localhost:{{ vikunja_port }}/api/v1/login"
-    method: POST
-    body_format: json
-    body:
-      username: "{{ vikunja_agent_project.owner.username }}"
-      password: "{{ vikunja_project_share_owner_password_map[vikunja_agent_project.owner.username] }}"
-    status_code: [200]
-    timeout: "{{ vikunja_api_timeout }}"
-  register: vikunja_agent_share_owner_login
-  # The tracker limits sign-ins per minute: wait for the window to pass.
-  retries: "{{ vikunja_login_retries }}"
-  delay: "{{ vikunja_login_retry_delay }}"
-  until: vikunja_agent_share_owner_login.status | default(0) != 429
-  check_mode: false
+# The project owner manages its direct shares with its own account session.
+- name: "Use the session for the owner of project {{ vikunja_agent_project.id }}"
+  ansible.builtin.include_tasks: session.yml
+  vars:
+    vikunja_session_username: "{{ vikunja_agent_project.owner.username }}"
+    vikunja_session_password: "{{ vikunja_project_share_owner_password_map[vikunja_agent_project.owner.username] }}"
   no_log: true
 
 - name: "List direct user shares on project {{ vikunja_agent_project.id }}"
@@ -35,7 +25,7 @@
       }}/users?s={{ vikunja_agent_tier.username | urlencode }}
     method: GET
     headers:
-      Authorization: "Bearer {{ vikunja_agent_share_owner_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_agent_project.owner.username].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   register: vikunja_agent_project_shares
@@ -50,7 +40,7 @@
       }}/users/{{ vikunja_agent_tier.username | urlencode }}
     method: DELETE
     headers:
-      Authorization: "Bearer {{ vikunja_agent_share_owner_login.json.token }}"
+      Authorization: "Bearer {{ vikunja_sessions[vikunja_agent_project.owner.username].token }}"
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   when: >-

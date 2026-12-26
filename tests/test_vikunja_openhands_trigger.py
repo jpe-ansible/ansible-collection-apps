@@ -34,7 +34,7 @@ READBACK = "Read the trigger project as the openhands bot"
 MCP_LOOP = "Mint and publish MCP and app-agent tokens per identity"
 RESOLVE = "Resolve token title, permissions, and OpenBao target for {{ vikunja_mcp_user.username }}"
 STATIC = "Resolve the static OpenBao fields for {{ vikunja_mcp_user.username }}"
-LOGIN = "Log in to Vikunja as {{ vikunja_mcp_user.username }}"
+LOGIN = "Use the token validation session of {{ vikunja_mcp_user.username }}"
 
 
 def _yaml(path):
@@ -201,8 +201,9 @@ def test_the_app_bucket_never_receives_the_shared_url_or_allowlist_fields():
 
 
 def test_the_mint_logs_in_with_the_service_users_password(monkeypatch):
-    login = find(LOGIN, MCP_TOKEN_ONE)["ansible.builtin.uri"]["body"]["password"]
-    # The token row declares no password_field, so the login resolves the
+    session = find(LOGIN, MCP_TOKEN_ONE)
+    password = session["vars"]["vikunja_session_password"]
+    # The token row declares no password_field, so the session resolves the
     # openhands row out of vikunja_service_users — the same list the
     # service-user creation task reads. The row's password is itself a
     # template (the injection-agnostic env lookup), so run it with the env
@@ -212,7 +213,9 @@ def test_the_mint_logs_in_with_the_service_users_password(monkeypatch):
         "vikunja_mcp_user": _trusted(_row()),
         "vikunja_service_users": _trusted(defaults()["vikunja_service_users"]),
     }
-    assert _render(login, variables) == "pw-openhands"
+    assert session["vars"]["vikunja_session_username"] == "{{ vikunja_mcp_user.username }}"
+    assert session["no_log"] is True
+    assert _render(password, variables) == "pw-openhands"
 
 
 # --- the service user ----------------------------------------------------------

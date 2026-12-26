@@ -175,8 +175,13 @@ def test_vikunja_token_scope_validation_runs_without_publication():
     )["when"]
 
     identity_tasks = _yaml("roles/vikunja/tasks/mcp_token_one.yml")
+    session = _task(identity_tasks, "Use the token validation session of {{ vikunja_mcp_user.username }}")
+    assert session["ansible.builtin.include_tasks"] == "session.yml"
+    assert session["vars"]["vikunja_session_username"] == "{{ vikunja_mcp_user.username }}"
+    assert "when" not in session
+    assert session["no_log"] is True
+    assert "vikunja_token_publish_openbao" not in str(session)
     for name in (
-        "Log in to Vikunja as {{ vikunja_mcp_user.username }}",
         "List existing API tokens for {{ vikunja_mcp_user.username }}",
         "Compare existing token scopes for {{ vikunja_mcp_user.username }}",
     ):

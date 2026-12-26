@@ -122,19 +122,20 @@ def test_app_agent_fields_are_read_only_from_their_exact_agent_tier_leaves():
     assert "bao_apps_secrets" not in str(zammad_defaults["zammad_agent_write_api_token"])
 
 
-def test_direct_share_cleanup_uses_owner_login_not_tier_token():
+def test_direct_share_cleanup_uses_the_project_owners_session():
     tasks = _yaml("roles/vikunja/tasks/agent_revoke_direct_share.yml")
-    owner_login = _task(tasks, "Log in to the owner of project {{ vikunja_agent_project.id }}")
-    assert "vikunja_project_share_owner_password_map" in str(owner_login["ansible.builtin.uri"]["body"])
-    assert owner_login["no_log"] is True
+    owner_session = _task(tasks, "Use the session for the owner of project {{ vikunja_agent_project.id }}")
+    assert owner_session["ansible.builtin.include_tasks"] == "session.yml"
+    assert owner_session["vars"]["vikunja_session_username"] == "{{ vikunja_agent_project.owner.username }}"
+    assert "vikunja_project_share_owner_password_map" in owner_session["vars"]["vikunja_session_password"]
+    assert owner_session["no_log"] is True
     for name in (
         "List direct user shares on project {{ vikunja_agent_project.id }}",
         "Remove the tier's direct share on project {{ vikunja_agent_project.id }}",
     ):
         task = _task(tasks, name)
         authorization = task["ansible.builtin.uri"]["headers"]["Authorization"]
-        assert authorization == "Bearer {{ vikunja_agent_share_owner_login.json.token }}"
-        assert "vikunja_agent_tier_login" not in authorization
+        assert authorization == "Bearer {{ vikunja_sessions[vikunja_agent_project.owner.username].token }}"
         assert task["no_log"] is True
 
 

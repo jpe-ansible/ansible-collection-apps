@@ -81,7 +81,7 @@ def _run(tmp_path, catalog, sets=None):
             "vikunja_agent_roles_enabled": ["workstation", "hermes", "pepper", "triage"],
             "agent_callers_app_logins": LOGINS,
             "vikunja_agent_project_catalog": catalog,
-            "vikunja_catalog_login": {"json": {"token": "test"}},
+            "vikunja_sessions": {"svc-mcp-rw": {"token": "test"}},
         } | ({"vikunja_agent_project_sets": sets} if sets else {}),
         "tasks": [
             {"ansible.builtin.include_role": {"name": "vikunja", "tasks_from": "agent_boards.yml", "public": True}},
