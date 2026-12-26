@@ -43,6 +43,15 @@ vikunja_tracker_labels:
   - title: coding:no
     hex_color: "34495e"
     description: The coding loop judged the task and does not take it.
+  - title: asked
+    hex_color: "f1c40f"
+    description: A question about the task waits for the operator in Slack.
+  - title: dev-job:proposed
+    hex_color: "1abc9c"
+    description: The coding loop would take this task, the operator has not approved it yet.
+  - title: approved
+    hex_color: "2ecc71"
+    description: The operator approved the task, the comment of the loop's account is the proof.
   - title: dev-job
     hex_color: "2ecc71"
     description: The coding loop takes this task.
