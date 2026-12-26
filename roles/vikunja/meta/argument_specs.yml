@@ -255,6 +255,9 @@ argument_specs:
       vikunja_agent_role_comment_permissions:
         type: dict
         description: Permission table for agent roles that read one task and comment on it.
+      vikunja_agent_role_loop_permissions:
+        type: dict
+        description: Permission table for the coding work loop, which reads, updates, labels and comments on tasks.
       vikunja_agent_roles_enabled:
         type: list
         elements: str

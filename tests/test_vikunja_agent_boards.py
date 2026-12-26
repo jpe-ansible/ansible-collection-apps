@@ -43,7 +43,7 @@ def test_a_hermes_agent_reaches_its_own_board_and_the_checks_and_cannot_delete()
 def test_only_a_role_that_names_its_own_board_has_one():
     defaults, rows = _roles()
     boards = _render(defaults["vikunja_agent_board_roles"], defaults | {"vikunja_agent_roles_active": rows})
-    assert [row["role"] for row in boards] == ["hermes", "pepper", "donna", "example-guest", "jarvis"]
+    assert [row["role"] for row in boards] == ["hermes", "donna", "example-guest", "jarvis"]
 
 
 def _run(tmp_path, catalog, sets=None):
@@ -103,11 +103,11 @@ def _run(tmp_path, catalog, sets=None):
 def test_existing_boards_are_used_and_only_missing_ones_are_created(tmp_path):
     run, writes, result = _run(tmp_path, PROJECTS)
     assert run.returncode == 0, run.stdout
-    assert [title for path, title in writes if path == "/api/v1/projects"] == ["Pepper", "Jarvis"]
+    assert [title for path, title in writes if path == "/api/v1/projects"] == ["Jarvis"]
     boards = {name: ids for name, ids in result["sets"].items() if name.endswith("_board")}
     assert (boards["hermes_board"], boards["donna_board"], boards["example_guest_board"]) == ([64], [66], [122])
-    created = boards["pepper_board"] + boards["jarvis_board"]
-    assert len(set(created)) == 2 and set(created) <= set(result["known"])
+    created = boards["jarvis_board"]
+    assert len(created) == 1 and set(created) <= set(result["known"])
     # Every board but the one that has a kanban view gets one.
     assert sorted(path for path, title in writes if title == "Kanban") == sorted(
         f"/api/v1/projects/{number}/views" for number in [66, 122, *created])
