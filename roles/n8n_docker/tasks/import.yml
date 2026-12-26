@@ -1,0 +1,48 @@
+---
+- name: Apply the declared n8n object
+  no_log: true
+  vars:
+    n8n_docker_payload: "{{ [n8n_docker_definition] | to_json(sort_keys=true) }}"
+    n8n_docker_cli: "docker exec {{ n8n_docker_container_name | quote }} n8n"
+  block:
+    - name: Compare the definition with the last successful import
+      ansible.builtin.copy: &import_marker
+        dest: &marker "{{ n8n_docker_data_dir }}/.{{ n8n_docker_kind }}-{{ n8n_docker_definition.id | hash('sha256') }}"
+        content: "{{ n8n_docker_payload | hash('sha256') }}"
+        mode: "0600"
+      check_mode: true
+      register: n8n_docker_pending
+
+    - name: Import a changed definition
+      when: n8n_docker_pending is changed and not ansible_check_mode
+      block:
+        - name: Invalidate the marker before replacing the object
+          ansible.builtin.file: {path: *marker, state: absent}
+        - name: Allocate a private import file
+          ansible.builtin.tempfile: {path: "{{ n8n_docker_app_data_dir }}", suffix: .json}
+          register: n8n_docker_input
+        - name: Write the import for the application user
+          ansible.builtin.copy:
+            dest: "{{ n8n_docker_input.path }}"
+            content: "{{ n8n_docker_payload }}"
+            owner: "{{ n8n_docker_app_uid }}"
+            mode: "0600"
+        - name: Import the object and require one successful import
+          ansible.builtin.command:
+            cmd: >-
+              {{ n8n_docker_cli }} import:{{ n8n_docker_kind }}
+              --input={{ (n8n_docker_app_internal_data ~ '/' ~ n8n_docker_input.path | basename) | quote }}
+          register: n8n_docker_import
+          failed_when: n8n_docker_import.rc != 0 or 'Successfully imported 1 ' not in n8n_docker_import.stdout
+          changed_when: true
+        - name: Publish the imported workflow
+          ansible.builtin.command: "{{ n8n_docker_cli }} publish:workflow --id={{ n8n_docker_definition.id | quote }}"
+          when: n8n_docker_kind == 'workflow'
+          changed_when: true
+      always:
+        - name: Remove the private import file
+          ansible.builtin.file: {path: "{{ n8n_docker_input.path }}", state: absent}
+          when: n8n_docker_input.path is defined
+    - name: Record the successful import
+      ansible.builtin.copy: *import_marker
+      when: n8n_docker_pending is changed and not ansible_check_mode
