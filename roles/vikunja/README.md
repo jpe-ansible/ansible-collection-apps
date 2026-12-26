@@ -115,7 +115,8 @@ Agents and people follow one set of tracker conventions, and the role keeps
 the tracker matching it on every run. Two lists live in
 `defaults/main/17-tracker-conventions.yml`: `vikunja_tracker_labels` declares
 the labels `epic`, `needs:split`, `needs:info`, `from:untrusted`,
-`operator:step`, `openhands:ready`, `gpu:yes`, `gpu:no`, `check:stale`,
+`operator:step`, `openhands:ready`, `gpu:yes`, `gpu:no`, `size:small`,
+`size:medium`, `size:large`, `check:stale`,
 `check:duplicate`, `coding:no`, `asked`, `dev-job:proposed`, `approved`,
 `dev-job`, `dev-job:planned`, `dev-job:validated`, `dev-job:blocked` and
 `review`, each with a colour and a

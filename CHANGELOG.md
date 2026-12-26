@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.13.0...v0.14.0) (2026-12-26)
+
+
+### Features
+
+* **vikunja:** declare the size labels ([#71](https://github.com/jpe-ansible/ansible-collection-apps/issues/71)) ([2219c48](https://github.com/jpe-ansible/ansible-collection-apps/commit/2219c48848541049951a1923eff63936bcff25af))
+
 ## [0.13.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.12.0...v0.13.0) (2026-12-26)
 
 
