@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.16.0...v0.16.1) (2026-12-26)
+
+
+### Performance
+
+* **vikunja:** read each project's shares once and write only the differences ([#80](https://github.com/jpe-ansible/ansible-collection-apps/issues/80)) ([fdac5bd](https://github.com/jpe-ansible/ansible-collection-apps/commit/fdac5bd22f57a55f322037360cecd2329b8ff37e))
+
 ## [0.16.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.15.0...v0.16.0) (2026-12-26)
 
 

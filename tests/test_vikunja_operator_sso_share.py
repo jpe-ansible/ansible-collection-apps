@@ -283,7 +283,7 @@ def test_the_operator_share_path_never_revokes():
         MAIN,
         OPERATOR_ACCESS,
         "roles/vikunja/tasks/operator_access_one.yml",
-        "roles/vikunja/tasks/operator_access_project.yml",
+        "roles/vikunja/tasks/share_owner_read.yml",
     ):
         for task in _yaml(ROOT / rel) or []:
             assert (task.get("ansible.builtin.uri") or {}).get("method") != "DELETE", rel

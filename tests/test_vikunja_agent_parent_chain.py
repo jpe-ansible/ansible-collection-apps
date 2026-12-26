@@ -1,52 +1,38 @@
-"""Static regression checks for the Vikunja app-agent parent-chain guard."""
-
-from pathlib import Path
+"""Regression checks for the app-agent project's parent allowlist."""
 
 import yaml
 
-
-ROOT = Path(__file__).resolve().parents[1]
-CHAIN_PATH = ROOT / "roles/vikunja/tasks/agent_assert_parent_chain.yml"
-STEP_PATH = ROOT / "roles/vikunja/tasks/agent_assert_parent_step.yml"
+from app_agent_helpers import ROOT, _render
 
 
-def test_parent_chain_walk_is_single_bounded_expression_with_existing_guards():
-    text = CHAIN_PATH.read_text(encoding="utf-8")
-    tasks = yaml.safe_load(text)
+RECONCILE = ROOT / "roles/vikunja/tasks/agent_tier_reconcile.yml"
 
-    assert "agent_assert_parent_step.yml" not in text
-    assert not STEP_PATH.exists()
-    assert all("ansible.builtin.include_tasks" not in task for task in tasks)
 
-    scan_task = next(
-        task for task in tasks
-        if task.get("name") == "Walk the allowlisted project's parent chain once"
-    )
-    scan = scan_task["ansible.builtin.set_fact"]["vikunja_agent_parent_chain_scan"]
-    assert "namespace(" in scan
-    assert "range(1, (vikunja_agent_project_catalog | length) + 1)" in scan
-    assert "if scan.parent_id != 0" in scan
-    assert "vikunja_agent_project_by_id" in scan
-    assert "scan.ids" in scan
-    assert "scan.missing" in scan
-    assert "scan.repeated" in scan
-    assert "vikunja_agent_parent_chain_ids" in text
+def test_one_assert_requires_each_allowlisted_parent_to_be_allowlisted():
+    tasks = yaml.safe_load(RECONCILE.read_text(encoding="utf-8"))
+    guard = next(task for task in tasks if task.get("name") == "Require every allowlisted project's parent to be allowlisted")
+    assertion = guard["ansible.builtin.assert"]
 
-    assertions = [task["ansible.builtin.assert"] for task in tasks if "ansible.builtin.assert" in task]
-    assert len(assertions) == 3
-    assert all(assertion.get("quiet") is True for assertion in assertions)
+    assert len(assertion["that"]) == 1
+    assert "parent_project_id" in assertion["that"][0]
+    assert "vikunja_agent_allowed_project_ids" in assertion["that"][0]
+    assert assertion["quiet"] is True
 
-    chain_message = (
-        "Vikunja app-agent {{ vikunja_agent_tier.id }} project "
-        "{{ vikunja_agent_allowed_project.title }} has an unresolved or cyclic parent chain."
-    )
-    allowlist_message = (
-        "Vikunja app-agent {{ vikunja_agent_tier.id }} project "
-        "{{ vikunja_agent_allowed_project.title }} has a parent chain outside its allowlist."
-    )
-    assert sum(assertion.get("fail_msg") == chain_message for assertion in assertions) == 2
-    allowlist_assertion = next(
-        assertion for assertion in assertions if assertion.get("fail_msg") == allowlist_message
-    )
-    assert "vikunja_agent_parent_chain_ids" in str(allowlist_assertion.get("that", []))
-    assert "vikunja_agent_allowed_project_ids" in str(allowlist_assertion.get("that", []))
+    expression = "{{ " + assertion["that"][0] + " }}"
+    assert _render(
+        expression,
+        {
+            "vikunja_agent_allowed_projects": [
+                {"id": 1, "parent_project_id": 0},
+                {"id": 2, "parent_project_id": 1},
+            ],
+            "vikunja_agent_allowed_project_ids": [1, 2],
+        },
+    ) is True
+    assert _render(
+        expression,
+        {
+            "vikunja_agent_allowed_projects": [{"id": 2, "parent_project_id": 9}],
+            "vikunja_agent_allowed_project_ids": [2],
+        },
+    ) is False
