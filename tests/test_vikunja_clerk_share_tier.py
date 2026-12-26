@@ -106,7 +106,6 @@ def test_environment_project_sets_merge_over_the_named_defaults(monkeypatch):
         "jobs",
         "hermes_board",
         "donna_board",
-        "pepper_board",
         "acceptance",
         "openhands",
     }

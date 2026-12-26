@@ -141,7 +141,6 @@ vikunja_agent_roles:
       jobs: 1
       hermes_board: 1
       donna_board: 1
-      pepper_board: 1
       acceptance: 1
     permissions: "{{ vikunja_agent_role_workstation_permissions }}"
   - role: untrusted
@@ -250,7 +249,6 @@ vikunja_agent_project_sets:
   jobs: []
   hermes_board: [64]
   donna_board: [66]
-  pepper_board: []
   acceptance: []
   openhands: >-
     {{ [openhands_vikunja_task_project_id | int] if

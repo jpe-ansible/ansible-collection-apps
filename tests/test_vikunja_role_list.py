@@ -27,7 +27,6 @@ PROJECT_SET_NAMES = {
     "jobs",
     "hermes_board",
     "donna_board",
-    "pepper_board",
     "acceptance",
     "openhands",
 }
