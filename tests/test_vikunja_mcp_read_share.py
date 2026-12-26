@@ -28,7 +28,7 @@ NO_USER_NOTE = "Note the read-only tracker account is not provisioned"
 SHARE = "Share every read-write-owned project with the read-only tracker account"
 MAIN_INCLUDE = "Reconcile read shares for the read-only tracker service account"
 MAIN_CHECK_NOTE = "Note the tracker read shares are not evaluated in check mode"
-SELECT = "Select the projects owned by {{ vikunja_share_owner }}"
+SELECT = "Select projects owned by {{ vikunja_share_owner }}"
 
 
 def _yaml(path):
@@ -183,15 +183,16 @@ def test_the_reconciler_selects_every_owned_project_top_level_included():
     # A top-level owned project (no parent), a nested owned project, and a
     # project merely shared with the owner (owned by someone else): exactly
     # the owned projects are shared, whatever their depth in the tree.
-    selection = find(SELECT, OPERATOR_ONE)["ansible.builtin.set_fact"]["vikunja_owned_projects"]
+    selection = find(SELECT, "roles/vikunja/tasks/share_owner_read.yml")[
+        "ansible.builtin.set_fact"]["vikunja_share_owner_projects"]
     projects = [
         {"id": 55, "title": "Top level", "owner": {"username": "svc-mcp-rw"}},
         {"id": 64, "title": "Nested", "parent_project_id": 55, "owner": {"username": "svc-mcp-rw"}},
         {"id": 7, "title": "Shared with the owner", "owner": {"username": "admin"}},
     ]
     variables = {
-        "vikunja_share_projects_p1": {"json": projects[:2]},
-        "vikunja_share_projects_rest": {"results": [{"json": projects[2:]}]},
+        "vikunja_share_owner_projects_p1": {"json": projects[:2]},
+        "vikunja_share_owner_projects_rest": {"results": [{"json": projects[2:]}]},
         "vikunja_share_owner": "svc-mcp-rw",
     }
     selected = _render(selection, variables)
@@ -201,9 +202,27 @@ def test_the_reconciler_selects_every_owned_project_top_level_included():
 def test_without_an_allowlist_the_id_filter_is_skipped():
     # The tracker include passes no vikunja_share_project_ids, so the
     # reconciler's allowlist filter must stay out of the way entirely.
-    filter_task = find("Filter the owned projects to the configured project ID allowlist", OPERATOR_ONE)
-    assert filter_task["when"] == "vikunja_share_project_ids is defined"
-    assert not bool(_render_expr(filter_task["when"], {"vikunja_owned_projects": []}))
+    changes = find("Resolve the grantee's missing and differing shares", OPERATOR_ONE)
+    selected = _render(
+        changes["ansible.builtin.set_fact"]["vikunja_share_changes"],
+        {
+            "vikunja_share_owner_read_facts": {
+                "svc-mcp-rw": {
+                    "projects": [
+                        {"id": 55, "title": "Top level"},
+                        {"id": 64, "title": "Nested", "parent_project_id": 55},
+                    ],
+                    "shares_by_project": {},
+                }
+            },
+            "vikunja_share_owner": "svc-mcp-rw",
+            "vikunja_share_grantee_username": "svc-mcp-ro",
+            "vikunja_share_permission": 0,
+            "vikunja_share_project_permission_map": {},
+        },
+    )
+    assert [project["id"] for project in selected["missing"]] == [55, 64]
+    assert selected["different"] == []
 
 
 # --- wiring in main.yml ----------------------------------------------------------

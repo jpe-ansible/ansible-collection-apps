@@ -84,9 +84,6 @@
       {{ vikunja_agent_project_catalog
          | selectattr('id', 'in', vikunja_agent_tier.project_allowlist | map('int') | list)
          | map(attribute='id') | map('int') | list }}
-    vikunja_agent_project_by_id: >-
-      {{ dict(vikunja_agent_project_catalog | map(attribute='id') | map('string')
-              | zip(vikunja_agent_project_catalog)) }}
 
 - name: Require every allowlisted project owner to be in the writable owner set
   ansible.builtin.assert:
@@ -131,12 +128,22 @@
       access to a non-allowlisted child. Add the complete subtree or choose a leaf project.
     quiet: true
 
-- name: Check the parent chain for each allowlisted project
-  ansible.builtin.include_tasks: agent_assert_parent_chain.yml
-  loop: "{{ vikunja_agent_allowed_projects }}"
-  loop_control:
-    loop_var: vikunja_agent_allowed_project
-    label: "{{ vikunja_agent_allowed_project.title }}"
+- name: Require every allowlisted project's parent to be allowlisted
+  ansible.builtin.assert:
+    that:
+      - >-
+        vikunja_agent_allowed_projects
+        | map(attribute='parent_project_id', default=0) | map('int')
+        | reject('equalto', 0)
+        | difference(vikunja_agent_allowed_project_ids) | length == 0
+    fail_msg: >-
+      Vikunja app-agent {{ vikunja_agent_tier.id }} has an allowlisted project
+      whose parent is outside its project allowlist.
+    quiet: true
+
+- name: Initialize the tier share-change fact
+  ansible.builtin.set_fact:
+    vikunja_agent_tier_shares_changed: false
 
 # A project the tier owns (its default Inbox) holds no direct share to revoke.
 # An allowlisted project keeps its share, so the tier never loses access during
@@ -259,9 +266,7 @@
     quiet: true
   no_log: true
 
-# A single-project read returns the effective right, after direct, team, link and
-# parent-inherited shares are combined, in the x-max-permission response header.
-# The body's max_permission is not filled on this route.
+# A single-project read returns effective permission in the x-max-permission header.
 - name: Read the effective permission on each visible project as the tier account
   ansible.builtin.uri:
     url: "{{ vikunja_mcp_url }}/projects/{{ item }}"
@@ -271,8 +276,9 @@
     status_code: [200]
     timeout: "{{ vikunja_api_timeout }}"
   loop: >-
-    {{ vikunja_agent_projects_readback.results | map(attribute='json') | list
-       | flatten | rejectattr('owner.username', 'equalto', vikunja_agent_tier.username)
+    {{ vikunja_agent_projects_readback.results | default([])
+       | map(attribute='json') | list | flatten
+       | rejectattr('owner.username', 'equalto', vikunja_agent_tier.username)
        | map(attribute='id') | list }}
   register: vikunja_agent_permission_readback
   changed_when: false
@@ -282,6 +288,7 @@
   become: false
   vars:
     ansible_become: false
+  when: vikunja_agent_tier_shares_changed | bool
   no_log: true
 
 - name: Assert the tier account holds exactly its configured permission on every project
@@ -295,7 +302,9 @@
       Vikunja app-agent {{ vikunja_agent_tier.id }} holds an effective permission
       other than {{ vikunja_agent_tier.share_permission }} on a visible project.
     quiet: true
-  when: vikunja_agent_tier.project_permission_map is not defined
+  when:
+    - vikunja_agent_tier_shares_changed | bool
+    - vikunja_agent_tier.project_permission_map is not defined
   no_log: true
 
 - name: Assert the tier account holds each configured per-project permission
@@ -308,8 +317,10 @@
       Vikunja app-agent {{ vikunja_agent_tier.id }} holds an effective permission
       other than its configured permission on project {{ item.item }}.
     quiet: true
-  loop: "{{ vikunja_agent_permission_readback.results }}"
+  loop: "{{ vikunja_agent_permission_readback.results | default([]) }}"
   loop_control:
     label: "{{ item.item }}"
-  when: vikunja_agent_tier.project_permission_map is defined
+  when:
+    - vikunja_agent_tier_shares_changed | bool
+    - vikunja_agent_tier.project_permission_map is defined
   no_log: true

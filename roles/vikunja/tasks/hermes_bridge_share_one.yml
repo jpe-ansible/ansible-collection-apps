@@ -4,9 +4,7 @@
 # ({project_id, owner_username, permission}); the outer loop_var
 # vikunja_hermes_identity names the grantee.
 #
-# Create-if-absent, correct-if-drifted, never-delete — same shape as
-# operator_access_project.yml, generalized to an arbitrary grantee/project/
-# permission instead of the hardcoded operator triple. Authenticated as the
+# Create-if-absent, correct-if-drifted, never-delete. Authenticated as the
 # OWNING account's own JWT: only a project's owner/admin may share it.
 
 - name: "Log in as the project owner {{ vikunja_hermes_share.owner_username }}"
@@ -27,8 +25,8 @@
   check_mode: false
   no_log: true
 
-# Bounded by the ?s= username search (see operator_access_project.yml) so this
-# can never be truncated by pagination; the exact username is still matched
+# Bounded by the ?s= username search so this cannot be truncated by pagination;
+# the exact username is still matched
 # out of the result below.
 - name: "Read the current share on project {{ vikunja_hermes_share.project_id }}"
   ansible.builtin.uri:
@@ -53,8 +51,7 @@
          | selectattr('username', 'equalto', vikunja_hermes_identity.username)
          | list | first | default({}, true) }}
 
-# PUT is the create path, addressed by username in the body — see
-# operator_access_project.yml for the upstream route/field detail.
+# PUT is the create path, addressed by username in the body.
 - name: "Grant a share on project {{ vikunja_hermes_share.project_id }}"
   ansible.builtin.uri:
     url: "http://localhost:{{ vikunja_port }}/api/v1/projects/{{ vikunja_hermes_share.project_id }}/users"
@@ -71,9 +68,7 @@
   changed_when: true
   no_log: true
 
-# POST is the update path; the final path segment is the USERNAME, not a
-# numeric id, despite the swagger annotation claiming otherwise — see
-# operator_access_project.yml's comment for the upstream source detail.
+# POST is the update path, addressed by username in the path and body.
 - name: "Correct the permission on project {{ vikunja_hermes_share.project_id }}"
   ansible.builtin.uri:
     url: >-

@@ -62,17 +62,9 @@ def test_vikunja_agent_tiers_have_exact_identity_and_project_access():
     operator_tasks = _yaml("roles/vikunja/tasks/operator_access.yml")
     operator_share = _task(operator_tasks, "Share automation-owned projects with the operator, per owning account")
     assert "vikunja_share_project_titles" not in operator_share["vars"]
-    operator_project_tasks = _yaml("roles/vikunja/tasks/operator_access_project.yml")
-    assert not any(task.get("ansible.builtin.uri", {}).get("method") == "DELETE" for task in operator_project_tasks)
-
-    filter_task = _task(
-        _yaml("roles/vikunja/tasks/operator_access_one.yml"),
-        "Filter the owned projects to the configured title allowlist",
-    )
-    id_filter_task = _task(
-        _yaml("roles/vikunja/tasks/operator_access_one.yml"),
-        "Filter the owned projects to the configured project ID allowlist",
-    )
+    operator_share_tasks = _yaml("roles/vikunja/tasks/operator_access_one.yml")
+    assert not any(task.get("ansible.builtin.uri", {}).get("method") == "DELETE" for task in operator_share_tasks)
+    changes = _task(operator_share_tasks, "Resolve the grantee's missing and differing shares")
     assert defaults["vikunja_agent_read_allowlist"] == [64]
     write_allowlist = _resolved(defaults["vikunja_agent_write_allowlist"], defaults)
     assert 64 in write_allowlist
@@ -91,16 +83,31 @@ def test_vikunja_agent_tiers_have_exact_identity_and_project_access():
     ]
     for tier in tiers.values():
         allowlist = _resolved(tier["project_allowlist"], defaults)
-        filtered_by_id = _render(
-            id_filter_task["ansible.builtin.set_fact"]["vikunja_owned_projects"],
-            {"vikunja_owned_projects": projects, "vikunja_share_project_ids": allowlist},
+        owner = {"projects": projects, "shares_by_project": {}}
+        by_id = _render(
+            changes["ansible.builtin.set_fact"]["vikunja_share_changes"],
+            {
+                "vikunja_share_owner_read_facts": {"svc-mcp-rw": owner},
+                "vikunja_share_owner": "svc-mcp-rw",
+                "vikunja_share_project_ids": allowlist,
+                "vikunja_share_grantee_username": tier["username"],
+                "vikunja_share_permission": tier["share_permission"],
+                "vikunja_share_project_permission_map": {},
+            },
         )
-        filtered_by_title = _render(
-            filter_task["ansible.builtin.set_fact"]["vikunja_owned_projects"],
-            {"vikunja_owned_projects": projects, "vikunja_share_project_titles": ["Hermes"]},
+        by_title = _render(
+            changes["ansible.builtin.set_fact"]["vikunja_share_changes"],
+            {
+                "vikunja_share_owner_read_facts": {"svc-mcp-rw": owner},
+                "vikunja_share_owner": "svc-mcp-rw",
+                "vikunja_share_project_titles": ["Hermes"],
+                "vikunja_share_grantee_username": tier["username"],
+                "vikunja_share_permission": tier["share_permission"],
+                "vikunja_share_project_permission_map": {},
+            },
         )
-        assert [project["id"] for project in filtered_by_id] == allowlist
-        assert [project["title"] for project in filtered_by_title] == ["Hermes"]
+        assert [project["id"] for project in by_id["missing"]] == allowlist
+        assert [project["title"] for project in by_title["missing"]] == ["Hermes"]
 
 
 def test_write_allowlist_reaches_a_domain_id_the_environment_overlay_adds(monkeypatch):

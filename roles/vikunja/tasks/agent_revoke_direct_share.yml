@@ -58,4 +58,12 @@
     | selectattr('username', 'defined')
     | selectattr('username', 'equalto', vikunja_agent_tier.username)
     | list | length > 0
+  register: vikunja_agent_direct_share_revoke
+  no_log: true
+
+- name: Record that the tier's direct shares changed
+  ansible.builtin.set_fact:
+    # The uri module reports a DELETE as unchanged, so a request that ran counts as the change.
+    vikunja_agent_tier_shares_changed: >-
+      {{ vikunja_agent_tier_shares_changed | bool or vikunja_agent_direct_share_revoke is not skipped }}
   no_log: true

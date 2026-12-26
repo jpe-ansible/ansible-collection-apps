@@ -57,14 +57,14 @@ def test_vikunja_tiers_single_source_identity_access_and_publication():
 
     reconcile = (ROOT / "roles/vikunja/tasks/agent_tier_reconcile.yml").read_text()
     assert "agent_revoke_direct_share.yml" in reconcile
-    assert "agent_assert_parent_chain.yml" in reconcile
+    assert "Require every allowlisted project's parent to be allowlisted" in reconcile
     assert "parent_project_id" in reconcile
     assert "api/v1/teams" in reconcile
     assert "api/v1/projects?page=" in reconcile
     assert "no_log: true" in reconcile
     assert "vikunja_agent_tier.project_allowlist" in reconcile
 
-    access = _yaml(ROOT / "roles/vikunja/tasks/operator_access_project.yml")
+    access = _yaml(ROOT / "roles/vikunja/tasks/operator_access_one.yml")
     assert not any(task.get("ansible.builtin.uri", {}).get("method") == "DELETE" for task in access)
 
 
