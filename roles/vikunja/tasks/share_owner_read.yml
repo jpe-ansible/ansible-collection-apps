@@ -1,0 +1,106 @@
+---
+- name: "Log in to read the owned project shares as {{ vikunja_share_owner }}"
+  ansible.builtin.uri:
+    url: "http://localhost:{{ vikunja_port }}/api/v1/login"
+    method: POST
+    body_format: json
+    body:
+      username: "{{ vikunja_share_owner }}"
+      password: >-
+        {{ vikunja_share_owner_password
+           | default(vikunja_project_share_owner_password_map.get(vikunja_share_owner, ''), true) }}
+    status_code: [200]
+    timeout: "{{ vikunja_api_timeout }}"
+  register: vikunja_share_owner_read_login
+  retries: "{{ vikunja_login_retries }}"
+  delay: "{{ vikunja_login_retry_delay }}"
+  until: vikunja_share_owner_read_login.status | default(0) != 429
+  check_mode: false
+  no_log: true
+
+- name: "Read page one of projects visible to {{ vikunja_share_owner }}"
+  ansible.builtin.uri:
+    url: "http://localhost:{{ vikunja_port }}/api/v1/projects?page=1"
+    method: GET
+    headers:
+      Authorization: "Bearer {{ vikunja_share_owner_read_login.json.token }}"
+    status_code: [200]
+    timeout: "{{ vikunja_api_timeout }}"
+  register: vikunja_share_owner_projects_p1
+  changed_when: false
+  check_mode: false
+  no_log: true
+
+- name: "Read remaining project pages for {{ vikunja_share_owner }}"
+  ansible.builtin.uri:
+    url: "http://localhost:{{ vikunja_port }}/api/v1/projects?page={{ item }}"
+    method: GET
+    headers:
+      Authorization: "Bearer {{ vikunja_share_owner_read_login.json.token }}"
+    status_code: [200]
+    timeout: "{{ vikunja_api_timeout }}"
+  loop: >-
+    {{ range(2, (vikunja_share_owner_projects_p1.x_pagination_total_pages
+                 | default(1, true) | int) + 1) | list }}
+  register: vikunja_share_owner_projects_rest
+  changed_when: false
+  check_mode: false
+  no_log: true
+
+- name: "Select projects owned by {{ vikunja_share_owner }}"
+  ansible.builtin.set_fact:
+    vikunja_share_owner_projects: >-
+      {{ ((vikunja_share_owner_projects_p1.json | default([], true))
+          + (vikunja_share_owner_projects_rest.results | default([], true)
+             | map(attribute='json') | select('iterable') | list | flatten))
+         | selectattr('owner', 'defined')
+         | selectattr('owner.username', 'equalto', vikunja_share_owner)
+         | list }}
+  no_log: true
+
+- name: "Read user shares on each project owned by {{ vikunja_share_owner }}"
+  ansible.builtin.uri:
+    url: "http://localhost:{{ vikunja_port }}/api/v1/projects/{{ item.id }}/users"
+    method: GET
+    headers:
+      Authorization: "Bearer {{ vikunja_share_owner_read_login.json.token }}"
+    status_code: [200]
+    timeout: "{{ vikunja_api_timeout }}"
+  loop: "{{ vikunja_share_owner_projects }}"
+  loop_control:
+    label: "{{ item.id }}:{{ item.title | default('') }}"
+  register: vikunja_share_owner_project_users
+  changed_when: false
+  check_mode: false
+  no_log: true
+
+- name: Refuse a paged project user-share list
+  ansible.builtin.assert:
+    that:
+      - item.x_pagination_total_pages | default(1, true) | int <= 1
+    fail_msg: >-
+      Vikunja project {{ item.item.id }} has more than one page of user shares;
+      share reconciliation needs the complete list.
+    quiet: true
+  loop: "{{ vikunja_share_owner_project_users.results | default([], true) }}"
+  loop_control:
+    label: "{{ item.item.id }}"
+  no_log: true
+
+- name: Cache the owned projects and their user permissions
+  ansible.builtin.set_fact:
+    vikunja_share_owner_read_facts: >-
+      {%- set shares = namespace(value={}) -%}
+      {%- for result in vikunja_share_owner_project_users.results | default([], true) -%}
+        {%- set users = result.json | default([], true) | selectattr('username', 'defined') | list -%}
+        {%- set shares.value = shares.value | combine({
+          result.item.id | string: dict(
+            (users | map(attribute='username') | list)
+            | zip(users | map(attribute='permission', default=0) | map('int') | list)
+          )
+        }) -%}
+      {%- endfor -%}
+      {{ (vikunja_share_owner_read_facts | default({})) | combine({vikunja_share_owner: {
+        'projects': vikunja_share_owner_projects, 'shares_by_project': shares.value
+      }}) }}
+  no_log: true

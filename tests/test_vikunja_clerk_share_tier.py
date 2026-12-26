@@ -185,9 +185,9 @@ def test_project_catalog_is_built_once_before_both_share_reconcilers():
 
 
 def test_per_project_rights_reuse_the_existing_share_requests_and_preserve_scalar_fallback():
-    request = _yaml("roles/vikunja/tasks/operator_access_project.yml")
-    grant = next(task for task in request if task.get("name", "").startswith("Grant the grantee a share"))
-    correct = next(task for task in request if task.get("name", "").startswith("Correct the grantee's permission"))
+    request = _yaml("roles/vikunja/tasks/operator_access_one.yml")
+    grant = next(task for task in request if task.get("name", "").startswith("Grant missing shares"))
+    correct = next(task for task in request if task.get("name", "").startswith("Correct differing shares"))
     grant_right = grant["ansible.builtin.uri"]["body"]["permission"]
     correct_right = correct["ansible.builtin.uri"]["body"]["permission"]
 
@@ -196,5 +196,11 @@ def test_per_project_rights_reuse_the_existing_share_requests_and_preserve_scala
     assert "vikunja_share_project_permission_map" in correct_right
     assert "vikunja_share_permission" in correct_right
     reconcile = _yaml("roles/vikunja/tasks/agent_tier_reconcile.yml")
-    assert any(task.get("when") == "vikunja_agent_tier.project_permission_map is not defined" for task in reconcile)
+    assert any(
+        task.get("when") == [
+            "vikunja_agent_tier_shares_changed | bool",
+            "vikunja_agent_tier.project_permission_map is not defined",
+        ]
+        for task in reconcile
+    )
     assert any(task.get("name") == "Assert the tier account holds each configured per-project permission" for task in reconcile)
