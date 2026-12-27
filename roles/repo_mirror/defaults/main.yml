@@ -1,0 +1,9 @@
+---
+repo_mirror_data_dir: /opt/repo-mirror
+repo_mirror_forgejo_port: 3000
+repo_mirror_dashboard_port: 4321
+
+# renovate: datasource=docker depName=codeberg.org/forgejo/forgejo
+repo_mirror_forgejo_image: "codeberg.org/forgejo/forgejo:17.0.5-rootless"
+# renovate: datasource=docker depName=ghcr.io/raylabshq/gitea-mirror
+repo_mirror_image: "ghcr.io/raylabshq/gitea-mirror:v3.99.4"

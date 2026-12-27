@@ -1,0 +1,31 @@
+RUN_USER = git
+RUN_MODE = prod
+
+[database]
+DB_TYPE = sqlite3
+PATH = /var/lib/gitea/forgejo.db
+
+[server]
+ROOT_URL = {{ repo_mirror_forgejo_url | trim('/') }}/
+DISABLE_SSH = true
+OFFLINE_MODE = true
+
+[security]
+INSTALL_LOCK = true
+SECRET_KEY = {{ repo_mirror_secret_key }}
+INTERNAL_TOKEN = {{ repo_mirror_internal_token }}
+
+[oauth2]
+ENABLED = false
+JWT_SECRET = {{ repo_mirror_jwt_secret }}
+
+[service]
+REQUIRE_SIGNIN_VIEW = true
+DISABLE_REGISTRATION = true
+
+[actions]
+ENABLED = false
+
+; Only gitea-mirror schedules pulls, after checking the source for changes.
+[cron.update_mirrors]
+ENABLED = false

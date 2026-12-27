@@ -1,0 +1,21 @@
+---
+- name: Wait for the dashboard to come up
+  community.docker.docker_compose_v2:
+    project_src: "{{ repo_mirror_data_dir }}"
+    services: [mirror]
+    dependencies: false
+    recreate: "{{ repo_mirror_recreate }}"
+    wait: true
+    wait_timeout: 150
+  no_log: true
+
+- name: Check whether the dashboard has an owner
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ repo_mirror_dashboard_port }}/api/auth/check-users"
+    use_proxy: false
+    use_netrc: false
+    follow_redirects: none
+  register: repo_mirror_accounts
+  failed_when: >-
+    repo_mirror_accounts.status != 200 or
+    (repo_mirror_recreate == 'always' and not repo_mirror_accounts.json.hasUsers)

@@ -1,0 +1,81 @@
+---
+- name: Prepare the destination before enabling the scheduler
+  module_defaults:
+    community.docker.docker_compose_v2_exec:
+      project_src: "{{ repo_mirror_data_dir }}"
+      service: forgejo
+      tty: false
+  no_log: true
+  block:
+    - name: Start Forgejo and wait for its database
+      community.docker.docker_compose_v2:
+        project_src: "{{ repo_mirror_data_dir }}"
+        services: [forgejo]
+        recreate: "{{ 'always' if repo_mirror_config.changed else 'auto' }}"
+        wait: true
+        wait_timeout: 150
+
+    - name: Check for a destination token
+      ansible.builtin.stat:
+        path: "{{ repo_mirror_data_dir }}/forgejo.env"
+      register: repo_mirror_token_file
+
+    - name: Bootstrap the Forgejo administrator and destination token
+      when: repo_mirror_token_file.stat.size == 0
+      block:
+        - name: List Forgejo administrators
+          community.docker.docker_compose_v2_exec:
+            command: forgejo admin user list --admin
+          register: repo_mirror_admins
+          changed_when: false
+          failed_when: repo_mirror_admins.rc != 0
+
+        - name: Create the first administrator with the password supplied over stdin
+          community.docker.docker_compose_v2_exec:
+            command: >-
+              xargs -0 forgejo admin user create --admin --must-change-password=false
+              --username {{ repo_mirror_admin_username | quote }} --email {{ repo_mirror_admin_email | quote }}
+              --password
+            stdin: "{{ repo_mirror_admin_password }}"
+            stdin_add_newline: false
+          register: repo_mirror_admin
+          failed_when: repo_mirror_admin.rc != 0
+          when: repo_mirror_admins.stdout is not search('(?m)^[0-9]+\s')
+
+        - name: Issue a scoped Forgejo token for the scheduler
+          community.docker.docker_compose_v2_exec:
+            command: >-
+              forgejo admin user generate-access-token --username {{ repo_mirror_admin_username }}
+              --token-name gitea-mirror --scopes write:repository,read:user,read:organization --raw
+          register: repo_mirror_token
+          failed_when: repo_mirror_token.rc != 0 or repo_mirror_token.stdout is not match('^[0-9a-f]{40}$')
+
+        - name: Store the token for Compose
+          ansible.builtin.copy:
+            content: "GITEA_TOKEN={{ repo_mirror_token.stdout | trim }}\n"
+            dest: "{{ repo_mirror_data_dir }}/forgejo.env"
+            owner: root
+            group: root
+            mode: "0600"
+
+- name: Start gitea-mirror
+  ansible.builtin.include_tasks: dashboard.yml
+  vars:
+    repo_mirror_recreate: auto
+
+- name: Register the first dashboard account on loopback
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ repo_mirror_dashboard_port }}/api/auth/sign-up/email"
+    method: POST
+    body_format: json
+    body:
+      name: "{{ repo_mirror_admin_username }}"
+      email: "{{ repo_mirror_admin_email }}"
+      password: "{{ repo_mirror_dashboard_password }}"
+    use_proxy: false
+    use_netrc: false
+    follow_redirects: none
+  when: not repo_mirror_accounts.json.hasUsers
+  changed_when: true
+  no_log: true
+  notify: Load mirror settings for the new owner

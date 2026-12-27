@@ -1,0 +1,77 @@
+---
+- name: Require a separate device before writing any mirror data
+  ansible.builtin.include_tasks: "{{ role_path }}/../nomad/tasks/mount_check.yml"
+  vars:
+    nomad_data_dir: "{{ repo_mirror_data_dir }}"
+
+- name: Check account names, keys and passwords before first start
+  ansible.builtin.assert:
+    that:
+      - repo_mirror_forgejo_url is match('^https?://[^\s#;]+$')
+      - repo_mirror_github_username is match('^[A-Za-z0-9-]+$')
+      - repo_mirror_admin_username is match('^[A-Za-z0-9_.-]+$')
+      - repo_mirror_admin_email | length > 0
+      - repo_mirror_github_token | trim | length > 0
+      - repo_mirror_admin_password | length >= 8
+      - repo_mirror_dashboard_password | length >= 8
+      - repo_mirror_secret_key is match('^[A-Za-z0-9_+/=-]{32,}$')
+      - repo_mirror_internal_token is match('^[A-Za-z0-9_.+/=-]{32,}$')
+      - repo_mirror_jwt_secret is match('^[A-Za-z0-9_-]{43}$')
+      - repo_mirror_auth_secret | length >= 32
+      - repo_mirror_encryption_secret | length >= 32
+    quiet: true
+  no_log: true
+
+- name: Install Docker and Compose
+  ansible.builtin.include_role:
+    name: jacobpevans.platform.docker_engine
+  when: not ansible_check_mode
+
+- name: Prepare private data directories for the image users
+  ansible.builtin.file:
+    path: "{{ repo_mirror_data_dir }}/{{ item.path }}"
+    state: directory
+    owner: "{{ item.uid }}"
+    group: "{{ item.uid }}"
+    mode: "0700"
+  loop:
+    - { path: forgejo, uid: 1000 }
+    - { path: forgejo/custom/conf, uid: 1000 }
+    - { path: mirror, uid: 1001 }
+
+- name: Give both SQLite databases and the destination token file private permissions
+  ansible.builtin.file:
+    path: "{{ repo_mirror_data_dir }}/{{ item.path }}"
+    state: touch
+    owner: "{{ item.uid }}"
+    group: "{{ item.uid }}"
+    mode: "0600"
+    access_time: preserve
+    modification_time: preserve
+  loop:
+    - { path: forgejo/forgejo.db, uid: 1000 }
+    - { path: mirror/gitea-mirror.db, uid: 1001 }
+    - { path: forgejo.env, uid: 0 }
+
+- name: Configure Forgejo before the web server starts
+  ansible.builtin.template:
+    src: app.ini.j2
+    dest: "{{ repo_mirror_data_dir }}/forgejo/custom/conf/app.ini"
+    owner: "1000"
+    group: "1000"
+    mode: "0600"
+  register: repo_mirror_config
+  no_log: true
+
+- name: Render the Compose project
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ repo_mirror_data_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Start the services and provision their first accounts
+  ansible.builtin.include_tasks: start.yml
+  when: not ansible_check_mode
