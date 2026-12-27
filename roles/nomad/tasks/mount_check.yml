@@ -1,0 +1,33 @@
+---
+# The archives run to hundreds of gigabytes. Writing them to an ordinary
+# directory fills the guest's root disk and takes the database down with it, so
+# the role refuses to start unless the archive directory is a mount point of its
+# own.
+#
+# A directory is a mount point when it lives on a different device from the
+# directory above it. Comparing the two needs no privileged command: a
+# bind-mounted dataset answers with its own device, an ordinary subdirectory of
+# the root filesystem answers with the same one.
+
+- name: Read the archive directory and the directory above it
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  register: nomad_archive_dir_probe
+  loop:
+    - "{{ nomad_data_dir }}"
+    - "{{ nomad_data_dir | regex_replace('/+$', '') | dirname }}"
+
+- name: Refuse to fill the guest's root disk with the archives
+  ansible.builtin.assert:
+    that:
+      - nomad_archive_dir_probe.results[0].stat.exists
+      - nomad_archive_dir_probe.results[0].stat.isdir
+      - >-
+        nomad_archive_dir_probe.results[0].stat.dev
+        != nomad_archive_dir_probe.results[1].stat.dev
+    fail_msg: >-
+      {{ nomad_data_dir }} is not a mount point of its own. The archives run to
+      hundreds of gigabytes, and writing them to an ordinary directory would
+      fill this guest's root disk and take the database down with it. Mount a
+      dataset at {{ nomad_data_dir }} first.
+    quiet: true

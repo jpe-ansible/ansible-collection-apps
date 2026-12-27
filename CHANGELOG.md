@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.18.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.17.0...v0.18.0) (2026-12-27)
+
+
+### Features
+
+* **n8n-docker:** send outbound calls through an optional proxy ([#93](https://github.com/jpe-ansible/ansible-collection-apps/issues/93)) ([d3554b9](https://github.com/jpe-ansible/ansible-collection-apps/commit/d3554b96b30ffbd36ade5e3bdf865c6f7a0ca040))
+* **nomad:** add the offline library role ([#92](https://github.com/jpe-ansible/ansible-collection-apps/issues/92)) ([1323bf7](https://github.com/jpe-ansible/ansible-collection-apps/commit/1323bf71670fa238e6bf17f8921bc3314559064c))
+
+
+### Bug Fixes
+
+* **n8n-docker:** align image pin ([#87](https://github.com/jpe-ansible/ansible-collection-apps/issues/87)) ([05b2666](https://github.com/jpe-ansible/ansible-collection-apps/commit/05b266614b3731fcacdc862d344f692dc3fab8f4))
+
 ## [0.17.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.16.2...v0.17.0) (2026-12-27)
 
 
