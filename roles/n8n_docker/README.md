@@ -29,6 +29,12 @@ python3 scripts/install_galaxy_requirements.py
 sops exec-env secrets.enc.yaml 'doppler run -- ansible-playbook playbooks/site.yml --tags n8n_docker'
 ```
 
+## Declared imports
+
+`n8n_docker_credentials` and `n8n_docker_workflows` default to empty lists. Use native n8n export objects with stable, unique `id` values.
+Resolve credential `data` from your secret store. The role imports changed credentials first, then imports and publishes changed workflows.
+Matching IDs overwrite existing objects. Removing an entry leaves it in n8n.
+
 ## Why the database is not in this stack
 
 Workflow definitions, stored credentials and execution history are the whole
