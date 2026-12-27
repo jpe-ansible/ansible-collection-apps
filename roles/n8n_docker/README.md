@@ -35,6 +35,11 @@ sops exec-env secrets.enc.yaml 'doppler run -- ansible-playbook playbooks/site.y
 Resolve credential `data` from your secret store. The role imports changed credentials first, then imports and publishes changed workflows.
 Matching IDs overwrite existing objects. Removing an entry leaves it in n8n.
 
+## Outbound proxy
+
+Set `n8n_docker_proxy_url` to send outbound web calls, such as feed triggers, through a proxy. Name every host that
+must be called directly in `n8n_docker_no_proxy`.
+
 ## Why the database is not in this stack
 
 Workflow definitions, stored credentials and execution history are the whole
