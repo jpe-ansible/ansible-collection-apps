@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.19.1...v0.19.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **renovate:** track every version pin ([#103](https://github.com/jpe-ansible/ansible-collection-apps/issues/103)) ([4693bb5](https://github.com/jpe-ansible/ansible-collection-apps/commit/4693bb5b89a11eea11fccd507d2ae42739155ba4))
+
 ## [0.19.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.19.0...v0.19.1) (2026-12-27)
 
 
