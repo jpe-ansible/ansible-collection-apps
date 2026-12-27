@@ -26,6 +26,8 @@
           webapp_enabled: true
         hermes-donna:
           webapp_enabled: false
+        hermes-hub:
+          webapp_enabled: true
       ingress:
         # A normal container-backed browser service.
         - name: vikunja
@@ -48,6 +50,13 @@
           port: 8080
           sso: true
           title: "Hermes · Donna (dashboard)"
+        # The hub is the only agent route that becomes a tile.
+        - name: hermes-hub
+          group: ai
+          ip: "192.0.2.74"
+          port: 8080
+          sso: true
+          title: "Hermes · Hub (dashboard)"
         # Machine routes remain monitored but do not become board tiles.
         - name: hermes-agent-api
           group: ai
@@ -117,11 +126,14 @@
         quiet: true
         that:
           - "'homarr' in (dashboard_catalog_services | map(attribute='name') | list)"
-          - dashboard_catalog_services | length == 8
+          - dashboard_catalog_services | length == 7
+          - "'hermes-agent' not in (dashboard_catalog_services | map(attribute='name') | list)"
+          - "'hermes-donna' not in (dashboard_catalog_services | map(attribute='name') | list)"
         fail_msg: >-
           A fronted service is missing from the catalog — the board would
-          silently omit it in the browser while the converge stays green.
-        success_msg: "All seven fixture rows are catalogued."
+          silently omit it in the browser while the converge stays green — or an
+          agent other than the hub got a tile.
+        success_msg: "Every fixture row that should have a tile has one."
 
     # The audience split the boards read. openbao is the one ui:false row in
     # this fixture, so the two sides are disjoint and cover every board tile.
@@ -131,7 +143,7 @@
         that:
           - >-
             (dashboard_catalog_ui_services | map(attribute='name') | reject('equalto', 'splunk') | sort | list)
-            == ['hermes-agent', 'hermes-donna', 'homarr', 'llm', 'proxmox', 'vikunja']
+            == ['hermes-hub', 'homarr', 'llm', 'proxmox', 'vikunja']
           - "'splunk' in (dashboard_catalog_ui_services | map(attribute='name') | list)"
           - dashboard_catalog_api_services | map(attribute='name') | list == ['openbao']
         fail_msg: >-
@@ -155,7 +167,9 @@
           {{ _by_name['hermes-agent'].title }}
         success_msg: "title defaults to name and an explicit override wins."
       vars:
-        _by_name: "{{ dict(dashboard_catalog_services | map(attribute='name') | zip(dashboard_catalog_services)) }}"
+        _by_name: >-
+          {{ dict(dashboard_catalog_services_monitor | map(attribute='name')
+             | zip(dashboard_catalog_services_monitor)) }}
 
     - name: Hermes webapp health uses the public status API only when enabled
       ansible.builtin.assert:
@@ -204,7 +218,9 @@
           publishes a link to a host that does not exist.
         success_msg: "hostname wins over name, as in the traefik role."
       vars:
-        _by_name: "{{ dict(dashboard_catalog_services | map(attribute='name') | zip(dashboard_catalog_services)) }}"
+        _by_name: >-
+          {{ dict(dashboard_catalog_services_monitor | map(attribute='name')
+             | zip(dashboard_catalog_services_monitor)) }}
 
     - name: An apex route resolves to the base domain itself
       ansible.builtin.assert:
@@ -272,7 +288,7 @@
         quiet: true
         that:
           - "'llm-ui-legacy' in (dashboard_catalog_services_monitor | map(attribute='name') | list)"
-          - dashboard_catalog_services_monitor | length == 11
+          - dashboard_catalog_services_monitor | length == 12
         fail_msg: >-
           dashboard=false dropped a route from monitoring, not just board
           tiling — a broken compat redirect would silently go unmonitored

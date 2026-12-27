@@ -67,7 +67,9 @@
     _title: >-
       {{ (item.title | default(item.name, true) | regex_replace(' [(]dashboard[)]$', ''))
          if _is_hermes_root else item.title | default(item.name, true) }}
-    _dashboard: "{{ item.dashboard | default(not _hermes_machine_route) }}"
+    _dashboard: >-
+      {{ item.dashboard | default(not (_hermes_machine_route
+         or (_is_hermes_root and item.name != 'hermes-hub'))) }}
     _host: "{{ item.hostname | default(item.name, true) }}"
     _fqdn: >-
       {{ dashboard_catalog_base_domain if (item.apex | default(false))
@@ -112,8 +114,8 @@
   # rides along as a field instead of gating the build, because it decides
   # board TILING only — a compat path that reaches a UI another route
   # already tiles (e.g. llm-ui-legacy) still needs its OWN Gatus monitoring,
-  # since a broken compat redirect is still a real outage. Machine-only Hermes
-  # API/webhook routes stay monitored but do not become board tiles.
+  # since a broken compat redirect is still a real outage. The Hermes hub is the
+  # one agent tile; other agent routes stay monitored without a tile.
 
 - name: Assert the optional Hermes Cloud URL is HTTPS
   ansible.builtin.assert:
