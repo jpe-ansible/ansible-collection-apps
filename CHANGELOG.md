@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.19.0...v0.19.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **vikunja:** apply the stored password to an existing admin ([#100](https://github.com/jpe-ansible/ansible-collection-apps/issues/100)) ([25238bc](https://github.com/jpe-ansible/ansible-collection-apps/commit/25238bc10c1946abee97b57d107867222e449dcf))
+
 ## [0.19.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.18.0...v0.19.0) (2026-12-27)
 
 
