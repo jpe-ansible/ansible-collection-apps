@@ -39,6 +39,7 @@
           ansible.builtin.command: "{{ n8n_docker_cli }} publish:workflow --id={{ n8n_docker_definition.id | quote }}"
           when: n8n_docker_kind == 'workflow'
           changed_when: true
+          notify: Restart n8n
       always:
         - name: Remove the private import file
           ansible.builtin.file: {path: "{{ n8n_docker_input.path }}", state: absent}
