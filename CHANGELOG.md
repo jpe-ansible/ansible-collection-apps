@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.16.2...v0.17.0) (2026-12-27)
+
+
+### Features
+
+* import declared n8n credentials and publish workflows ([#86](https://github.com/jpe-ansible/ansible-collection-apps/issues/86)) ([2769fae](https://github.com/jpe-ansible/ansible-collection-apps/commit/2769faed16cc6e8fe73d44a405e14ab0017abfe8))
+
+
+### Bug Fixes
+
+* **vikunja:** reject cyclic project ancestry ([#88](https://github.com/jpe-ansible/ansible-collection-apps/issues/88)) ([a3a6ca1](https://github.com/jpe-ansible/ansible-collection-apps/commit/a3a6ca1f5e23f8ea7acb2fbb66a29bbda738235d))
+
 ## [0.16.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.16.1...v0.16.2) (2026-12-26)
 
 
