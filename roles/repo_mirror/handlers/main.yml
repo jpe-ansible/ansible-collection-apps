@@ -1,0 +1,5 @@
+---
+- name: Load mirror settings for the new owner
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/dashboard.yml"
+  vars:
+    repo_mirror_recreate: always

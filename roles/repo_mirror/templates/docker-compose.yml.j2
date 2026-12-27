@@ -1,0 +1,65 @@
+services:
+  forgejo:
+    image: {{ repo_mirror_forgejo_image | tojson }}
+    restart: unless-stopped
+    ports:
+      - "{{ repo_mirror_forgejo_port }}:3000"
+    volumes:
+      - type: bind
+        source: ./forgejo
+        target: /var/lib/gitea
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  mirror:
+    image: {{ repo_mirror_image | tojson }}
+    restart: unless-stopped
+    depends_on:
+      forgejo:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:{{ repo_mirror_dashboard_port }}:4321"
+    volumes:
+      - type: bind
+        source: ./mirror
+        target: /app/data
+        bind:
+          create_host_path: false
+    env_file: ./forgejo.env
+    # The image's default health endpoint also checks GitHub for new releases.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4321/api/auth/check-users"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    environment:
+      BETTER_AUTH_URL: "http://127.0.0.1:{{ repo_mirror_dashboard_port }}"
+      BETTER_AUTH_SECRET: {{ repo_mirror_auth_secret | replace('$', '$$') | tojson }}
+      ENCRYPTION_SECRET: {{ repo_mirror_encryption_secret | replace('$', '$$') | tojson }}
+      AUTH_ALLOW_SIGNUP: "false"
+      GITHUB_USERNAME: {{ repo_mirror_github_username | tojson }}
+      GITHUB_TOKEN: {{ repo_mirror_github_token | replace('$', '$$') | tojson }}
+      DESTINATION_PROVIDER: forgejo
+      GITEA_URL: http://forgejo:3000
+      GITEA_USERNAME: {{ repo_mirror_admin_username | tojson }}
+      MIRROR_STARRED: "true"
+      AUTO_IMPORT_REPOS: "true"
+      AUTO_MIRROR_STARRED: "true"
+      AUTO_MIRROR_REPOS: "false"
+      INCLUDE_PRIVATE: "false"
+      INCLUDE_COLLABORATOR_REPOS: "false"
+      MIRROR_ORGANIZATIONS: "false"
+      STARRED_REPOS_MODE: follow-strategy
+      MIRROR_STRATEGY: flat-user
+      ADD_OWNER_TO_MIRROR_NAME: "true"
+      STARRED_MAX_SIZE_MB: "1024"
+      SKIP_STARRED_ISSUES: "true"
+      SCHEDULE_INTERVAL: 24h
+      SCHEDULE_SYNC_ONLY_CHANGED: "true"
+      CLEANUP_DELETE_IF_NOT_IN_GITHUB: "false"
+      CLEANUP_DELETE_FROM_GITEA: "false"

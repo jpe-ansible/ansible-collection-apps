@@ -21,6 +21,7 @@ Ansible collection for self-hosted collaboration and dashboard apps. Galaxy name
 | `jacobpevans.apps.phpipam` | Deploy phpIPAM (IP address management) via Docker Compose in LXC |
 | `jacobpevans.apps.n8n_docker` | Self-hosted n8n workflow automation (Community Edition) in Docker Compose on an LXC... |
 | `jacobpevans.apps.nomad` | Project NOMAD, the offline library, in Docker Compose, with the archives it keeps set by its HTTP API |
+| [`jacobpevans.apps.repo_mirror`](roles/repo_mirror/README.md) | Keep local Forgejo copies of public GitHub stars with gitea-mirror |
 | `jacobpevans.apps.mailpit_docker` | Deploy Mailpit SMTP relay as a Docker container |
 | `jacobpevans.apps.idrac_kvm_docker` | Deploy domistyle/idrac6 HTML5 iDRAC KVM viewer as Docker containers (one per iDRAC) |
 | `jacobpevans.apps.mssql_docker` | Deploy Microsoft SQL Server 2022 in Docker on an LXC container |

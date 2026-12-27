@@ -1,0 +1,76 @@
+---
+argument_specs:
+  main:
+    short_description: Keep local Forgejo copies of starred public GitHub repositories
+    options:
+      repo_mirror_data_dir:
+        type: path
+        description: Dedicated mount point for both services.
+      repo_mirror_forgejo_port:
+        type: int
+        description: Published Forgejo HTTP port.
+      repo_mirror_dashboard_port:
+        type: int
+        description: Loopback port for the gitea-mirror dashboard.
+      repo_mirror_forgejo_image:
+        type: str
+        description: Rootless Forgejo image.
+      repo_mirror_image:
+        type: str
+        description: Gitea Mirror image.
+      repo_mirror_forgejo_url:
+        type: str
+        required: true
+        description: External Forgejo URL for links and clones.
+      repo_mirror_github_username:
+        type: str
+        required: true
+        description: GitHub login that owns the stars and the token.
+      repo_mirror_github_token:
+        type: str
+        required: true
+        no_log: true
+        description: Fine-grained token with read access to stars.
+      repo_mirror_admin_username:
+        type: str
+        required: true
+        description: First Forgejo administrator and owner of the mirrors.
+      repo_mirror_admin_email:
+        type: str
+        required: true
+        description: Email for the first account in each service.
+      repo_mirror_admin_password:
+        type: str
+        required: true
+        no_log: true
+        description: Initial Forgejo administrator password.
+      repo_mirror_dashboard_password:
+        type: str
+        required: true
+        no_log: true
+        description: Initial dashboard password.
+      repo_mirror_secret_key:
+        type: str
+        required: true
+        no_log: true
+        description: Forgejo encryption key.
+      repo_mirror_internal_token:
+        type: str
+        required: true
+        no_log: true
+        description: Forgejo internal API token.
+      repo_mirror_jwt_secret:
+        type: str
+        required: true
+        no_log: true
+        description: Forgejo signing key, 32 bytes in unpadded URL-safe base64.
+      repo_mirror_auth_secret:
+        type: str
+        required: true
+        no_log: true
+        description: Dashboard session signing key.
+      repo_mirror_encryption_secret:
+        type: str
+        required: true
+        no_log: true
+        description: Dashboard token encryption key.
