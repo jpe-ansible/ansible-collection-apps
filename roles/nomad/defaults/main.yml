@@ -1,0 +1,88 @@
+---
+# Project NOMAD (https://github.com/Crosstalk-Solutions/project-nomad): the
+# offline library. Kiwix serves the archives, Kolibri serves the Khan Academy
+# courses, and the admin page installs and refreshes both.
+#
+# The compose file is NOMAD's own install/management_compose.yaml at
+# nomad_version, rendered here with the images, the storage paths and the
+# public URL filled in.
+#
+# The AI part is not in this compose file. NOMAD installs its model service
+# from its own Supply Depot at run time, and that service mounts the Docker
+# socket and reads the guest's whole root filesystem. A guest whose job is to
+# serve an offline library does not run it, so nothing here installs it.
+
+# The Project NOMAD release whose upstream compose file this role follows.
+nomad_version: "1.36.1"
+
+# renovate: datasource=docker depName=ghcr.io/crosstalk-solutions/project-nomad
+nomad_image: "ghcr.io/crosstalk-solutions/project-nomad:v1.36.1"
+# renovate: datasource=docker depName=ghcr.io/crosstalk-solutions/project-nomad-sidecar-updater
+nomad_updater_image: "ghcr.io/crosstalk-solutions/project-nomad-sidecar-updater:v1.36.1"
+# renovate: datasource=docker depName=ghcr.io/crosstalk-solutions/project-nomad-disk-collector
+nomad_disk_collector_image: "ghcr.io/crosstalk-solutions/project-nomad-disk-collector:v1.36.1"
+# renovate: datasource=docker depName=amir20/dozzle
+nomad_log_image: "amir20/dozzle:v10.0"
+# renovate: datasource=docker depName=mysql
+nomad_database_image: "mysql:8.0"
+# renovate: datasource=docker depName=redis
+nomad_cache_image: "redis:7-alpine"
+
+# The archives live under here, and this directory has to be a mount point of
+# its own: a Kiwix collection runs to hundreds of gigabytes and would otherwise
+# fill the guest's root disk. The role refuses to start when it is not.
+nomad_data_dir: /opt/project-nomad
+nomad_storage_dir: "{{ nomad_data_dir }}/storage"
+nomad_database_dir: "{{ nomad_data_dir }}/mysql"
+nomad_cache_dir: "{{ nomad_data_dir }}/redis"
+
+# NOMAD's own two ports: the admin page and the Dozzle log viewer. The
+# per-app ports (kiwix-serve 8090, Kolibri 8310 and 8311) are published by
+# NOMAD itself when an app is installed from its Supply Depot.
+nomad_web_port: 8080
+nomad_log_port: 9999
+
+# The role drives NOMAD's API over the admin port through loopback.
+nomad_url: "http://127.0.0.1:{{ nomad_web_port }}"
+nomad_api_timeout: 15
+
+# Content updates: whether NOMAD refreshes the archives by itself, the window
+# it refreshes in, and how many new bytes it may start per window.
+nomad_content_auto_update: true
+nomad_content_window_start: "02:00"
+nomad_content_window_end: "05:00"
+# 0 means unlimited. A cap that is not larger than the biggest archive keeps
+# that archive out of every window for good: NOMAD never auto-starts a
+# download bigger than the whole cap, it only reports it as oversized.
+nomad_content_max_bytes_per_window: 0
+
+# Each archive name is a Kiwix file-name stem. The query is a title search in
+# NOMAD's catalogue; result IDs are random UUIDs and are not archive names.
+nomad_archives:
+  - name: wikipedia_en_all_maxi
+    query: Wikipedia
+    language: eng
+  - name: stackoverflow.com_en_all
+    query: Stack Overflow
+    language: eng
+  - name: wiktionary_en_all_nopic
+    query: Wiktionary
+    language: eng
+  - name: wikibooks_en_all_maxi
+    query: Wikibooks
+    language: eng
+  - name: ifixit_en_all
+    query: iFixit
+    language: eng
+  - name: wikipedia_en_medicine_maxi
+    query: WikiMed
+    language: eng
+  - name: wikivoyage_en_all_maxi
+    query: Wikivoyage
+    language: eng
+  - name: gutenberg_en_all
+    query: Gutenberg
+    language: eng
+  - name: khanacademy_en_all
+    query: Khan Academy
+    language: eng

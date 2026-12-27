@@ -1,0 +1,87 @@
+---
+# The HTTP API stores these values as strings and answers booleans as JSON.
+- name: Reconcile NOMAD content update settings
+  vars:
+    nomad_content_settings:
+      - key: contentAutoUpdate.enabled
+        value: "{{ nomad_content_auto_update | lower }}"
+      - key: contentAutoUpdate.windowStart
+        value: "{{ nomad_content_window_start }}"
+      - key: contentAutoUpdate.windowEnd
+        value: "{{ nomad_content_window_end }}"
+      - key: contentAutoUpdate.maxBytesPerWindow
+        value: "{{ nomad_content_max_bytes_per_window }}"
+  block:
+    - name: Read the content update settings NOMAD holds
+      ansible.builtin.uri:
+        url: "{{ nomad_url }}/api/system/settings?key={{ item.key }}"
+        method: GET
+        return_content: true
+        status_code: 200
+        timeout: "{{ nomad_api_timeout }}"
+      register: nomad_settings_before
+      loop: "{{ nomad_content_settings }}"
+      loop_control:
+        label: "{{ item.key }}"
+      changed_when: false
+      check_mode: false
+
+    - name: Report content update settings a dry run would write
+      ansible.builtin.debug:
+        msg: >-
+          {{ item.item.key }} would be set to {{ item.item.value }}; NOMAD holds
+          {{ item.json.value }}.
+      loop: "{{ nomad_settings_before.results }}"
+      loop_control:
+        label: "{{ item.item.key }}"
+      when:
+        - ansible_check_mode
+        - (item.json.value | string | lower) != (item.item.value | string | lower)
+      changed_when: true
+
+    - name: Write content update settings that differ
+      ansible.builtin.uri:
+        url: "{{ nomad_url }}/api/system/settings"
+        method: PATCH
+        body_format: json
+        body:
+          key: "{{ item.item.key }}"
+          value: "{{ item.item.value }}"
+        status_code: 200
+        timeout: "{{ nomad_api_timeout }}"
+      loop: "{{ nomad_settings_before.results }}"
+      loop_control:
+        label: "{{ item.item.key }}"
+      changed_when: true
+      when:
+        - not ansible_check_mode
+        - (item.json.value | string | lower) != (item.item.value | string | lower)
+
+    - name: Read content update settings back
+      ansible.builtin.uri:
+        url: "{{ nomad_url }}/api/system/settings?key={{ item.key }}"
+        method: GET
+        return_content: true
+        status_code: 200
+        timeout: "{{ nomad_api_timeout }}"
+      register: nomad_settings_after
+      loop: "{{ nomad_content_settings }}"
+      loop_control:
+        label: "{{ item.key }}"
+      changed_when: false
+      check_mode: false
+
+    # A dry run never wrote anything, so there is nothing to compare.
+    - name: Fail when a content update setting did not take
+      ansible.builtin.assert:
+        that:
+          - (item.json.value | string | lower) == (item.item.value | string | lower)
+        fail_msg: >-
+          {{ item.item.key }} answers {{ item.json.value }} after the role set it to
+          {{ item.item.value }}. NOMAD's HTTP API did not keep what it was asked to
+          keep, so this guest is not configured as declared.
+        quiet: true
+      loop: "{{ nomad_settings_after.results }}"
+      loop_control:
+        label: "{{ item.item.key }}"
+      when: not ansible_check_mode

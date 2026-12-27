@@ -1,0 +1,103 @@
+---
+# Project NOMAD: the offline library. Docker itself (docker-ce and the compose
+# plugin) comes from the docker_engine meta dependency; this role renders
+# NOMAD's own management compose file, starts it, and then configures it over
+# its HTTP API.
+
+# =============================================================================
+# The archive directory must be a mount point of its own
+# =============================================================================
+
+- name: Refuse to start when the archive directory is not a mount point
+  ansible.builtin.include_tasks: mount_check.yml
+
+# =============================================================================
+# Compose file and secrets
+# =============================================================================
+
+- name: Create the Project NOMAD directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ nomad_data_dir }}"
+    - "{{ nomad_storage_dir }}"
+
+- name: Deploy the Project NOMAD environment file
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ nomad_data_dir }}/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart nomad
+
+- name: Deploy docker-compose.yml
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ nomad_data_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart nomad
+
+# =============================================================================
+# Deploy via Docker Compose
+# =============================================================================
+
+- name: Deploy Project NOMAD via docker compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ nomad_data_dir }}"
+    state: present
+  register: nomad_compose
+
+# =============================================================================
+# Health check
+# =============================================================================
+
+# A dry run skips the compose step, so the admin page can only be reached when
+# the stack is already deployed and would not change.
+- name: Record whether the stack already runs as declared
+  ansible.builtin.set_fact:
+    nomad_stack_unchanged: >-
+      {{ not (nomad_compose.skipped | default(false))
+         and (nomad_compose.actions | default([]) | length == 0) }}
+  changed_when: false
+
+- name: Wait for the Project NOMAD admin port to be ready
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ nomad_web_port }}"
+    timeout: 180
+  when: not ansible_check_mode or nomad_stack_unchanged
+
+- name: Verify the Project NOMAD admin answers
+  ansible.builtin.uri:
+    url: "{{ nomad_url }}/api/health"
+    method: GET
+    status_code: 200
+    timeout: "{{ nomad_api_timeout }}"
+  register: nomad_health
+  retries: 20
+  delay: 10
+  until: nomad_health.status == 200
+  changed_when: false
+  check_mode: false
+  when: not ansible_check_mode or nomad_stack_unchanged
+
+# =============================================================================
+# Configuration over the HTTP API
+# =============================================================================
+
+- name: Configure the running stack over its HTTP API
+  when: not ansible_check_mode or nomad_stack_unchanged
+  block:
+    - name: Set the content update settings and read them back
+      ansible.builtin.include_tasks: content_settings.yml
+
+    - name: Keep the declared archives
+      ansible.builtin.include_tasks: archives.yml
