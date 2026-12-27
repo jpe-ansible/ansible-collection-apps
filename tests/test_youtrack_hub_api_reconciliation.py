@@ -187,35 +187,20 @@ def test_every_get_runs_in_check_mode_without_reporting_a_change():
             assert task.get("changed_when") is False, task.get("name", "unnamed GET")
 
 
-def test_identity_links_accept_the_api_type_field_alias():
+def test_the_identity_link_needs_a_type_in_either_spelling():
     link = {"login": "operator", "identifier": "operator"}
-    user = {
-        "id": "user-1",
-        "login": "operator",
-        "details": [
-            {
-                "type": "Oauth2detailsJSON",
-                "authModule": {"name": "Authelia"},
-                "identifier": "operator",
-            }
-        ],
-    }
 
-    assert _identity_check(user, link)["youtrack_hub_identity_link_present"] is True
+    def user(details):
+        return {"id": "user-1", "login": "operator", "details": details}
 
-
-def test_identity_link_check_ignores_details_without_a_type_field():
-    link = {"login": "operator", "identifier": "operator"}
-    user = {
-        "id": "user-1",
-        "login": "operator",
-        "details": [
-            {"authModule": {"name": "Authelia"}, "identifier": "operator"},
-            {"$type": "Oauth2detailsJSON", "identifier": "operator"},
-        ],
-    }
-
-    assert _identity_check(user, link)["youtrack_hub_identity_link_present"] is False
+    typed = {"authModule": {"name": "Authelia"}, "identifier": "operator"}
+    cases = [
+        ("api type alias", [{**typed, "type": "Oauth2detailsJSON"}], True),
+        # A detail without a usable type, or for another identifier, is not the link.
+        ("no type field", [typed, {"$type": "Oauth2detailsJSON", "identifier": "operator"}], False),
+    ]
+    for label, details, present in cases:
+        assert _identity_check(user(details), link)["youtrack_hub_identity_link_present"] is present, label
 
 
 def test_no_task_loops_over_registered_uri_results():

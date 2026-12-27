@@ -15,6 +15,7 @@ default StyleLight: │ cell separators, cells ID, USERNAME, EMAIL, STATUS,
 ISSUER, SUBJECT, CREATED, UPDATED).
 """
 
+import pytest
 import yaml
 from ansible.parsing.dataloader import DataLoader
 from ansible.template import Templar, trust_as_template
@@ -168,14 +169,11 @@ def test_a_table_without_sso_logins_resolves_empty():
     assert resolve_sso(LOCAL_ONLY_TABLE) == []
 
 
-def test_an_empty_user_list_resolves_empty():
-    assert resolve_sso("") == []
-
-
-def test_an_absent_user_list_stdout_resolves_empty():
+@pytest.mark.parametrize("stdout", ["", None])
+def test_an_empty_or_absent_user_list_resolves_empty(stdout):
     # --check skips the command task, leaving no stdout — same contract as the
     # idempotent create tasks in tasks/main.yml.
-    assert resolve_sso(None) == []
+    assert resolve_sso(stdout) == []
 
 
 # --- the share list: local operator + SSO account -------------------------------
@@ -191,19 +189,13 @@ def test_the_share_list_contains_the_local_operator_and_the_sso_username():
     assert users == [OPERATOR_USERNAME, SSO_USERNAME]
 
 
-def test_the_share_list_still_works_before_any_sso_login():
-    users = share_users(
-        {
-            "vikunja_operator_username": OPERATOR_USERNAME,
-            "vikunja_operator_sso_usernames": [],
-        }
-    )
-    assert users == [OPERATOR_USERNAME]
-
-
-def test_the_share_list_survives_an_undefined_sso_fact():
+@pytest.mark.parametrize(
+    "extra", [{}, {"vikunja_operator_sso_usernames": []}],
+    ids=["sso-fact-never-set", "sso-fact-empty-list"],
+)
+def test_the_share_list_still_works_before_any_sso_login(extra):
     # Templating must not fail where the fact was never set (fresh host run).
-    users = share_users({"vikunja_operator_username": OPERATOR_USERNAME})
+    users = share_users({"vikunja_operator_username": OPERATOR_USERNAME} | extra)
     assert users == [OPERATOR_USERNAME]
 
 
@@ -248,31 +240,22 @@ def test_each_pair_drives_the_reconciler_with_the_pair_grantee_and_owner():
     assert rendered["vikunja_share_permission"] == 2
 
 
-def test_an_empty_grantee_is_skipped():
-    when = grant_loop()["when"]
-    variables = {
-        "vikunja_share_pair": ("", "svc-mcp-rw"),
+@pytest.mark.parametrize(
+    ("pair", "runs"),
+    [
+        # A grantee that never resolved is skipped.
+        (("", "svc-mcp-rw"), False),
+        # An owner with no entry in the credential map is skipped.
+        ((SSO_USERNAME, "admin"), False),
+        ((SSO_USERNAME, "svc-mcp-rw"), True),
+    ],
+    ids=["empty-grantee-skipped", "owner-without-credential-skipped", "provisioned-pair-shared"],
+)
+def test_the_grant_loop_runs_only_for_a_pair_with_a_resolvable_owner(pair, runs):
+    assert render(grant_loop()["when"], {
+        "vikunja_share_pair": pair,
         "vikunja_project_share_owner_password_map": {"svc-mcp-rw": "pw"},
-    }
-    assert render(when, variables) is False
-
-
-def test_an_owner_without_a_resolvable_credential_is_skipped():
-    when = grant_loop()["when"]
-    variables = {
-        "vikunja_share_pair": (SSO_USERNAME, "admin"),
-        "vikunja_project_share_owner_password_map": {"svc-mcp-rw": "pw"},
-    }
-    assert render(when, variables) is False
-
-
-def test_a_provisioned_pair_is_shared():
-    when = grant_loop()["when"]
-    variables = {
-        "vikunja_share_pair": (SSO_USERNAME, "svc-mcp-rw"),
-        "vikunja_project_share_owner_password_map": {"svc-mcp-rw": "pw"},
-    }
-    assert render(when, variables) is True
+    }) is runs
 
 
 # --- additive only: no revoke in the operator share path ------------------------
