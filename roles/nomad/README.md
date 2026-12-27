@@ -30,9 +30,6 @@ could never protect them.
   it is not: the archives run to hundreds of gigabytes and would otherwise fill
   the guest's root disk and take the database down with it.
 - Set `nomad_public_url` to the URL readers use to reach the NOMAD admin page.
-- Install the Information Library (Kiwix) app once in NOMAD's Supply Depot
-  before running this role. The install API rejects an already installed or
-  currently installing service, so the role cannot install it idempotently.
 - The three passwords NOMAD needs, which it will not start without and which
   have no default: `nomad_app_key` (at least 16 characters),
   `nomad_db_password` and `nomad_db_root_password`.

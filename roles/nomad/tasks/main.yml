@@ -99,5 +99,8 @@
     - name: Set the content update settings and read them back
       ansible.builtin.include_tasks: content_settings.yml
 
+    - name: Install the app that serves the archives
+      ansible.builtin.include_tasks: library_app.yml
+
     - name: Keep the declared archives
       ansible.builtin.include_tasks: archives.yml

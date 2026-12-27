@@ -1,0 +1,32 @@
+---
+# The archives are served by NOMAD's own Kiwix app. The list below answers
+# installed apps only, and the install call refuses one that is being installed.
+
+- name: Read the apps NOMAD has installed
+  ansible.builtin.uri:
+    url: "{{ nomad_url }}/api/system/services"
+    method: GET
+    return_content: true
+    status_code: 200
+    timeout: "{{ nomad_api_timeout }}"
+  register: nomad_installed_apps
+  changed_when: false
+  check_mode: false
+
+- name: Install the Information Library app
+  ansible.builtin.uri:
+    url: "{{ nomad_url }}/api/system/services/install"
+    method: POST
+    body_format: json
+    body:
+      service_name: nomad_kiwix_server
+    return_content: true
+    status_code: [200, 400]
+    timeout: "{{ nomad_api_timeout }}"
+  register: nomad_library_install
+  failed_when: >-
+    nomad_library_install.status not in [200, 400]
+    or (nomad_library_install.status == 400
+        and 'already in progress' not in nomad_library_install.json.message | default(''))
+  changed_when: nomad_library_install.status == 200
+  when: "'nomad_kiwix_server' not in nomad_installed_apps.json | map(attribute='service_name')"

@@ -61,6 +61,8 @@ class Nomad(BaseHTTPRequestHandler):
 
     held = []
     running = []
+    apps = []
+    install_answer = (200, "")
     keeps_writes = True
 
     def log_message(self, *_):
@@ -82,6 +84,8 @@ class Nomad(BaseHTTPRequestHandler):
             self._answer({"key": key, "value": self.store.get(key)})
         elif url.path == "/api/zim/list":
             self._answer({"files": [{"name": name} for name in self.held]})
+        elif url.path == "/api/system/services":
+            self._answer([{"service_name": name, "installed": True} for name in self.apps])
         elif url.path == "/api/downloads/jobs/zim":
             self._answer(self.running)
         elif url.path == "/api/zim/list-remote":
@@ -99,6 +103,10 @@ class Nomad(BaseHTTPRequestHandler):
         if urlparse(self.path).path == "/api/zim/download-remote":
             self.requests.append(("download", body["url"]))
             self._answer({"message": "Download started successfully"})
+        elif urlparse(self.path).path == "/api/system/services/install":
+            self.requests.append(("install", body["service_name"]))
+            status, message = self.install_answer
+            self._answer({"success": status == 200, "message": message}, status)
         else:
             self._answer({"error": "unknown"}, 404)
 
@@ -252,3 +260,23 @@ def test_dry_run_writes_nothing_and_reports_planned_changes(tmp_path):
     assert _changed(run) > 0
     assert "would be set to" in run.stdout
     assert "would be fetched" in run.stdout
+
+
+@pytest.mark.parametrize(
+    ("apps", "answer", "asked", "changed", "ok"),
+    [
+        ([], (200, "Service nomad_kiwix_server installation initiated"), True, 1, True),
+        (["nomad_kiwix_server"], (200, ""), False, 0, True),
+        ([], (400, "Service nomad_kiwix_server installation is already in progress"), True, 0, True),
+        ([], (400, "Service nomad_kiwix_server not found"), True, 0, False),
+    ],
+    ids=["missing", "installed", "installing", "refused"],
+)
+def test_the_library_app_is_installed_once(tmp_path, monkeypatch, apps, answer, asked, changed, ok):
+    monkeypatch.setattr(Nomad, "apps", apps)
+    monkeypatch.setattr(Nomad, "install_answer", answer)
+    run = _run(tmp_path, ("library_app.yml",))
+    assert (run.returncode == 0) is ok, run.stdout + run.stderr
+    assert Nomad.requests == ([("install", "nomad_kiwix_server")] if asked else [])
+    # The include itself never counts as a change.
+    assert _changed(run) == changed
