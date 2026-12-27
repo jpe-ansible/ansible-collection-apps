@@ -13,6 +13,7 @@
 # serve an offline library does not run it, so nothing here installs it.
 
 # The Project NOMAD release whose upstream compose file this role follows.
+# renovate: ignore — moves when someone ports the compose file of a newer release
 nomad_version: "1.36.1"
 
 # renovate: datasource=docker depName=ghcr.io/crosstalk-solutions/project-nomad
