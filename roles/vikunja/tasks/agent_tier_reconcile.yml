@@ -92,7 +92,9 @@
 
 - name: Initialize inherited descendant scan
   ansible.builtin.set_fact:
-    vikunja_agent_descendant_ids: "{{ vikunja_agent_allowed_project_ids }}"
+    vikunja_agent_descendant_ids: >-
+      {{ vikunja_agent_allowed_projects | selectattr('parent_project_id', 'in', [0, none])
+         | map(attribute='id') | list }}
 
 - name: Expand all descendants of each allowlisted project
   ansible.builtin.set_fact:
@@ -129,6 +131,12 @@
     fail_msg: >-
       Vikunja app-agent {{ vikunja_agent_tier.id }} has an allowlisted project
       whose parent is outside its project allowlist.
+    quiet: true
+
+- name: Reject cycles in allowlisted project parents
+  ansible.builtin.assert:
+    that: vikunja_agent_allowed_project_ids | difference(vikunja_agent_descendant_ids) | length == 0
+    fail_msg: An allowlisted project has a cyclic parent chain.
     quiet: true
 
 - name: Initialize the tier share-change fact

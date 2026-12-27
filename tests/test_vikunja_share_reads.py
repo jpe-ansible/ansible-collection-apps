@@ -258,3 +258,16 @@ def test_a_parent_outside_the_allowlist_stops_before_share_writes(tmp_path):
     assert run.returncode != 0
     assert "parent is outside its project allowlist" in run.stdout + run.stderr
     assert state["writes"] == []
+
+
+def test_a_cycle_inside_the_allowlist_stops_before_share_writes(tmp_path):
+    projects = [
+        PROJECTS[0],
+        PROJECTS[1] | {"parent_project_id": 12},
+        PROJECTS[2] | {"parent_project_id": 11},
+    ]
+    run, state = _run(tmp_path, {"agent-a": {}}, accounts=["agent-a"], projects=projects)
+
+    assert run.returncode != 0
+    assert "cyclic parent chain" in run.stdout + run.stderr
+    assert state["writes"] == []
