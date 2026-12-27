@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.18.0...v0.19.0) (2026-12-27)
+
+
+### Features
+
+* **repo_mirror:** keep local copies of starred repositories ([#96](https://github.com/jpe-ansible/ansible-collection-apps/issues/96)) ([25aa5e7](https://github.com/jpe-ansible/ansible-collection-apps/commit/25aa5e717fb0de30e8f1df98d8f0c387cea8fda6))
+
 ## [0.18.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.17.0...v0.18.0) (2026-12-27)
 
 
