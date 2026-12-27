@@ -235,3 +235,14 @@
     - n8n_docker_seed_workflow
     - not n8n_docker_seed_marker.stat.exists
     - n8n_docker_seed_import.rc | default(1) == 0
+
+- name: Import declared credentials
+  ansible.builtin.include_tasks: import.yml
+  vars: {n8n_docker_kind: credentials, n8n_docker_definition: "{{ n8n_docker_credentials[item] }}"}
+  loop: "{{ range(n8n_docker_credentials | length) | list }}"
+  no_log: true
+
+- name: Import and publish declared workflows
+  ansible.builtin.include_tasks: import.yml
+  vars: {n8n_docker_kind: workflow, n8n_docker_definition: "{{ n8n_docker_workflows[item] }}"}
+  loop: "{{ range(n8n_docker_workflows | length) | list }}"

@@ -162,3 +162,14 @@ argument_specs:
           Whether to install and import a minimal example workflow on the
           first run.
         default: true
+      n8n_docker_credentials:
+        type: list
+        elements: dict
+        default: []
+        description: Native n8n credentials with stable IDs to import before workflows.
+        no_log: true
+      n8n_docker_workflows:
+        type: list
+        elements: dict
+        default: []
+        description: Native n8n workflows with stable IDs to import and publish when changed.

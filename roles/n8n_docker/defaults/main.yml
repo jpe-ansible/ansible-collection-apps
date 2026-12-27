@@ -125,3 +125,7 @@ n8n_docker_encryption_key_path: "{{ n8n_docker_data_dir }}/.encryption_key"
 # router) on first run so there is something to run immediately. Idempotent via a
 # marker file; import failure is non-fatal.
 n8n_docker_seed_workflow: true
+
+# Native n8n objects with stable IDs. Import credentials before publishing workflows.
+n8n_docker_credentials: []
+n8n_docker_workflows: []
