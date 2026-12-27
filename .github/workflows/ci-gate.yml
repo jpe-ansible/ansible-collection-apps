@@ -31,8 +31,12 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
+      - name: Install ansible-galaxy
+        run: uv tool install ansible-core
       - name: Install the collections
-        run: uvx --from ansible-core ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+        uses: JacobPEvans/.github/.github/actions/ansible-collections@v1
+        env:
+          ANSIBLE_COLLECTIONS_PATH: .ansible/collections
       - name: Run the role tests
         env:
           ANSIBLE_COLLECTIONS_PATH: .ansible/collections
