@@ -173,3 +173,12 @@ argument_specs:
         elements: dict
         default: []
         description: Native n8n workflows with stable IDs to import and publish when changed.
+      n8n_docker_proxy_url:
+        type: str
+        default: ""
+        description: Proxy for outbound web calls, including its login if it needs one; empty calls directly.
+        no_log: true
+      n8n_docker_no_proxy:
+        type: str
+        default: "localhost,127.0.0.1"
+        description: Comma-separated hosts and domain suffixes called directly while a proxy is set.

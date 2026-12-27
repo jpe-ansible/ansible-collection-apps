@@ -30,6 +30,12 @@ services:
       N8N_EDITOR_BASE_URL: "https://{{ n8n_docker_fqdn }}/"
       # One proxy hop (Traefik) — trust X-Forwarded-* for correct URLs/rate-limits.
       N8N_PROXY_HOPS: "1"
+{% if n8n_docker_proxy_url %}
+      # Outbound web calls leave through the proxy, except the hosts in NO_PROXY.
+      HTTP_PROXY: "{{ n8n_docker_proxy_url }}"
+      HTTPS_PROXY: "{{ n8n_docker_proxy_url }}"
+      NO_PROXY: "{{ n8n_docker_no_proxy }}"
+{% endif %}
       # Allow {{ '{{ $env.* }}' }} in node expressions so the seed workflow can read
       # the router endpoint/key from env instead of baking the key into the JSON.
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
