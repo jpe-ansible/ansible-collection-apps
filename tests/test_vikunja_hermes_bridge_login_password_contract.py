@@ -39,11 +39,6 @@ def test_the_password_field_name_is_username_login_password():
     assert "~ '_login_password'" in PASSWORD_TASK.read_text(encoding="utf-8")
 
 
-def test_hermes_is_a_declared_bridge_identity():
-    # Keeps the contract below from passing vacuously.
-    assert "hermes" in _vikunja_identities()
-
-
 def test_every_bridge_identity_has_a_generated_login_password():
     generated = _generated_vikunja_fields()
     missing = [

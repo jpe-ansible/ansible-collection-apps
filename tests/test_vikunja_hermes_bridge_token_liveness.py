@@ -33,12 +33,16 @@ class ResolveStoredToken(unittest.TestCase):
             },
         )
 
-    def test_the_field_missing_resolves_empty(self):
+    def test_only_the_declared_field_resolves_a_value(self):
         # Today's real case: ai/donna holds other fields, never this one.
-        self.assertEqual(self._resolve({"data": {"data": {"OTHER_FIELD": "x"}}}), "")
-
-    def test_a_404_read_resolves_empty(self):
-        self.assertEqual(self._resolve({"errors": []}), "")
+        cases = [
+            ("field present", {"data": {"data": {"DONNA_VIKUNJA_API_TOKEN": "tk_live"}}}, "tk_live"),
+            ("field missing", {"data": {"data": {"OTHER_FIELD": "x"}}}, ""),
+            ("path 404", {"errors": []}, ""),
+        ]
+        for label, bao_json, expected in cases:
+            with self.subTest(case=label):
+                self.assertEqual(self._resolve(bao_json), expected)
 
     def _resolve_id(self, bao_json):
         return render_template(
@@ -49,19 +53,14 @@ class ResolveStoredToken(unittest.TestCase):
             },
         )
 
-    def test_the_id_field_resolves_from_the_sibling_key(self):
-        data = {"DONNA_VIKUNJA_API_TOKEN": "tk_live", "DONNA_VIKUNJA_API_TOKEN_ID": 7}
-        self.assertEqual(self._resolve_id({"data": {"data": data}}), 7)
-
-    def test_a_missing_id_field_resolves_empty(self):
-        data = {"DONNA_VIKUNJA_API_TOKEN": "tk_live"}
-        self.assertEqual(self._resolve_id({"data": {"data": data}}), "")
-
-    def test_the_field_present_resolves_its_value(self):
-        self.assertEqual(
-            self._resolve({"data": {"data": {"DONNA_VIKUNJA_API_TOKEN": "tk_live"}}}),
-            "tk_live",
-        )
+    def test_the_id_field_follows_the_token_field(self):
+        cases = [
+            ("sibling key present", {"DONNA_VIKUNJA_API_TOKEN": "tk_live", "DONNA_VIKUNJA_API_TOKEN_ID": 7}, 7),
+            ("sibling key missing", {"DONNA_VIKUNJA_API_TOKEN": "tk_live"}, ""),
+        ]
+        for label, data, expected in cases:
+            with self.subTest(case=label):
+                self.assertEqual(self._resolve_id({"data": {"data": data}}), expected)
 
 
 class MintFiresOnAStaleToken(unittest.TestCase):
@@ -92,18 +91,19 @@ class RecordStoredTokenUsable(unittest.TestCase):
             {"vikunja_hermes_stored_token_check": check_result},
         )
 
-    def test_no_check_ran_is_not_usable(self):
-        # vikunja_hermes_stored_token was empty, so "Verify the stored
-        # token..." was skipped by its own `when` and never registered
-        # a .status — this is today's real ai/donna case.
-        self.assertFalse(self._works({}))
-
-    def test_a_200_is_usable(self):
-        self.assertTrue(self._works({"status": 200}))
-
-    def test_a_401_is_not_usable(self):
-        # Present but refused — a stale/foreign/revoked value.
-        self.assertFalse(self._works({"status": 401}))
+    def test_only_an_authenticated_answer_makes_the_stored_token_usable(self):
+        cases = [
+            # vikunja_hermes_stored_token was empty, so "Verify the stored
+            # token..." was skipped by its own `when` and never registered
+            # a .status — this is today's real ai/donna case.
+            ("no check ran", {}, False),
+            ("200", {"status": 200}, True),
+            # Present but refused — a stale/foreign/revoked value.
+            ("401", {"status": 401}, False),
+        ]
+        for label, check_result, usable in cases:
+            with self.subTest(case=label):
+                self.assertIs(bool(self._works(check_result)), usable)
 
 
 class DeleteStaleTokenOnlyWhenNeeded(unittest.TestCase):
@@ -118,22 +118,21 @@ class DeleteStaleTokenOnlyWhenNeeded(unittest.TestCase):
             },
         )
 
-    def test_fires_when_not_current_and_a_titled_token_exists(self):
-        self.assertTrue(self._fires(False, "42"))
-
-    def test_does_not_fire_when_the_token_is_current(self):
-        self.assertFalse(self._fires(True, "42"))
-
-    def test_does_not_fire_when_there_is_nothing_to_delete(self):
-        self.assertFalse(self._fires(False, ""))
-
-    def test_fires_with_a_real_int_token_id_not_just_a_string(self):
+    def test_the_delete_fires_only_for_a_stale_token_with_an_id(self):
         # Vikunja's token id is a JSON integer; `first | default('', true)`
         # on the parsed list yields that int (Ansible's own tagged int
-        # subclass in real runs), never a string. The other cases above
-        # only ever pass a string, which let a `| length > 0` guard on a
-        # bare int ship without being caught.
-        self.assertTrue(self._fires(False, 42))
+        # subclass in real runs), never a string. A guard written as
+        # `| length > 0` on a bare int shipped once because every other
+        # case here passed a string, so the int case stays.
+        cases = [
+            ("not current, string id", (False, "42"), True),
+            ("not current, int id", (False, 42), True),
+            ("current", (True, "42"), False),
+            ("nothing to delete", (False, ""), False),
+        ]
+        for label, (token_current, existing_token_id), fires in cases:
+            with self.subTest(case=label):
+                self.assertIs(self._fires(token_current, existing_token_id), fires)
 
 
 class TokenListIsAlwaysFetched(unittest.TestCase):

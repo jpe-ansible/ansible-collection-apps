@@ -95,12 +95,6 @@ def test_the_token_holds_exactly_the_create_task_route():
     assert _identity()["token_permissions"] == {"tasks": ["create"]}
 
 
-def test_the_token_holds_no_read_update_delete_or_project_route():
-    permissions = _identity()["token_permissions"]
-    assert set(permissions) == {"tasks"}
-    assert not {"read_one", "read_all", "update", "delete"} & set(permissions["tasks"])
-
-
 def test_the_user_is_shared_on_the_one_project_only():
     shares = _identity()["project_shares"]
     assert shares == [{"project_id": 55, "owner_username": "svc-mcp-rw", "permission": 1}]

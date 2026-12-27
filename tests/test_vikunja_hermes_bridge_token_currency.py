@@ -91,14 +91,16 @@ class StoredTokenIsCurrent(unittest.TestCase):
         shuffled = {**INTAKE, "tasks": ["update", "read_one", "read_all", "create"]}
         self.assertTrue(self._current(True, titled(shuffled), INTAKE))
 
-    def test_permission_drift_is_not_current(self):
-        # The declaration gained tasks.create; the minted token lacks it.
-        declared = {**BRIDGE, "tasks": ["create", "read_one", "update"]}
-        self.assertFalse(self._current(True, titled(BRIDGE), declared))
-
-    def test_a_dropped_action_is_not_current(self):
-        declared = {**BRIDGE, "tasks": ["read_one"]}
-        self.assertFalse(self._current(True, titled(BRIDGE), declared))
+    def test_declared_permission_drift_is_not_current(self):
+        # Both directions of drift: the declaration gained an action the minted
+        # token lacks, and the declaration dropped an action it no longer needs.
+        cases = {
+            "gained": {**BRIDGE, "tasks": ["create", "read_one", "update"]},
+            "dropped": {**BRIDGE, "tasks": ["read_one"]},
+        }
+        for label, declared in cases.items():
+            with self.subTest(drift=label):
+                self.assertFalse(self._current(True, titled(BRIDGE), declared))
 
     def test_an_untitled_stored_token_is_not_current(self):
         # The stored value authenticates but no hermes-bridge-<user> token
@@ -279,14 +281,6 @@ class HermesIdentityDeclaration(unittest.TestCase):
             set(self._intake()["tasks"]),
             {"create", "read_all", "read_one", "update"},
         )
-
-    def test_hermes_intake_gets_task_list_and_creation_routes(self):
-        self.assertEqual(
-            self._identity("hermes")["token_permissions"],
-            "{{ vikunja_hermes_intake_permissions }}",
-        )
-        self.assertIn("read_all", self._intake()["tasks"])
-        self.assertIn("create", self._intake()["tasks"])
 
     def test_ai_jobs_token_holds_the_create_route_only(self):
         values = defaults()
