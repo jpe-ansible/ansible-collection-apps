@@ -1,0 +1,139 @@
+# Project NOMAD management services.
+#
+# Rendered by the jacobpevans.apps.nomad role from install/management_compose.yaml
+# at release {{ nomad_version }}, with three deliberate departures:
+#
+#   - The admin port is published without a bind address. The guest firewall
+#     decides who may reach the guest.
+#   - The log viewer is published on the loopback address only, so nobody
+#     reaches it from outside the guest. It still answers on the guest, which
+#     is what the admin page's own link to it needs.
+#   - The AI part is absent. NOMAD installs its model service from its Supply
+#     Depot at run time; that service mounts the Docker socket and reads the
+#     guest's whole root filesystem, so this role does not install it.
+#
+# The secrets are read from the .env file beside this file, not written here.
+name: project-nomad
+
+# Cap every container's log at 3 x 10 MB, as upstream does: Docker's default
+# json-file log never rotates, and an unbounded log can fill the root disk.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  admin:
+    image: {{ nomad_image }}
+    pull_policy: always
+    container_name: nomad_admin
+    logging: *default-logging
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "{{ nomad_web_port }}:8080"
+    volumes:
+      # The host path is the single source of truth for where the archives and
+      # models live; the admin points every child app at it.
+      - {{ nomad_storage_dir }}:/app/storage
+      - /var/run/docker.sock:/var/run/docker.sock
+      - nomad-update-shared:/app/update-shared
+    environment:
+      - NODE_ENV=production
+      - NOMAD_STORAGE_PATH={{ nomad_storage_dir }}
+      - PORT=8080
+      - LOG_LEVEL=info
+      - APP_KEY=${NOMAD_APP_KEY}
+      - HOST=0.0.0.0
+      - URL={{ nomad_public_url }}
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=nomad
+      - DB_USER=nomad_user
+      - DB_PASSWORD=${NOMAD_DB_PASSWORD}
+      - DB_NAME=nomad
+      - DB_SSL=false
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - DISABLE_COMPRESSION=false
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  dozzle:
+    image: {{ nomad_log_image }}
+    container_name: nomad_dozzle
+    logging: *default-logging
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:{{ nomad_log_port }}:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - DOZZLE_ENABLE_ACTIONS=false
+      - DOZZLE_ENABLE_SHELL=false
+
+  mysql:
+    image: {{ nomad_database_image }}
+    container_name: nomad_mysql
+    logging: *default-logging
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${NOMAD_DB_ROOT_PASSWORD}
+      - MYSQL_DATABASE=nomad
+      - MYSQL_USER=nomad_user
+      - MYSQL_PASSWORD=${NOMAD_DB_PASSWORD}
+    volumes:
+      - {{ nomad_database_dir }}:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+
+  redis:
+    image: {{ nomad_cache_image }}
+    container_name: nomad_redis
+    logging: *default-logging
+    restart: unless-stopped
+    volumes:
+      - {{ nomad_cache_dir }}:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  updater:
+    image: {{ nomad_updater_image }}
+    pull_policy: always
+    container_name: nomad_updater
+    logging: *default-logging
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - {{ nomad_data_dir }}:{{ nomad_data_dir }}
+      - nomad-update-shared:/shared
+
+  disk-collector:
+    image: {{ nomad_disk_collector_image }}
+    pull_policy: always
+    container_name: nomad_disk_collector
+    logging: *default-logging
+    restart: unless-stopped
+    volumes:
+      - /:/host:ro,rslave
+      - {{ nomad_storage_dir }}:/storage
+
+volumes:
+  nomad-update-shared:
+    driver: local

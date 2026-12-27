@@ -1,0 +1,161 @@
+---
+# NOMAD's catalogue IDs are random UUIDs. Resolve a title search by the ZIM
+# file name, then leave files already held or downloading alone.
+
+- name: Read the archives the Information Library holds
+  ansible.builtin.uri:
+    url: "{{ nomad_url }}/api/zim/list"
+    method: GET
+    return_content: true
+    status_code: 200
+    timeout: "{{ nomad_api_timeout }}"
+  register: nomad_held_archives
+  changed_when: false
+  check_mode: false
+
+- name: Read running ZIM downloads
+  ansible.builtin.uri:
+    url: "{{ nomad_url }}/api/downloads/jobs/zim"
+    method: GET
+    return_content: true
+    status_code: 200
+    timeout: "{{ nomad_api_timeout }}"
+  register: nomad_running_downloads
+  changed_when: false
+  check_mode: false
+
+- name: Record names of held archives
+  ansible.builtin.set_fact:
+    nomad_held_archive_names: >-
+      {{ (nomad_held_archive_names | default([]))
+         + ([item.name] if nomad_held_files
+            | select('match', archive_file_pattern) | list | length > 0 else []) }}
+  loop: "{{ nomad_archives }}"
+  loop_control:
+    label: "{{ item.name }}"
+  vars:
+    nomad_held_files: "{{ nomad_held_archives.json.files | default([], true) | map(attribute='name') | list }}"
+    archive_file_pattern: "^{{ item.name | regex_escape }}_[0-9]{4}-[0-9]{2}[.]zim$"
+  changed_when: false
+
+- name: Record names with an in-flight download
+  ansible.builtin.set_fact:
+    nomad_running_archive_names: >-
+      {{ (nomad_running_archive_names | default([]))
+         + ([item.name] if nomad_running_files
+            | select('match', archive_file_pattern) | list | length > 0 else []) }}
+  loop: "{{ nomad_archives }}"
+  loop_control:
+    label: "{{ item.name }}"
+  vars:
+    nomad_running_files: >-
+      {{ nomad_running_downloads.json | default([], true)
+         | selectattr('status', 'in', ['waiting', 'active', 'delayed'])
+         | map(attribute='url') | map('urlsplit', 'path') | map('basename') | list }}
+    archive_file_pattern: "^{{ item.name | regex_escape }}_[0-9]{4}-[0-9]{2}[.]zim$"
+  changed_when: false
+
+- name: Resolve declared archives in NOMAD's catalogue
+  ansible.builtin.uri:
+    url: "{{ nomad_url }}/api/zim/list-remote?query={{ item.query | urlencode }}&language={{ item.language }}&count=100"
+    method: GET
+    return_content: true
+    status_code: 200
+    timeout: "{{ nomad_api_timeout }}"
+  register: nomad_catalogue_archives
+  loop: "{{ nomad_archives }}"
+  loop_control:
+    label: "{{ item.name }}"
+  changed_when: false
+  check_mode: false
+  when:
+    - item.name not in nomad_held_archive_names | default([])
+    - item.name not in nomad_running_archive_names | default([])
+
+- name: Record matching catalogue entries
+  ansible.builtin.set_fact:
+    nomad_catalogue_entries: >-
+      {{ (nomad_catalogue_entries | default({}))
+         | combine({item.item.name: matches[0]}) }}
+  loop: "{{ nomad_catalogue_archives.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  vars:
+    archive_file_pattern: "^{{ item.item.name | regex_escape }}_[0-9]{4}-[0-9]{2}[.]zim$"
+    matches: >-
+      {{ item.json['items'] | default([], true)
+         | selectattr('file_name', 'match', archive_file_pattern) | list }}
+  when:
+    - not item.skipped | default(false)
+    - matches | length > 0
+  changed_when: false
+
+- name: Fail when a declared archive is held nowhere and absent from the catalogue
+  ansible.builtin.assert:
+    that:
+      - >-
+        item.name in nomad_held_archive_names | default([])
+        or item.name in nomad_running_archive_names | default([])
+        or item.name in (nomad_catalogue_entries | default({}))
+    fail_msg: >-
+      NOMAD's catalogue has no archive with the file name {{ item.name }}, and
+      the Information Library does not hold or download one. Correct the name
+      in nomad_archives.
+    quiet: true
+  loop: "{{ nomad_archives }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+# NOMAD never auto-starts a download bigger than the whole per-window cap.
+- name: Refuse a per-window cap the biggest archive could never fit under
+  ansible.builtin.assert:
+    that: >-
+      nomad_content_max_bytes_per_window | int == 0
+      or (nomad_catalogue_entries | default({}) | length == 0)
+      or nomad_content_max_bytes_per_window | int
+      > ((nomad_catalogue_entries | default({}) | dict2items
+          | map(attribute='value.size_bytes') | map('int') | list | max))
+    fail_msg: >-
+      nomad_content_max_bytes_per_window is
+      {{ nomad_content_max_bytes_per_window }}, which is not larger than the
+      biggest declared archive. NOMAD never auto-starts a download bigger than
+      the whole cap, so that archive would never be updated. Set the cap to 0
+      for no limit, or above the size of the biggest archive.
+    quiet: true
+
+- name: Record archives that need a download
+  ansible.builtin.set_fact:
+    nomad_archives_to_download: >-
+      {{ nomad_archives
+         | rejectattr('name', 'in', nomad_held_archive_names | default([]))
+         | rejectattr('name', 'in', nomad_running_archive_names | default([]))
+         | list }}
+  changed_when: false
+
+- name: Report archives a dry run would fetch
+  ansible.builtin.debug:
+    msg: "{{ item.name }} is not in the library or downloading and would be fetched."
+  loop: "{{ nomad_archives_to_download }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: ansible_check_mode
+  changed_when: true
+
+# A dry run never asked for a download, so there is nothing to wait for.
+- name: Ask NOMAD to fetch declared archives it neither holds nor downloads
+  ansible.builtin.uri:
+    url: "{{ nomad_url }}/api/zim/download-remote"
+    method: POST
+    body_format: json
+    body:
+      url: "{{ nomad_catalogue_entries[item.name].download_url }}"
+      metadata:
+        title: "{{ nomad_catalogue_entries[item.name].title }}"
+        size_bytes: "{{ nomad_catalogue_entries[item.name].size_bytes | int }}"
+    status_code: 200
+    timeout: "{{ nomad_api_timeout }}"
+  loop: "{{ nomad_archives_to_download }}"
+  loop_control:
+    label: "{{ item.name }}"
+  changed_when: true
+  when: not ansible_check_mode

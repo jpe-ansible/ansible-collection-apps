@@ -1,0 +1,120 @@
+---
+# Argument spec for the nomad role: ansible-doc renders it, and Ansible checks
+# and coerces every value when the role starts.
+argument_specs:
+  main:
+    short_description: Deploy Project NOMAD, the offline library
+    description: >-
+      Renders Project NOMAD's own management compose file for a pinned release,
+      starts it, and then sets by its HTTP API which offline archives the guest
+      keeps and that it refreshes them by itself. The admin port is published
+      without a bind address; the guest firewall decides who may reach it.
+      The AI part is not installed: NOMAD's model service mounts the Docker
+      socket and reads the guest's whole root filesystem.
+    options:
+      nomad_version:
+        type: str
+        description: >-
+          The Project NOMAD release whose upstream compose file this role
+          follows.
+        default: "1.36.1"
+      nomad_image:
+        type: str
+        description: Container image of the NOMAD admin server.
+      nomad_updater_image:
+        type: str
+        description: Container image of the sidecar that lets the admin page update itself.
+      nomad_disk_collector_image:
+        type: str
+        description: Container image of the sidecar that reports disk usage.
+      nomad_log_image:
+        type: str
+        description: Container image of the Dozzle log viewer.
+      nomad_database_image:
+        type: str
+        description: Container image of the metadata database.
+      nomad_cache_image:
+        type: str
+        description: Container image of the queue and cache store.
+      nomad_data_dir:
+        type: path
+        description: >-
+          Directory the archives, the database and the cache live under. It has
+          to be a mount point of its own: the role refuses to start when it is
+          not, because the archives would otherwise fill the guest's root disk.
+        default: /opt/project-nomad
+      nomad_storage_dir:
+        type: path
+        description: Directory the archives and any models live in.
+      nomad_database_dir:
+        type: path
+        description: Directory the metadata database keeps its files in.
+      nomad_cache_dir:
+        type: path
+        description: Directory the queue and cache store keeps its files in.
+      nomad_web_port:
+        type: int
+        description: Port the admin page listens on inside the container and is published on.
+        default: 8080
+      nomad_log_port:
+        type: int
+        description: >-
+          Port the log viewer is published on. It is bound to the loopback
+          address only, so nobody reaches it from outside the guest.
+        default: 9999
+      nomad_public_url:
+        type: str
+        required: true
+        description: URL readers use to reach the NOMAD admin page.
+      nomad_url:
+        type: str
+        description: >-
+          Loopback URL the role uses for its own API calls. Derived from the
+          published admin port.
+      nomad_api_timeout:
+        type: int
+        description: Seconds the role waits for one call to the NOMAD HTTP API.
+        default: 15
+      nomad_app_key:
+        type: str
+        required: true
+        no_log: true
+        description: >-
+          Key NOMAD signs its own sessions with. It has to be at least 16
+          characters and NOMAD will not start without it, so it has no default.
+      nomad_db_password:
+        type: str
+        required: true
+        no_log: true
+        description: Password of the database account the admin server uses.
+      nomad_db_root_password:
+        type: str
+        required: true
+        no_log: true
+        description: Password of the database server's administrator account.
+      nomad_content_auto_update:
+        type: bool
+        description: Whether NOMAD refreshes the archives it keeps by itself.
+        default: true
+      nomad_content_window_start:
+        type: str
+        description: Hour the refresh window opens, in 24-hour HH:MM.
+        default: "02:00"
+      nomad_content_window_end:
+        type: str
+        description: Hour the refresh window closes, in 24-hour HH:MM.
+        default: "05:00"
+      nomad_content_max_bytes_per_window:
+        type: int
+        description: >-
+          Most new bytes NOMAD may start per window, or 0 for no limit. It has
+          to be 0 or larger than the biggest declared archive, because NOMAD
+          never auto-starts a download bigger than the whole cap.
+        default: 0
+      nomad_archives:
+        type: list
+        elements: dict
+        description: >-
+          Archives to keep, each with a Kiwix file-name stem, a catalogue title
+          query and a language. A name in neither the catalogue nor the library
+          fails the run.

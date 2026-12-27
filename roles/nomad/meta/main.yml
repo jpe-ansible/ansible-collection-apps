@@ -1,0 +1,25 @@
+---
+galaxy_info:
+  author: JacobPEvans
+  description: >-
+    Deploy Project NOMAD, the offline library, as Docker Compose, and set by its
+    HTTP API which archives it keeps and that it refreshes them by itself
+  license: Apache-2.0
+  min_ansible_version: "2.21"
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+        - trixie
+  galaxy_tags:
+    - nomad
+    - offline
+    - kiwix
+    - kolibri
+    - docker
+
+dependencies:
+  # Shared Docker-in-LXC bootstrap (docker-ce + compose plugin, LXC-conditional
+  # fuse-overlayfs). No venv: the role deploys via docker_compose_v2, which uses
+  # the docker compose CLI rather than the docker SDK.
+  - role: jacobpevans.platform.docker_engine
