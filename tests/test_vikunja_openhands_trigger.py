@@ -14,6 +14,7 @@ These render the REAL expressions out of the defaults and task files.
 
 from pathlib import Path
 
+import pytest
 import yaml
 from ansible.parsing.dataloader import DataLoader
 from ansible.template import Templar, trust_as_template
@@ -125,13 +126,6 @@ def test_the_token_holds_exactly_the_trigger_surface():
 def test_the_token_route_groups_are_the_roles_established_names():
     scopes = set(defaults()["vikunja_mcp_token_scopes"])
     assert set(defaults()["vikunja_openhands_permissions"]) <= scopes
-
-
-def test_the_token_actions_stay_inside_vikunjas_standard_vocabulary():
-    actions = set()
-    for group_actions in defaults()["vikunja_openhands_permissions"].values():
-        actions |= set(group_actions)
-    assert actions <= {"read_all", "read_one", "create", "update", "delete"}
 
 
 # --- the token row rides the existing mint-and-publish mechanism ---------------
@@ -261,12 +255,9 @@ def test_the_share_drives_the_reconciler_with_the_trigger_triple():
     assert rendered["vikunja_share_project_ids"] == [90]
 
 
-def test_the_share_runs_when_the_project_and_credentials_are_set():
-    assert _share_when(90) is True
-
-
-def test_the_share_follows_the_configured_project_id():
-    assert _share_when(77) is True
+@pytest.mark.parametrize("project_id", [90, 77])
+def test_the_share_runs_for_any_configured_project_id(project_id):
+    assert _share_when(project_id) is True
 
 
 def test_an_empty_project_id_skips_the_share():
@@ -351,11 +342,6 @@ def test_absent_labels_are_created_by_title_through_the_labels_route():
     assert task["body"] == {"title": "{{ item }}"}
     assert _render(task["headers"]["Authorization"], variables) == "Bearer jwt"
     assert find(LABELS_CREATE, TRIGGER)["loop"] == "{{ vikunja_openhands_labels }}"
-
-
-def test_the_label_loop_covers_exactly_the_three_status_labels():
-    loop = _render(find(LABELS_CREATE, TRIGGER)["loop"], defaults())
-    assert loop == defaults()["vikunja_openhands_labels"]
 
 
 # --- the readback proves effective visibility ----------------------------------

@@ -101,6 +101,40 @@
   changed_when: true
   no_log: true
 
+# `user create` sets the password only once. When Vikunja refuses the stored
+# password (error 1011), the application's own command sets it.
+- name: Sign in as the Vikunja admin with the stored password
+  ansible.builtin.uri:
+    url: "http://localhost:{{ vikunja_port }}/api/v1/login"
+    method: POST
+    body_format: json
+    body:
+      username: "{{ vikunja_admin_user }}"
+      password: "{{ vikunja_admin_password }}"
+    status_code: [200, 403]
+    timeout: "{{ vikunja_api_timeout }}"
+  register: vikunja_admin_sign_in
+  retries: "{{ vikunja_login_retries }}"
+  delay: "{{ vikunja_login_retry_delay }}"
+  until: vikunja_admin_sign_in.status | default(0) != 429
+  changed_when: false
+  check_mode: false
+  no_log: true
+  when: vikunja_health is not skipped
+
+- name: Set the stored password for the Vikunja admin
+  ansible.builtin.command:
+    argv:
+      - "{{ vikunja_binary_path }}"
+      - user
+      - reset-password
+      - --direct
+      - "--password={{ vikunja_admin_password }}"
+      - "{{ vikunja_admin_user }}"
+  when: (vikunja_admin_sign_in.json | default({})).code | default(0) == 1011
+  changed_when: true
+  no_log: true
+
 - name: Create Vikunja service users (idempotent — skipped if already present)
   ansible.builtin.command:
     argv:

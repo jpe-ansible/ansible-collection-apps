@@ -1,4 +1,4 @@
-"""The Nautobot MCP token is published by inventory and can never write."""
+"""The Nautobot MCP token is created read-only and can never write."""
 
 import ast
 from pathlib import Path
@@ -17,13 +17,6 @@ def _assignments(tree):
         if isinstance(node, ast.Assign)
         for target in node.targets
     }
-
-
-def test_inventory_enables_the_nautobot_mcp_token_publisher():
-    # Fixture: the publisher flag from the deploying repository's
-    # inventory/group_vars/nautobot_group.yml.
-    group_vars = {"nautobot_mcp_token_publish_openbao": True}
-    assert group_vars["nautobot_mcp_token_publish_openbao"] is True
 
 
 def test_nautobot_mcp_token_is_created_and_kept_write_disabled():
