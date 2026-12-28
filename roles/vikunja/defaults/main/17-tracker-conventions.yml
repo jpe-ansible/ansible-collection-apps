@@ -31,24 +31,30 @@ vikunja_tracker_labels:
   - title: gpu:no
     hex_color: "95a5a6"
     description: The work does not touch a local GPU or a local model.
-  - title: size:small
+  - title: size:1
     hex_color: "27ae60"
-    description: One change in one repository or one setting, with a stated result.
-  - title: size:medium
-    hex_color: "f39c12"
+    description: One setting, line or look, with a stated result.
+  - title: size:2
+    hex_color: "2ecc71"
+    description: One change in one repository, with its test, and no rollout.
+  - title: size:3
+    hex_color: "f1c40f"
     description: Several steps in one system, or one change that needs a rollout and a check.
-  - title: size:large
-    hex_color: "c0392b"
+  - title: size:5
+    hex_color: "f39c12"
+    description: Several steps in one system, and a rollout or a measurement decides the result.
+  - title: size:8
+    hex_color: "e67e22"
     description: Several systems or repositories, or the text does not say what must be done.
+  - title: size:13
+    hex_color: "c0392b"
+    description: Separate pieces of work in one task, split it.
   - title: check:stale
     hex_color: "d35400"
     description: The text suggests the task may be over and needs a look.
   - title: check:duplicate
     hex_color: "c0392b"
     description: The task may repeat another open task and needs a look.
-  - title: check:priority
-    hex_color: "e67e22"
-    description: Two questions about the task gave different priorities, a person decides.
   - title: coding:no
     hex_color: "34495e"
     description: The coding loop judged the task and does not take it.
