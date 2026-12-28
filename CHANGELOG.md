@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.22.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.0...v0.22.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **phpipam:** create the database folder only before its first start ([d6413a6](https://github.com/jpe-ansible/ansible-collection-apps/commit/d6413a6144db4aa7f7b794f72df31496879c0976))
+* **phpipam:** leave an initialized database folder alone ([#116](https://github.com/jpe-ansible/ansible-collection-apps/issues/116)) ([d6413a6](https://github.com/jpe-ansible/ansible-collection-apps/commit/d6413a6144db4aa7f7b794f72df31496879c0976))
+
 ## [0.22.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.21.0...v0.22.0) (2026-12-28)
 
 
