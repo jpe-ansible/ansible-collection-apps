@@ -46,6 +46,9 @@ LABEL_RENAMES = {
     "from-untrusted": "from:untrusted",
     "operator-step": "operator:step",
     "openhands-ready": "openhands:ready",
+    "size:small": "effort:small",
+    "size:medium": "effort:medium",
+    "size:large": "effort:large",
 }
 BUCKET_TITLES = ["Backlog", "Ready", "In progress", "Blocked", "Done"]
 TASK_FILES = [
