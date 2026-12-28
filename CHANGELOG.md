@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.21.0...v0.22.0) (2026-12-28)
+
+
+### Features
+
+* **nautobot:** remove the inventory export job and its schedule ([#113](https://github.com/jpe-ansible/ansible-collection-apps/issues/113)) ([d55a340](https://github.com/jpe-ansible/ansible-collection-apps/commit/d55a340c4f4ce2f87c4f396299f27188a3e7d5f8))
+
 ## [0.21.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.20.0...v0.21.0) (2026-12-28)
 
 
