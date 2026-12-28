@@ -12,9 +12,8 @@
 # =============================================================================
 # Data Directories
 # MariaDB writes to a bind-mounted volume under {{ phpipam_data_dir }}.
-# The mariadb image runs as UID 999 (mysql); in an unprivileged LXC the
-# host UID maps via subuids, so leave ownership defaults — chown happens
-# inside the container on first start.
+# The mariadb image runs as UID 999 (mysql) and takes the folder over on its
+# first start.
 # =============================================================================
 
 - name: Create phpipam data directories
@@ -26,7 +25,19 @@
     mode: "0755"
   loop:
     - "{{ phpipam_data_dir }}"
-    - "{{ phpipam_mariadb_data_dir }}"
+
+- name: Check whether MariaDB has initialized its data directory
+  ansible.builtin.stat:
+    path: "{{ phpipam_mariadb_data_dir }}/mysql"
+  register: phpipam_mariadb_initialized
+
+# MariaDB gives an initialized folder its own user, so a later run does not touch it.
+- name: Create the MariaDB data directory
+  ansible.builtin.file:
+    path: "{{ phpipam_mariadb_data_dir }}"
+    state: directory
+    mode: "0755"
+  when: not phpipam_mariadb_initialized.stat.exists
 
 # =============================================================================
 # Compose File
