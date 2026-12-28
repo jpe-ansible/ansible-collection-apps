@@ -94,6 +94,9 @@ vikunja_tracker_label_renames:
   from-untrusted: from:untrusted
   operator-step: operator:step
   openhands-ready: openhands:ready
+  size:small: effort:small
+  size:medium: effort:medium
+  size:large: effort:large
 
 # An account sees a label only when it created it or when the label is on a task
 # it can read. One finished task carries every declared label, so all agents
