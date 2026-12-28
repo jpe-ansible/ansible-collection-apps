@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.19.2...v0.20.0) (2026-12-28)
+
+
+### Features
+
+* **vikunja:** declare the job size labels of the work management standard ([#107](https://github.com/jpe-ansible/ansible-collection-apps/issues/107)) ([2e15e6c](https://github.com/jpe-ansible/ansible-collection-apps/commit/2e15e6c28c58192880f24f29db63f2df29305bff))
+
 ## [0.19.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.19.1...v0.19.2) (2026-12-27)
 
 
