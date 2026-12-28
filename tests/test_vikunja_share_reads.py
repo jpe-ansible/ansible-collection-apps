@@ -32,7 +32,9 @@ EXPECTED_CHANGES = [
 ]
 
 
-def _run(tmp_path, initial_shares, accounts=ACCOUNTS, allowlist=None, projects=PROJECTS, paged_projects=()):
+def _run(tmp_path, initial_shares, accounts=None, allowlist=None, projects=None, paged_projects=()):
+    accounts = ACCOUNTS if accounts is None else accounts
+    projects = PROJECTS if projects is None else projects
     state = {
         "shares": {username: dict(projects) for username, projects in initial_shares.items()},
         "logins": [],

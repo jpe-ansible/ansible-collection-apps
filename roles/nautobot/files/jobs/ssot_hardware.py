@@ -51,9 +51,6 @@ from ssot_hardware_fields import (
 HARDWARE_ROLE = "hardware"
 
 
-
-
-
 def _upsert_circuits(job, circuits, dryrun: bool) -> tuple[int, int]:
     """Upsert Providers, CircuitTypes and Circuits. Returns (created, updated)."""
     from nautobot.circuits.models import Circuit, CircuitType, Provider
@@ -67,9 +64,9 @@ def _upsert_circuits(job, circuits, dryrun: bool) -> tuple[int, int]:
             created, updated = (created, updated + 1) if exists else (created + 1, updated)
             continue
 
-        provider, _ = Provider.objects.get_or_create(name=row["provider"])
-        circuit_type, _ = CircuitType.objects.get_or_create(name=row["circuit_type"])
-        _, was_created = Circuit.objects.update_or_create(
+        provider, dummy = Provider.objects.get_or_create(name=row["provider"])
+        circuit_type, dummy = CircuitType.objects.get_or_create(name=row["circuit_type"])
+        dummy, was_created = Circuit.objects.update_or_create(
             cid=row["circuit_id"],
             defaults={
                 "provider": provider,
@@ -99,7 +96,7 @@ def _module_bay(device, name: str):
     """Idempotently return the named ModuleBay on a Device."""
     from nautobot.dcim.models import ModuleBay
 
-    bay, _ = ModuleBay.objects.get_or_create(parent_device=device, name=name)
+    bay, dummy = ModuleBay.objects.get_or_create(parent_device=device, name=name)
     return bay
 
 

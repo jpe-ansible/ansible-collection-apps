@@ -122,10 +122,12 @@ def _apply_procurement_data(obj, row) -> None:
     if changed:
         obj.validated_save()
 
+
 # Nautobot's `serial` is a plain CharField, so any of None, "", "  " and the
 # placeholder dashes people type into markdown tables all have to collapse to
 # "no serial known" — otherwise a literal "—" becomes a device's identity and
 # looks exactly like a real one forever after.
+
 _SERIAL_PLACEHOLDERS = {
     "",
     "-",

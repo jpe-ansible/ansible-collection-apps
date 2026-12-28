@@ -49,7 +49,7 @@ def main() -> None:
         path = Path(tmp) / "seed.json"
         os.environ["NAUTOBOT_SEED_FILE"] = str(path)
         try:
-            module, _ = load_runner_capturing()
+            module, dummy = load_runner_capturing()
             slices = dict(module.SLICE_JOBS)
             check(
                 set(slices)

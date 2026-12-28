@@ -35,7 +35,7 @@ def _run(tmp, data, *args, **play):
     }]))
     result = subprocess.run(
         ["ansible-playbook", "-i", "localhost,", *args, str(playbook)],
-        cwd=tmp, capture_output=True, text=True, timeout=90,
+        cwd=tmp, capture_output=True, text=True, timeout=90, check=False,
         env={**os.environ, "ANSIBLE_LOCAL_TEMP": str(tmp / "local")},
     )
     return result.returncode, result.stdout + result.stderr

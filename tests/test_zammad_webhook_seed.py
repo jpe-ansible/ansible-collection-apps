@@ -14,7 +14,6 @@ import json
 import re
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
 import yaml
@@ -222,7 +221,7 @@ def test_bootstrap_fragments_are_valid_ruby():
     if ruby is None:
         pytest.skip("ruby is not available in this environment")
     for fragment in fragments:
-        result = subprocess.run([ruby, "-c", str(fragment)], capture_output=True, text=True, timeout=60)
+        result = subprocess.run([ruby, "-c", str(fragment)], capture_output=True, text=True, timeout=60, check=False)
         assert result.returncode == 0, f"{fragment.relative_to(ROOT)}: {result.stderr or result.stdout}"
 
 

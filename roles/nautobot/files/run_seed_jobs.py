@@ -151,5 +151,6 @@ def run_one(name):
     return False
 
 
-if not all([run_one(job_name) for job_name in SEED_JOBS]):
+job_results = [run_one(job_name) for job_name in SEED_JOBS]
+if not all(job_results):
     sys.exit(1)

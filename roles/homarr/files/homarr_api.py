@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 """Converge Homarr's admin session, API key and integrations over its own API.
 
 Managed by Ansible (roles/homarr) — do not edit on the guest.

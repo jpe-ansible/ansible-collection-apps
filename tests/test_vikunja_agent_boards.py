@@ -85,9 +85,14 @@ def _run(tmp_path, catalog, sets=None):
         } | ({"vikunja_agent_project_sets": sets} if sets else {}),
         "tasks": [
             {"ansible.builtin.include_role": {"name": "vikunja", "tasks_from": "agent_boards.yml", "public": True}},
-            {"ansible.builtin.copy": {"dest": str(sets_file), "mode": "0600", "content": "{{ {'sets': "
-                "vikunja_agent_project_sets, 'known': vikunja_agent_project_catalog | map(attribute='id') | list} "
-                "| to_json }}"}},
+            {"ansible.builtin.copy": {
+                "dest": str(sets_file),
+                "mode": "0600",
+                "content": (
+                    "{{ {'sets': vikunja_agent_project_sets, "
+                    "'known': vikunja_agent_project_catalog | map(attribute='id') | list} | to_json }}"
+                ),
+            }},
         ],
     }]
     playbook = tmp_path / "boards.yml"
@@ -118,7 +123,7 @@ def test_existing_boards_are_used_and_only_missing_ones_are_created(tmp_path):
     [*PROJECTS, PROJECTS[2] | {"id": 123, "title": "example guest"}],
 ], ids=["declared-board-not-visible", "two-boards-with-the-title"])
 def test_a_board_that_is_not_clear_stops_the_run_before_any_project_is_created(tmp_path, catalog):
-    run, writes, _ = _run(tmp_path, catalog)
+    run, writes, dummy = _run(tmp_path, catalog)
     assert run.returncode != 0
     assert "is not clear" in run.stdout
     assert not [title for path, title in writes if path == "/api/v1/projects" and title in ("Hermes", "Example Guest")]
