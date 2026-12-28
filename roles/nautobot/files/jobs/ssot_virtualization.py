@@ -42,7 +42,7 @@ DEFAULT_CLUSTER = "unknown"
 DEFAULT_ROLE = "vm"
 INTERFACE_NAME = "eth0"
 # Proxmox guest id. Nautobot has no native field for it, so it rides in a custom
-# field — the export job reads this same key.
+# field — the seed job stores it there.
 VMID_FIELD = "vmid"
 # Nautobot's own IPAddress.type value for an address held by DHCP reservation.
 DEFAULT_IP_TYPE = "host"
@@ -208,7 +208,7 @@ class SeedVirtualization(DataSource):
 
         Its own ORM phase rather than folded into ``_bind_primary_ips`` because
         that method skips any guest without a numeric address — a guest with no
-        IP still has a vmid, and the export needs it. Non-numeric or absent vmids
+        IP still has a vmid. Non-numeric or absent vmids
         are skipped, never fatal.
         """
         for guest in load_seed()["virtual_machines"]:
@@ -248,7 +248,7 @@ class SeedVirtualization(DataSource):
                 continue
             # 'dhcp' when the guest holds its address by reservation, else
             # 'host'. Carried from the seed so the static-vs-reserved
-            # distinction reaches Nautobot and, from there, the export.
+            # distinction is preserved on the Nautobot IPAddress.
             ip_type = str(guest.get("ip_type") or DEFAULT_IP_TYPE)
             try:
                 ip_address, created = IPAddress.objects.get_or_create(
