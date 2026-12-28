@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.20.0...v0.21.0) (2026-12-28)
+
+
+### Features
+
+* **vikunja:** rename the worded size labels to effort ([#110](https://github.com/jpe-ansible/ansible-collection-apps/issues/110)) ([2d2e0c7](https://github.com/jpe-ansible/ansible-collection-apps/commit/2d2e0c77badf20d176ecc588e22ad50b22f9887a))
+
 ## [0.20.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.19.2...v0.20.0) (2026-12-28)
 
 
