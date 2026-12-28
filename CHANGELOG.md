@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.1...v0.22.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **zammad:** give the single sign-on account every incident group ([#119](https://github.com/jpe-ansible/ansible-collection-apps/issues/119)) ([6ee9b31](https://github.com/jpe-ansible/ansible-collection-apps/commit/6ee9b319e00cefdd45dc4f07705910c25294f7ba))
+
 ## [0.22.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.0...v0.22.1) (2026-12-28)
 
 
