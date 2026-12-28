@@ -30,7 +30,7 @@ if hermes_org_name && !hermes_org_name.empty?
   end
 end
 
-# --- Incident groups (create-or-find; admin + service users get full access) -
+# --- Incident groups (create-or-find; admin, SSO + service users: full access) -
 # Deliberately broad, including for svc-splunk: do NOT narrow this to the one
 # group Splunk alerts default to. `action.zammad.param.group` is a per-search
 # override, so a narrow grant 403s the first time a detector points elsewhere,
@@ -49,7 +49,7 @@ groups.each do |gname|
     group = Group.create!(name: gname, active: true)
     changed = true
   end
-  ([admin] + service_users).reject { |u| scoped_user_ids.include?(u.id) }.each do |u|
+  ([admin, sso_user] + service_users).reject { |u| scoped_user_ids.include?(u.id) }.each do |u|
     next if u.group_ids_access('full').include?(group.id)
     u.group_names_access_map = u.group_names_access_map.merge(group.name => ['full'])
     u.save!
