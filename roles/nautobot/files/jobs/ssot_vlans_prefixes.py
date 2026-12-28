@@ -90,7 +90,7 @@ class VlanPrefixSourceAdapter(Adapter):
             )
 
         for prefix in seed["prefixes"]:
-            network, _, length = str(prefix["prefix"]).partition("/")
+            network, dummy, length = str(prefix["prefix"]).partition("/")
             role = prefix.get("role")
             if role:
                 ensure_role(role, Prefix)

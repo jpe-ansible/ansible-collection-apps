@@ -42,7 +42,9 @@ class User
 end
 class Token
   attr_reader :id, :action, :name, :token, :user, :last_used_at
-  def initialize(id, name, user, last_used); @id = id; @action = 'api'; @name = name; @token = "fixture-secret-#{id}"; @user = user; @last_used_at = last_used; end
+  def initialize(id, name, user, last_used)
+    @id = id; @action = 'api'; @name = name; @token = "fixture-secret-#{id}"; @user = user; @last_used_at = last_used
+  end
   ROWS = [new(2, 'ai', User::ROWS[1], Time.utc(2026, 11, 19, 8, 30, 0)),
           new(1, 'agent-write', User::ROWS[0], nil),
           new(3, 'old triage token', nil, nil)]

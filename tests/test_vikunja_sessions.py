@@ -168,10 +168,10 @@ def test_share_then_token_validation_reuses_one_account_session(tmp_path):
 
     assert run.returncode == 0, run.stdout + run.stderr
     assert login_counts == {"first": 1}
-    assert any(path == "/api/v1/projects/100/users" and auth == "Bearer token-first"
-               for _, path, auth, _ in requests)
-    assert any(path == "/api/v1/tokens" and auth == "Bearer token-first"
-               for _, path, auth, _ in requests)
+    assert any(request[1] == "/api/v1/projects/100/users" and request[2] == "Bearer token-first"
+               for request in requests)
+    assert any(request[1] == "/api/v1/tokens" and request[2] == "Bearer token-first"
+               for request in requests)
 
 
 def test_each_account_uses_its_own_session_for_share_requests(tmp_path):
@@ -191,9 +191,9 @@ def test_session_older_than_240_seconds_is_replaced(tmp_path):
 
     assert run.returncode == 0, run.stdout + run.stderr
     assert login_counts == {"first": 1}
-    assert any(path == "/api/v1/projects/100/users" and auth == "Bearer token-first"
-               for _, path, auth, _ in requests)
-    assert all(auth != "Bearer old-token" for _, _, auth, _ in requests)
+    assert any(request[1] == "/api/v1/projects/100/users" and request[2] == "Bearer token-first"
+               for request in requests)
+    assert all(request[2] != "Bearer old-token" for request in requests)
 
 
 def test_session_retries_429_and_then_succeeds(tmp_path):
@@ -205,5 +205,5 @@ def test_session_retries_429_and_then_succeeds(tmp_path):
 
     assert run.returncode == 0, run.stdout + run.stderr
     assert login_counts == {"first": 2}
-    assert any(path == "/api/v1/projects/100/users" and auth == "Bearer token-first"
-               for _, path, auth, _ in requests)
+    assert any(request[1] == "/api/v1/projects/100/users" and request[2] == "Bearer token-first"
+               for request in requests)

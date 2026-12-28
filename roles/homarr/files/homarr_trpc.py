@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Homarr's HTTP surface: the tRPC client, login, and admin-password recovery.
 
 Managed by Ansible (roles/homarr) -- do not edit on the guest. Imported by the
@@ -32,6 +31,7 @@ DEFAULT_ICON_URL = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' "
     "viewBox='0 0 24 24'%3E%3C/svg%3E"
 )
+
 
 class Homarr:
     def __init__(self, base):
@@ -196,7 +196,7 @@ def run_onboarding(api, username, password):
     """
 
     def walk_to(target):
-        for _ in range(len(ONBOARDING_STEPS) + 1):
+        for dummy in range(len(ONBOARDING_STEPS) + 1):
             if api.trpc("onboard.currentStep")["current"] == target:
                 return
             api.trpc("onboard.nextStep", {"preferredStep": target})

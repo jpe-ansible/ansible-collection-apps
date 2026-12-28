@@ -129,5 +129,6 @@ class WallConfig(unittest.TestCase):
         self.assertEqual(render(wall_mc8_pinned_callers=pins)["mc8PinnedCallers"], pins)
         self.assertEqual(render()["mc8PinnedCallers"], [])
 
+
 if __name__ == "__main__":
     unittest.main()

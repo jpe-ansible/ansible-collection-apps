@@ -46,7 +46,7 @@ def _ensure_env_secret(name: str, variable: str):
     """Idempotently ensure an environment-variable-backed Secret object."""
     from nautobot.extras.models import Secret
 
-    secret, _ = Secret.objects.get_or_create(
+    secret, dummy = Secret.objects.get_or_create(
         name=name,
         defaults={
             "provider": "environment-variable",
@@ -74,7 +74,7 @@ def _wire_secrets_group():
     )
     from nautobot.extras.models import SecretsGroup, SecretsGroupAssociation
 
-    group, _ = SecretsGroup.objects.get_or_create(name=GROUP_NAME)
+    group, dummy = SecretsGroup.objects.get_or_create(name=GROUP_NAME)
     pairs = (
         (SecretsGroupSecretTypeChoices.TYPE_USERNAME, "onboarding-username", USERNAME_ENV),
         (SecretsGroupSecretTypeChoices.TYPE_PASSWORD, "onboarding-password", PASSWORD_ENV),

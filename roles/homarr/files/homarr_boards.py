@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Declarative Homarr 2.x boards: the board in the spec IS the board.
 
 Managed by Ansible (roles/homarr) -- do not edit on the guest. Imported by the
@@ -103,7 +102,7 @@ def desired_items(board, spec_board, widgets, by_kind):
     ]
     for role in ("mobile", "base"):
         layout = layouts[role]
-        sizes = [tuple(widget["size"][role]) for _, widget, _ in chosen]
+        sizes = [tuple(choice[1]["size"][role]) for choice in chosen]
         for item, (width, height), (x, y) in zip(items, sizes, pack(sizes, layout["columnCount"])):
             item["layouts"].append({
                 "layoutId": layout["id"], "sectionId": section,
