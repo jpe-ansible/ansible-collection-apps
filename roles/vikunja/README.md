@@ -116,7 +116,7 @@ the tracker matching it on every run. Two lists live in
 `defaults/main/17-tracker-conventions.yml`: `vikunja_tracker_labels` declares
 the labels `epic`, `needs:split`, `needs:info`, `from:untrusted`,
 `operator:step`, `openhands:ready`, `gpu:yes`, `gpu:no`, `size:1`,
-`size:2`, `size:3`, `size:5`, `size:8`, `size:13`, `check:stale`,
+`size:2`, `size:3`, `size:5`, `size:8`, `size:13`, `Won't`, `check:stale`,
 `check:duplicate`, `coding:no`, `asked`, `dev-job:proposed`, `approved`,
 `dev-job`, `dev-job:planned`, `dev-job:validated`, `dev-job:blocked` and
 `review`, each with a colour and a

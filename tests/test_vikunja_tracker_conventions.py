@@ -27,6 +27,7 @@ LABEL_TITLES = [
     "size:5",
     "size:8",
     "size:13",
+    "Won't",
     "check:stale",
     "check:duplicate",
     "coding:no",

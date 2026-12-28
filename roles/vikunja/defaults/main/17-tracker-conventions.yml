@@ -49,6 +49,9 @@ vikunja_tracker_labels:
   - title: size:13
     hex_color: "c0392b"
     description: Separate pieces of work in one task, split it.
+  - title: "Won't"
+    hex_color: "7f8c8d"
+    description: A person decided against it for now, it ranks last.
   - title: check:stale
     hex_color: "d35400"
     description: The text suggests the task may be over and needs a look.
