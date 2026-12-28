@@ -32,7 +32,7 @@ def check_discovered_drives_and_quantity() -> None:
     ), job.logger.warnings
 
     uncovered = Record(name="node-b")
-    _, stores = run(
+    dummy, stores = run(
         {
             "hardware_devices": [],
             "hardware_modules": [
@@ -46,7 +46,7 @@ def check_discovered_drives_and_quantity() -> None:
     assert stores["module"][0].parent_module_bay.parent_device is uncovered
     assert stores["module"][0].location is None
 
-    _, stores = run(
+    dummy, stores = run(
         {
             "hardware_devices": [],
             "hardware_modules": [
@@ -66,7 +66,7 @@ def check_discovered_drives_and_quantity() -> None:
         parent_module_bay=None,
         location=Record(name="spares"),
     )
-    _, stores = run(
+    dummy, stores = run(
         {
             "hardware_devices": [],
             "hardware_modules": [row("RAM-ROW", category="RAM", quantity=2)],
@@ -82,7 +82,7 @@ def check_discovered_drives_and_quantity() -> None:
     assert all(module.location.name == "spares" for module in by_tag.values())
 
     surplus = Record(asset_tag="RAM-DROP#3", parent_module_bay=None, location=None)
-    _, stores = run(
+    dummy, stores = run(
         {
             "hardware_devices": [],
             "hardware_modules": [row("RAM-DROP", category="RAM", quantity=2)],

@@ -18,7 +18,7 @@ def _matches(item: Any, **kwargs: Any) -> bool:
     attribute of the same name.
     """
     for key, wanted in kwargs.items():
-        field, _, suffix = key.partition("__")
+        field, dummy, suffix = key.partition("__")
         if suffix == "isnull":
             if (getattr(item, field, None) is None) != bool(wanted):
                 return False

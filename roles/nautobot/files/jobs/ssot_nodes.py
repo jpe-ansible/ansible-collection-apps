@@ -243,7 +243,7 @@ class SeedNodes(DataSource):
                     name,
                 )
                 continue
-            interface, _ = Interface.objects.get_or_create(
+            interface, dummy = Interface.objects.get_or_create(
                 device=device,
                 name=MGMT_INTERFACE_NAME,
                 defaults={"type": "other", "mgmt_only": True, "status": status},

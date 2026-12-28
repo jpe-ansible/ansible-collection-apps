@@ -50,7 +50,7 @@ def render(template: Path = TEMPLATE, **overrides) -> str:
 class WallNginxConfig(unittest.TestCase):
     def test_absolute_redirect_off_present_at_server_scope(self):
         conf = render()
-        server_block, _, _ = conf.partition("location / {")
+        server_block = conf.partition("location / {")[0]
         self.assertIn("absolute_redirect off;", server_block)
 
     def test_location_root_revalidates_on_every_load(self):
@@ -59,14 +59,14 @@ class WallNginxConfig(unittest.TestCase):
         # bundle after a new release ships. `no-cache` forces revalidation
         # (a cheap 304 against the etag) on every load instead.
         conf = render()
-        _, _, location_block = conf.partition("location / {")
+        location_block = conf.partition("location / {")[2]
         self.assertIn('add_header Cache-Control "no-cache" always;', location_block)
 
     def test_clickhouse_upstream_declared_beside_prometheus(self):
         # wall-feed.conf names both upstreams; each resolves from the
         # published inventory, never a literal in the template.
         conf = render()
-        upstreams, _, _ = conf.partition("server {")
+        upstreams = conf.partition("server {")[0]
         self.assertIn("upstream prometheus {\n    server 127.0.0.1:9090;", upstreams)
         self.assertIn("upstream clickhouse {\n    server clickhouse.test:8123;", upstreams)
 
@@ -89,17 +89,16 @@ class WallNginxConfig(unittest.TestCase):
     def test_repo_graph_asks_authelia_about_every_request(self):
         # At server scope the check covers every location. The URL Authelia
         # judges is fixed, so no client header can pick a hostname it bypasses.
-        _, _, server = render().partition("server_name repo-graph.test;")
-        scope, _, locations = server.partition("location ")
+        server = render().partition("server_name repo-graph.test;")[2]
+        scope, dummy, locations = server.partition("location ")
         self.assertIn("auth_request /authelia;", scope)
         self.assertNotIn("auth_request off", locations)
         self.assertIn("proxy_set_header X-Original-URL https://repo-graph.test/;", locations)
         self.assertIn('proxy_set_header X-Forwarded-For "";', locations)
 
     def test_wall_pages_do_not_serve_the_repo_graph(self):
-        wall, _, _ = render().partition("server_name repo-graph.test;")
+        wall = render().partition("server_name repo-graph.test;")[0]
         self.assertNotIn("/var/lib/wall/repo-graph", wall)
-
 
     def test_without_a_hostname_the_wall_serves_no_repo_graph(self):
         self.assertNotIn("auth_request", render(wall_repo_graph_fqdn=""))
