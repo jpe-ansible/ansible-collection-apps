@@ -99,6 +99,7 @@ class WallNginxConfig(unittest.TestCase):
     def test_wall_pages_do_not_serve_the_repo_graph(self):
         wall = render().partition("server_name repo-graph.test;")[0]
         self.assertNotIn("/var/lib/wall/repo-graph", wall)
+
     def test_without_a_hostname_the_wall_serves_no_repo_graph(self):
         self.assertNotIn("auth_request", render(wall_repo_graph_fqdn=""))
 
