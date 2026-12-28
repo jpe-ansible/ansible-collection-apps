@@ -12,10 +12,8 @@
 # bundle and seed jobs are skipped without replaying an older bundle.
 #
 # This must stay paired with nautobot_run_seed_jobs. Running the jobs without
-# rebuilding replays whatever bundle is already on the guest: the export's
-# ordering guard sees a successful ingest and publishes, while the content is
-# unchanged. Rebuilding without running leaves the fresh bundle unread. Either
-# half alone reintroduces the stale-export failure the guard exists to catch.
+# rebuilding replays whatever bundle is already on the guest. Rebuilding
+# without running leaves the fresh bundle unread, so both steps stay paired.
 nautobot_build_seed: true
 nautobot_seed_sops_path: "{{ lookup('env', 'TERRAFORM_PROXMOX_SOPS') | default('', true) }}"
 nautobot_seed_fixed_ips_path: "{{ lookup('env', 'TOFU_UNIFI_FIXED_IPS') | default('', true) }}"
@@ -55,11 +53,9 @@ nautobot_manage_app: true
 # no-op, so re-running is safe.
 #
 # The seed jobs are deliberately NOT celery-beat scheduled. Bundle assembly is a
-# controller-side step (seed_bundle.yml), so a scheduled worker run could only
-# replay the on-disk bundle — satisfying the export's ordering guard with
-# unchanged content. Ingest belongs on the converge; see nautobot_build_seed.
+# controller-side step (seed_bundle.yml), so the converge loads the inventory it
+# resolved instead of replaying an older bundle. See nautobot_build_seed.
 nautobot_run_seed_jobs: true
-nautobot_run_export: false
 
 # --- Automated discovery (nautobot-device-onboarding) -----------------------
 # One shared discovery credential (env-sourced, never a literal). Folded into

@@ -9,7 +9,7 @@ it stays UNSCHEDULED unless real SSH targets + a platform are configured
 (NAUTOBOT_ONBOARD_TARGETS + NAUTOBOT_ONBOARD_PLATFORM). Proxmox / iDRAC / UniFi
 discovery via native APIs is a tracked follow-up, not this job.
 
-Best-effort and self-guarding like schedule_export.py: prints
+Best-effort and self-guarding: prints
 ``DISCOVERY_SCHEDULED`` / ``DISCOVERY_EXISTS`` / ``DISCOVERY_SKIPPED <reason>``
 and never raises.
 """

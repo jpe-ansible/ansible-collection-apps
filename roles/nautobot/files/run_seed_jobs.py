@@ -1,16 +1,16 @@
-"""Run the SSoT seed jobs (and optionally the export) once, synchronously.
+"""Run the SSoT seed jobs once, synchronously.
 
 Run via ``nautobot-server shell --interface python`` (same mechanism as
-superuser_bootstrap.py / schedule_export.py). For each seed job: enable it,
+superuser_bootstrap.py / schedule_discovery.py). For each seed job: enable it,
 enqueue it to the running worker, then poll its JobResult to a terminal state.
 The worker executes with the units' EnvironmentFile (nautobot.env), so it has
-the seed-file path and export S3 credentials without this script passing them.
+the seed-file path without this script passing it.
 
 Ordering matters: VLANs/Prefixes first (IP reservations attach under a parent
 prefix), then IPs, DCIM, nodes, and virtualization last.
 
-Version-defensive like schedule_export.py: prints a per-job marker and never
-raises, so one job's quirk cannot abort the converge. Markers:
+Version-defensive: prints a per-job marker and never raises, so one job's quirk
+cannot abort the converge. Markers:
 ``JOB_DONE <name> <status>`` / ``JOB_SKIPPED <name> <reason>`` /
 ``JOB_ERROR <name> <detail>`` / ``JOB_TIMEOUT <name>``.
 """
@@ -36,8 +36,6 @@ SSOT_JOBS = [
 PLAIN_JOBS = ["Seed Hardware Inventory", "Configure Device Onboarding Targets"]
 
 SEED_JOBS = SSOT_JOBS + PLAIN_JOBS
-if os.environ.get("NAUTOBOT_RUN_EXPORT", "").lower() in ("1", "true", "yes"):
-    SEED_JOBS.append("Export Nautobot Inventory to S3")
 
 # A seed slice may legitimately be absent: seed_sources.yml supports a partial
 # bundle and promises that "existing Nautobot objects of that kind are retained".
@@ -125,7 +123,7 @@ def run_one(name):
 
     SSoT DataSource jobs default to a dry run (compute diffs, commit nothing);
     pass ``dryrun=False`` so the additive sync actually persists. Plain Jobs
-    (export, onboarding setup) have no such var, so they get an empty mapping —
+    (hardware, onboarding setup) have no such var, so they get an empty mapping —
     empty, NOT absent; see :func:`enqueue`.
     """
     job = Job.objects.filter(name=name).first()

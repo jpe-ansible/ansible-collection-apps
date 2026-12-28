@@ -1,6 +1,6 @@
 """Behaviour check for the hardware seed job (roles/nautobot/files/jobs).
 
-Stubs django/nautobot the same way tests/nautobot_export_shape.py does, so the
+Stubs django/nautobot the same way other role tests do, so the
 job's real placement logic runs without a Nautobot install. What is actually
 being pinned down here is the part that is easy to get quietly wrong:
 

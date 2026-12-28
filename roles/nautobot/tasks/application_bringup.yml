@@ -63,47 +63,20 @@
             (item == 'nautobot-scheduler' and nautobot_scheduler_unit_file.stat.exists)
           )
 
-    - name: Schedule the export Job via celery beat
+    - name: Remove the retired inventory schedule
       ansible.builtin.shell:
         cmd: >-
           . {{ nautobot_root }}/.nautobot-cmd-env.sh &&
-          export
-          NAUTOBOT_EXPORT_SCHEDULE_HOUR={{ nautobot_export_schedule_hour | string | quote }}
-          NAUTOBOT_EXPORT_SCHEDULE_MINUTE={{ nautobot_export_schedule_minute | string | quote }} &&
           exec {{ nautobot_root }}/bin/nautobot-server shell --interface python
-        stdin: "{{ lookup('ansible.builtin.file', 'schedule_export.py') }}"
+        stdin: |
+          from nautobot.extras.models import ScheduledJob
+          deleted, _ = ScheduledJob.objects.filter(name="export-nautobot-daily").delete()
+          print(f"SCHEDULE_REMOVED={deleted}")
         executable: /bin/bash
       register: nautobot_schedule
-      changed_when: >-
-        {{ 'SCHEDULE_CREATED' in nautobot_schedule.stdout
-           or 'SCHEDULE_REENABLED' in nautobot_schedule.stdout }}
+      changed_when: "'SCHEDULE_REMOVED=0' not in nautobot_schedule.stdout"
       become: true
       become_user: "{{ nautobot_user }}"
-
-    # The export is the only thing that publishes this instance's inventory, and
-    # its ordering guard is what makes a stale artifact loud. Both are inert if
-    # the schedule is absent. Printing SCHEDULE_SKIPPED and letting the converge
-    # continue green lets the export stop publishing with nothing reporting it.
-    # A gate that reports its own failure as success is worse than no gate, so
-    # the converge fails here instead.
-    - name: Assert the export schedule was reconciled
-      ansible.builtin.assert:
-        that:
-          # Both halves are load-bearing. The negative catches a printed
-          # SCHEDULE_SKIPPED; the positive catches empty stdout, which would
-          # otherwise satisfy the negative and pass on no evidence at all.
-          - "'SCHEDULE_SKIPPED' not in nautobot_schedule.stdout"
-          - >-
-            'SCHEDULE_CREATED' in nautobot_schedule.stdout
-            or 'SCHEDULE_REENABLED' in nautobot_schedule.stdout
-            or 'SCHEDULE_EXISTS' in nautobot_schedule.stdout
-        fail_msg: >-
-          The export ScheduledJob was not reconciled: {{
-          nautobot_schedule.stdout | trim | default('(no output)', true) }}.
-          Without it nothing publishes the inventory artifact and the ordering
-          guard cannot fire. Fix the cause — do not skip this task.
-        quiet: true
-      when: not ansible_check_mode
 
     # Schedule the SSH-CLI discovery sweep (SSOTSyncDevices). Inert unless
     # NAUTOBOT_ONBOARD_TARGETS is set — see the scope note in defaults/main.yml.
@@ -164,17 +137,15 @@
     # on every pass.
 
     # Load the seed bundle into Nautobot by running the additive SSoT DiffSync
-    # jobs (and, when NAUTOBOT_RUN_EXPORT is set, the export) once. On by
-    # default, paired with nautobot_build_seed, so every converge ingests the
-    # inventory it just resolved rather than replaying an aging bundle. The jobs
-    # are additive (create/update only), so re-running is safe. The worker
-    # executes them with the units' EnvironmentFile, so it already holds the
-    # seed-file path + export S3 credentials.
-    - name: Run the SSoT seed jobs (and optional export) once
+    # jobs once. On by default, paired with nautobot_build_seed, so every converge
+    # ingests the inventory it just resolved rather than replaying an aging
+    # bundle. The jobs are additive (create/update only), so re-running is safe.
+    # The worker executes them with the units' EnvironmentFile, so it already
+    # holds the seed-file path.
+    - name: Run the SSoT seed jobs once
       ansible.builtin.shell:
         cmd: >-
           . {{ nautobot_root }}/.nautobot-cmd-env.sh &&
-          export NAUTOBOT_RUN_EXPORT={{ nautobot_run_export | string | quote }} &&
           exec {{ nautobot_root }}/bin/nautobot-server shell --interface python
         stdin: "{{ lookup('ansible.builtin.file', 'run_seed_jobs.py') }}"
         executable: /bin/bash
