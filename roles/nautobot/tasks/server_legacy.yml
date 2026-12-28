@@ -55,8 +55,7 @@
     mode: "0644"
 
 # =============================================================================
-# Phase 5: Configuration, environment, uWSGI (always). The export guards that
-# protect the environment file live in tasks/main.yml and run before this file.
+# Phase 5: Configuration, environment, uWSGI (always).
 # =============================================================================
 - name: Render nautobot_config.py
   ansible.builtin.template:

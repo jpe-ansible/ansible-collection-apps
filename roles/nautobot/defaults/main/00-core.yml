@@ -11,7 +11,7 @@ nautobot_group: nautobot
 # Server layer owner. When true, the jpe_ansible.nautobot.server collection role
 # installs, configures, migrates and starts Nautobot (tasks/server_collection.yml)
 # and this role keeps only the layers the collection does not yet own: jobs,
-# export contract, seed bundle, tokens and schedules. When false, this role runs
+# seed bundle, tokens and schedules. When false, this role runs
 # its own server layer (tasks/server_legacy.yml). A run opts in with
 # -e nautobot_server_via_collection=true; the server_* mapping it reads is in
 # inventory/group_vars/nautobot_group.yml.
@@ -56,17 +56,13 @@ nautobot_ssot_version: "4.9.0"
 # renovate: datasource=pypi depName=nautobot-device-onboarding
 nautobot_device_onboarding_version: "5.6.1"
 
-# boto3 and jsonschema are deliberately unpinned: both are used for
-# version-insensitive work (an S3 PUT, a schema validation), neither gates a
-# migration, and pip resolves them against whatever Nautobot itself requires.
-# websocket-client is in the same bucket: the Home Assistant SSoT job from the
-# ansible-smarthome repository uses it for the WebSocket API transport.
+# websocket-client is deliberately unpinned: the Home Assistant SSoT job from the
+# ansible-smarthome repository uses it for the WebSocket API transport, it gates
+# no migration, and pip resolves it against whatever Nautobot itself requires.
 nautobot_pip_packages:
   - "nautobot[sso]=={{ nautobot_version }}"
   - "nautobot-ssot[bootstrap]=={{ nautobot_ssot_version }}"
   - "nautobot-device-onboarding=={{ nautobot_device_onboarding_version }}"
-  - boto3
-  - jsonschema
   - websocket-client
 
 # OIDC stays disabled by default; the Nautobot group opts into the backend.
@@ -165,36 +161,10 @@ nautobot_mcp_token_openbao_path: ai/mcp/nautobot
 nautobot_mcp_token_openbao_url_key: NAUTOBOT_MCP_URL
 nautobot_mcp_token_openbao_token_key: NAUTOBOT_MCP_TOKEN
 
-# Jobs. The SSoT seed jobs, export job, and onboarding setup ship in
-# files/jobs and are copied into JOBS_ROOT.
+# Jobs. The SSoT seed jobs and onboarding setup ship in files/jobs and are
+# copied into JOBS_ROOT.
 nautobot_jobs_root: "{{ nautobot_root }}/jobs"
 nautobot_seed_file: "{{ nautobot_root }}/nautobot_seed.json"
-
-# Export Job → S3 (mirrors terraform-proxmox/inventory_publish.tf: same bucket,
-# a new key; ambient creds). The bucket is a name, not a credential — the IaC
-# repo commits the identical value as a plain default — so it is declared here
-# and the environment only OVERRIDES it. It must never resolve to empty: an
-# empty bucket renders into the runtime EnvironmentFile just as happily as a
-# real one, and the failure then surfaces only in the scheduled job's log while
-# a stale object keeps serving every consumer at rc=0.
-nautobot_export_s3_bucket_default: "iac-inventory"
-nautobot_export_s3_bucket: >-
-  {{ lookup('env', 'NAUTOBOT_EXPORT_S3_BUCKET')
-     | default(nautobot_export_s3_bucket_default, true) }}
-nautobot_export_s3_key: "nautobot/nautobot_export.json"
-# Optional S3-compatible endpoint + credentials for the export upload (boto3
-# honors AWS_ENDPOINT_URL_S3), so the scheduled export can publish to the
-# on-prem object store with its own keys. Env-sourced; when unset these keys
-# are omitted from nautobot.env entirely and boto3 falls back to ambient AWS
-# credentials (the future long-lived-key path for the AWS state bucket).
-nautobot_export_s3_endpoint: "{{ lookup('env', 'NAUTOBOT_EXPORT_S3_ENDPOINT') | default('', true) }}"
-nautobot_export_s3_access_key: "{{ lookup('env', 'NAUTOBOT_EXPORT_S3_ACCESS_KEY') | default('', true) }}"
-nautobot_export_s3_secret_key: "{{ lookup('env', 'NAUTOBOT_EXPORT_S3_SECRET_KEY') | default('', true) }}"
-nautobot_export_schema_dir: "{{ nautobot_root }}/contracts"
-nautobot_export_schema_file: "{{ nautobot_export_schema_dir }}/nautobot-export-v1.json"
-# Export runs on a schedule via celery beat; this is the beat crontab (UTC).
-nautobot_export_schedule_hour: 6
-nautobot_export_schedule_minute: 17
 
 # Single source of truth for the Nautobot runtime environment. Rendered into the
 # root-only (0600) EnvironmentFile for systemd units and the shell-safe (0600)
@@ -211,11 +181,6 @@ nautobot_env_without_secret_key: >-
   {{ nautobot_env_base
      | combine({'NAUTOBOT_OIDC_CLIENT_SECRET': nautobot_oidc_client_secret}
                if nautobot_oidc_enabled | bool else {})
-     | combine({'AWS_ENDPOINT_URL_S3': nautobot_export_s3_endpoint}
-               if nautobot_export_s3_endpoint | length > 0 else {})
-     | combine({'AWS_ACCESS_KEY_ID': nautobot_export_s3_access_key,
-                'AWS_SECRET_ACCESS_KEY': nautobot_export_s3_secret_key}
-               if nautobot_export_s3_access_key | length > 0 else {})
      | combine({'NAUTOBOT_ONBOARD_USERNAME': nautobot_onboard_username,
                 'NAUTOBOT_ONBOARD_PASSWORD': nautobot_onboard_password}
                if nautobot_onboard_username | length > 0 else {}) }}
@@ -226,6 +191,3 @@ nautobot_env_base:
   NAUTOBOT_SUPERUSER_EMAIL: "{{ nautobot_superuser_email }}"
   NAUTOBOT_SUPERUSER_PASSWORD: "{{ nautobot_superuser_password }}"
   NAUTOBOT_SEED_FILE: "{{ nautobot_seed_file }}"
-  NAUTOBOT_EXPORT_S3_BUCKET: "{{ nautobot_export_s3_bucket }}"
-  NAUTOBOT_EXPORT_S3_KEY: "{{ nautobot_export_s3_key }}"
-  NAUTOBOT_EXPORT_SCHEMA: "{{ nautobot_export_schema_file }}"

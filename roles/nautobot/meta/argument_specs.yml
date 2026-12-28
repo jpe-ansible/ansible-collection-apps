@@ -222,42 +222,6 @@ argument_specs:
       nautobot_seed_file:
         type: path
         description: File the assembled seed data is written to.
-      nautobot_export_s3_bucket_default:
-        type: str
-        description: Object storage bucket used for the export when the environment does not override it.
-        default: iac-inventory
-      nautobot_export_s3_bucket:
-        type: str
-        description: Object storage bucket the export is published to.
-      nautobot_export_s3_key:
-        type: str
-        description: Object key the export is written to.
-        default: nautobot/nautobot_export.json
-      nautobot_export_s3_endpoint:
-        type: str
-        description: Endpoint of an S3-compatible object store used for the export.
-      nautobot_export_s3_access_key:
-        type: str
-        no_log: true
-        description: Access key used to upload the export.
-      nautobot_export_s3_secret_key:
-        type: str
-        no_log: true
-        description: Secret key used to upload the export.
-      nautobot_export_schema_dir:
-        type: path
-        description: Directory holding the export contract schema.
-      nautobot_export_schema_file:
-        type: path
-        description: Schema file the exported data is validated against.
-      nautobot_export_schedule_hour:
-        type: int
-        description: Hour of the day the export job runs.
-        default: 6
-      nautobot_export_schedule_minute:
-        type: int
-        description: Minute of the hour the export job runs.
-        default: 17
       nautobot_env_without_secret_key:
         type: dict
         no_log: true
@@ -309,10 +273,6 @@ argument_specs:
         type: bool
         description: Runs the seed jobs that load the assembled bundle into the application.
         default: true
-      nautobot_run_export:
-        type: bool
-        description: Runs the export job that publishes the inventory to object storage.
-        default: false
       nautobot_onboard_username:
         type: str
         description: Account used for network device discovery.

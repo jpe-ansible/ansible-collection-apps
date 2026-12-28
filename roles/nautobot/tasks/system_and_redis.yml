@@ -36,7 +36,6 @@
   loop:
     - "{{ nautobot_root }}"
     - "{{ nautobot_jobs_root }}"
-    - "{{ nautobot_export_schema_dir }}"
     - "{{ nautobot_root }}/static"
 
 # =============================================================================
