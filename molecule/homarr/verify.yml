@@ -172,30 +172,18 @@
           on any unprivileged LXC without the nesting feature.
 
     # --- Root SSH login was not enabled -----------------------------------
-    - name: Stat sshd_config
-      ansible.builtin.stat:
-        path: /etc/ssh/sshd_config
-      register: homarr_sshd_stat
-
     - name: Read sshd_config
       ansible.builtin.slurp:
         src: /etc/ssh/sshd_config
       register: homarr_sshd
-      when: homarr_sshd_stat.stat.exists
 
     - name: Assert motd_ssh did not enable root password login
       # With SSH_ROOT unset or "yes", motd_ssh() rewrites this line and restarts
       # sshd, which would undo the SSH CA access model on the guest.
-      #
-      # The test container ships no openssh-server, so there is nothing to
-      # rewrite there and this is vacuous in the fixture — it bites on a real
-      # guest, where sshd_config exists. Guarded rather than dropped: the check
-      # matters precisely where the fixture cannot reach.
       ansible.builtin.assert:
         that:
           - "'PermitRootLogin yes' not in (homarr_sshd.content | b64decode)"
         fail_msg: "The borrowed installer enabled PermitRootLogin yes"
-      when: homarr_sshd_stat.stat.exists
 
     # --- The console was not opened up ------------------------------------
     - name: Check for a root autologin override on the container console
