@@ -17,7 +17,14 @@ argument_specs:
       n8n_docker_app_image:
         type: str
         description: The application container image, pinned to a tag.
-        default: n8nio/n8n:3.7.2
+        default: n8nio/n8n:3.7.6
+      n8n_docker_state:
+        type: str
+        description: >-
+          Whether n8n runs. C(absent) stops the stack and moves its files to
+          a folder named after the UTC time; the database stays.
+        choices: [present, absent]
+        default: present
       n8n_docker_container_name:
         type: str
         description: The name Docker gives the running container.

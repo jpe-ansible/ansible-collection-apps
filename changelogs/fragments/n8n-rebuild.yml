@@ -1,0 +1,4 @@
+---
+minor_changes:
+  - n8n_docker - run n8n 3.7.6.
+  - n8n_docker - add ``n8n_docker_state``; ``absent`` stops the stack and moves its files aside.
