@@ -6,6 +6,7 @@ import yaml
 from health_probes_check_mode_support import _tasks_in, role_file
 
 PROBES = (
+    ("roles/homarr/tasks/main.yml", "Verify Homarr answers over HTTP"),
     ("roles/immich/tasks/main.yml", "Verify the Immich component responds"),
     ("roles/immich/tasks/main.yml", "Verify Valkey reports healthy"),
     ("roles/mailpit_docker/tasks/main.yml", "Verify Mailpit web UI health"),
@@ -23,6 +24,7 @@ PROBES = (
 )
 
 FIRST_INSTALL_GUARDS = {
+    ("roles/homarr/tasks/main.yml", "Verify Homarr answers over HTTP"): "homarr_installer",
     ("roles/immich/tasks/main.yml", "Verify the Immich component responds"): "immich_compose",
     ("roles/immich/tasks/main.yml", "Verify Valkey reports healthy"): "immich_compose",
     ("roles/mailpit_docker/tasks/main.yml", "Verify Mailpit web UI health"): "mailpit_docker_compose",
@@ -34,6 +36,7 @@ FIRST_INSTALL_GUARDS = {
 }
 
 REGISTERED_RESULTS = (
+    ("roles/homarr/tasks/main.yml", "Install Homarr via the pinned community-scripts installer", "homarr_installer"),
     ("roles/immich/tasks/main.yml", "Deploy the Immich component via docker compose", "immich_compose"),
     ("roles/mailpit_docker/tasks/main.yml", "Deploy Mailpit via docker compose", "mailpit_docker_compose"),
     (
