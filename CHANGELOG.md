@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.24.0...v0.24.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **vikunja:** let the Hermes task clerk use the tracker's built-in tools ([#144](https://github.com/jpe-ansible/ansible-collection-apps/issues/144)) ([eaad0e5](https://github.com/jpe-ansible/ansible-collection-apps/commit/eaad0e5c3091bbca070aef1d79fc15c101579003))
+
 ## [0.24.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.23.0...v0.24.0) (2026-12-29)
 
 
