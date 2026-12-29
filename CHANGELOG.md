@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.23.0...v0.24.0) (2026-12-29)
+
+
+### Features
+
+* **n8n-docker:** run 3.7.6 and stop the stack on request ([#140](https://github.com/jpe-ansible/ansible-collection-apps/issues/140)) ([d401e15](https://github.com/jpe-ansible/ansible-collection-apps/commit/d401e15f98be82af02552c5eb884755282a33822))
+
 ## [0.23.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.5...v0.23.0) (2026-12-29)
 
 
