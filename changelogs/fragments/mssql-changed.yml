@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - mssql_docker - the import of the SQL samples reports a change.
