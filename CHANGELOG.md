@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.4](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.3...v0.22.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **galaxy:** ship only the files of the collection ([#126](https://github.com/jpe-ansible/ansible-collection-apps/issues/126)) ([9ab5df3](https://github.com/jpe-ansible/ansible-collection-apps/commit/9ab5df319b0648a6e3bdd4a11f2791a5ff448da5))
+
 ## [0.22.3](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.2...v0.22.3) (2026-12-28)
 
 
