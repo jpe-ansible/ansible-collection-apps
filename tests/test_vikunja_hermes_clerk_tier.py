@@ -10,8 +10,9 @@ def test_vikunja_hermes_clerk_tier_has_the_contract_token_scope():
     assert row["username"] != "svc-mcp-clerk"
     permissions = _render(defaults["vikunja_hermes_clerk_permissions"], defaults)
     assert permissions == {
+        "mcp": ["access"],
         "labels": ["read_all"],
-        "projects": ["read_all"],
+        "projects": ["read_all", "read_one"],
         "tasks": ["create", "read_all", "read_one", "update"],
         "tasks_comments": ["create", "read_all"],
         "tasks_labels": ["create"],
