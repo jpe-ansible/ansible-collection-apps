@@ -2,29 +2,33 @@
 
 Ansible collection for self-hosted collaboration and dashboard apps. Galaxy name: `jacobpevans.apps`.
 
-## Roles
+## Supported systems
 
-| Role | Purpose |
-| --- | --- |
-| `jacobpevans.apps.vikunja` | Vikunja task management (issue #141) — native single Go binary, web/API on one port... |
-| `jacobpevans.apps.zammad` | Zammad ITSM/ticketing + knowledge base as the homelab's incident-management system of... |
-| `jacobpevans.apps.leantime` | Leantime project management, installed natively (nginx, PHP-FPM, local MariaDB; no... |
-| `jacobpevans.apps.youtrack` | Configures YouTrack Hub: sign-in module, agent accounts, declared projects, state bundles and custom fields |
-| `jacobpevans.apps.homarr` | homarr |
-| `jacobpevans.apps.homepage` | Deploy the gethomepage dashboard as a Docker container |
-| `jacobpevans.apps.glance` | glance |
-| `jacobpevans.apps.dashboard_catalog` | dashboard catalog |
-| `jacobpevans.apps.wall` | wall |
-| `jacobpevans.apps.static_site` | Serve a static document root over plain HTTP with nginx behind a TLS-terminating reverse proxy |
-| `jacobpevans.apps.immich` | Deploy Immich (self-hosted photo/video backup) as Docker-in-LXC |
-| `jacobpevans.apps.nautobot` | Nautobot inventory and IP address management, installed natively, with its seed jobs and backups |
-| `jacobpevans.apps.phpipam` | Deploy phpIPAM (IP address management) via Docker Compose in LXC |
-| `jacobpevans.apps.n8n_docker` | Self-hosted n8n workflow automation (Community Edition) in Docker Compose on an LXC... |
-| `jacobpevans.apps.nomad` | Project NOMAD, the offline library, in Docker Compose, with the archives it keeps set by its HTTP API |
-| [`jacobpevans.apps.repo_mirror`](roles/repo_mirror/README.md) | Keep local Forgejo copies of public GitHub stars with gitea-mirror |
-| `jacobpevans.apps.mailpit_docker` | Deploy Mailpit SMTP relay as a Docker container |
-| `jacobpevans.apps.idrac_kvm_docker` | Deploy domistyle/idrac6 HTML5 iDRAC KVM viewer as Docker containers (one per iDRAC) |
-| `jacobpevans.apps.mssql_docker` | Deploy Microsoft SQL Server 2022 in Docker on an LXC container |
+| Role | Purpose | Systems |
+| --- | --- | --- |
+| [vikunja](roles/vikunja/README.md) | Task management service | Debian 12, Debian 13 |
+| [zammad](roles/zammad/README.md) | IT support and ticketing service | Debian 12, Debian 13 |
+| [leantime](roles/leantime/README.md) | Project management service | Debian 12, Debian 13 |
+| [youtrack](roles/youtrack/README.md) | Configure YouTrack projects and fields | not declared |
+| [homarr](roles/homarr/README.md) | Dashboard | not declared |
+| [homepage](roles/homepage/README.md) | Dashboard container | Debian 12, Debian 13 |
+| [glance](roles/glance/README.md) | Dashboard | not declared |
+| [dashboard_catalog](roles/dashboard_catalog/README.md) | Dashboard catalog | not declared |
+| [wall](roles/wall/README.md) | Dashboard | not declared |
+| [static_site](roles/static_site/README.md) | Static HTTP site behind a TLS proxy | Debian 12, Debian 13; Ubuntu 22.04, Ubuntu 24.04 |
+| [immich](roles/immich/README.md) | Photo and video backup service | Debian 12, Debian 13 |
+| [nautobot](roles/nautobot/README.md) | Inventory and IP address management | Debian 12, Debian 13 |
+| [phpipam](roles/phpipam/README.md) | IP address management service | Debian 12, Debian 13 |
+| [n8n_docker](roles/n8n_docker/README.md) | Workflow automation service | Debian 12 |
+| [nomad](roles/nomad/README.md) | Offline library service | Debian 12, Debian 13 |
+| [repo_mirror](roles/repo_mirror/README.md) | Mirror public GitHub repositories | not declared |
+| [mailpit_docker](roles/mailpit_docker/README.md) | SMTP test relay | Debian 12, Debian 13; Ubuntu 22.04, Ubuntu 24.04 |
+| [idrac_kvm_docker](roles/idrac_kvm_docker/README.md) | iDRAC KVM viewer containers | Debian 12, Debian 13; Ubuntu 22.04, Ubuntu 24.04 |
+| [mssql_docker](roles/mssql_docker/README.md) | SQL Server container | Debian 12, Debian 13; Ubuntu 22.04, Ubuntu 24.04 |
+
+Systems are those that the role metadata declares or a Molecule scenario runs.
+
+The glance and vikunja roles download amd64 binaries.
 
 ## Tested with
 
@@ -69,6 +73,6 @@ Releases follow semantic versioning; see [CHANGELOG.md](CHANGELOG.md) for change
 See the
 [Ansible collection contributor guide](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html).
 
-## Licence
+## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+License: Apache-2.0. See [LICENSE](LICENSE).
