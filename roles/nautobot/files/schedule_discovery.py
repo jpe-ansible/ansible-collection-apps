@@ -80,20 +80,28 @@ try:
         "update_devices_without_primary_ip": False,
     }
 
+    schedule = {
+        "job_model": job,
+        "task": job.class_path,
+        "interval": JobExecutionType.TYPE_CUSTOM,
+        "crontab": f"{minute} {hour} * * *",
+        "user": approver,
+        "enabled": True,
+        "kwargs": job_kwargs,
+    }
     obj, created = ScheduledJob.objects.get_or_create(
         name=SCHEDULE_NAME,
-        defaults={
-            "job_model": job,
-            "task": job.class_path,
-            "interval": JobExecutionType.TYPE_CUSTOM,
-            "crontab": f"{minute} {hour} * * *",
-            "user": approver,
-            "start_time": timezone.now(),
-            "enabled": True,
-            "kwargs": job_kwargs,
-        },
+        defaults={**schedule, "start_time": timezone.now()},
     )
-    print("DISCOVERY_SCHEDULED" if created else "DISCOVERY_EXISTS")
+    changed = created
+    if not created:
+        for field, value in schedule.items():
+            if getattr(obj, field) != value:
+                setattr(obj, field, value)
+                changed = True
+        if changed:
+            obj.save()
+    print("DISCOVERY_SCHEDULED" if changed else "DISCOVERY_EXISTS")
 except SystemExit:
     raise
 except Exception as exc:  # noqa: BLE001 - best-effort; never fail the converge

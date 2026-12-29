@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - zammad - the result of a task that holds no secret is shown.
