@@ -17,10 +17,8 @@ homarr_board_name: default
 # the credential works — that server-side test is the verification, and this
 # role deliberately adds no second health check of its own.
 #
-# Excluded on purpose, so their absence reads as a decision and not an
-# oversight: prowlarr / qbittorrent (the download-vpn guest refuses connections
-# on its admin ports from every host tested — a pre-existing fault, tracked
-# separately) and Home Assistant (reachable, but no long-lived token is managed
+# Excluded on purpose, so its absence reads as a decision and not an
+# oversight: Home Assistant (reachable, but no long-lived token is managed
 # anywhere in the estate yet).
 #
 # Every URL displays always: an app is always in the list below, key or no

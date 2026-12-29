@@ -16,7 +16,10 @@
 # LiteLLM router directly. Do not add OTEL_* env expecting traces.
 
 # Image tags — single source of truth. Bump via Renovate or manual review.
-n8n_docker_app_image: "n8nio/n8n:3.7.2"
+n8n_docker_app_image: "n8nio/n8n:3.7.6"
+
+# `absent` stops the stack and moves its files to <data_dir>/old-<UTC time>. The database stays.
+n8n_docker_state: present
 
 n8n_docker_container_name: n8n
 n8n_docker_data_dir: /opt/n8n
