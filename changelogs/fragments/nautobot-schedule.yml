@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - nautobot - an existing discovery job gets the declared schedule.
