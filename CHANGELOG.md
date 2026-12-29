@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.23.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.5...v0.23.0) (2026-12-29)
+
+
+### Features
+
+* **mailpit_docker:** wait for the SMTP port after a deployment ([#135](https://github.com/jpe-ansible/ansible-collection-apps/issues/135)) ([c14df42](https://github.com/jpe-ansible/ansible-collection-apps/commit/c14df4218ccaf10bfef8900525ac495b6a9947bd))
+
+
+### Bug Fixes
+
+* **mailpit_docker:** leave the Docker restart to docker_engine ([#136](https://github.com/jpe-ansible/ansible-collection-apps/issues/136)) ([4d41a3e](https://github.com/jpe-ansible/ansible-collection-apps/commit/4d41a3e3835b4da8f85258ceaee18e09ce901994))
+
 ## [0.22.5](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.4...v0.22.5) (2026-12-29)
 
 
