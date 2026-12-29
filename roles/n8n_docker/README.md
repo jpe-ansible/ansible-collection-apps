@@ -29,6 +29,10 @@ python3 scripts/install_galaxy_requirements.py
 sops exec-env secrets.enc.yaml 'doppler run -- ansible-playbook playbooks/site.yml --tags n8n_docker'
 ```
 
+## Rebuild from nothing
+
+Run the role once with `-e n8n_docker_state=absent`: it stops the stack and renames its folder. Reset the database, then run the role as usual.
+
 ## Declared imports
 
 `n8n_docker_credentials` and `n8n_docker_workflows` default to empty lists. Use native n8n export objects with stable, unique `id` values.

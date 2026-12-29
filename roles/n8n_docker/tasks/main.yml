@@ -11,6 +11,30 @@
 # No venv: n8n deploys via docker_compose_v2, which uses the docker compose CLI
 # (not the docker SDK), so compose runs under the system interpreter.
 
+- name: Stop n8n and keep its folder under another name
+  when: n8n_docker_state == 'absent'
+  block:
+    - name: Look for an installed stack
+      ansible.builtin.stat:
+        path: "{{ n8n_docker_data_dir }}/docker-compose.yml"
+      register: n8n_docker_installed
+
+    - name: Remove the containers of the stack
+      community.docker.docker_compose_v2:
+        project_src: "{{ n8n_docker_data_dir }}"
+        state: absent
+      when: n8n_docker_installed.stat.exists
+      no_log: true
+
+    - name: Rename the folder
+      ansible.builtin.command:
+        cmd: "mv -T {{ n8n_docker_data_dir }} {{ n8n_docker_data_dir }}-{{ now(utc=true).strftime('%Y%m%dT%H%M%SZ') }}"
+      when: n8n_docker_installed.stat.exists
+      changed_when: true
+
+    - name: End the role here
+      ansible.builtin.meta: end_role
+
 # =============================================================================
 # Data Directories
 # n8n runs as `node` (uid 1000) and CANNOT chown its own home, so the .n8n
