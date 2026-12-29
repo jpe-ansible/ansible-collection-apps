@@ -1,15 +1,6 @@
 ---
 # Mailpit Docker handlers
 
-- name: Restart docker
-  # Never on the host that plane_host names, if a deployment sets one:
-  # restarting the Docker daemon there kills the Semaphore container
-  # running the converge task itself.
-  when: inventory_hostname != (plane_host | default(''))
-  ansible.builtin.systemd:
-    name: docker
-    state: restarted
-
 - name: Restart mailpit
   community.docker.docker_compose_v2:
     project_src: "{{ mailpit_docker_data_dir }}"

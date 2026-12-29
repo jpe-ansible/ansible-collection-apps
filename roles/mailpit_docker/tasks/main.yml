@@ -47,6 +47,12 @@
 # Health Check
 # =============================================================================
 
+- name: Wait for the Mailpit SMTP port to be ready
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ mailpit_docker_smtp_port }}"
+    timeout: 60
+
 - name: Wait for Mailpit web UI to be ready
   ansible.builtin.wait_for:
     host: 127.0.0.1

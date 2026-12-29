@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - mailpit_docker - leave the restart of Docker to the guarded handler of the docker_engine role.
