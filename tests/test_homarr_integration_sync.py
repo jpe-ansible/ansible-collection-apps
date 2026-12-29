@@ -124,7 +124,7 @@ def test_unchanged_integration_is_a_pure_noop():
     assert actions == []
     assert not any(
         p in ("integration.update", "integration.byId", "integration.create")
-        for p, _ in api.calls
+        for p, _payload in api.calls
     )
 
 
@@ -151,7 +151,7 @@ def test_integration_without_a_credential_is_attempted_and_its_rejection_reporte
     actions, changed = homarr_api.sync_integrations(api, "key", want)
 
     assert changed is False
-    assert any(proc == "integration.create" for proc, _ in api.calls)
+    assert any(proc == "integration.create" for proc, _payload in api.calls)
     assert any("Sonarr" in a and "rejected by Homarr" in a for a in actions)
 
 

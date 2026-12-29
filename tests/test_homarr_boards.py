@@ -102,7 +102,7 @@ class Boards(unittest.TestCase):
         api = FakeApi()
         self.converge(api)
         api.calls.clear()
-        _, changed = self.converge(api)
+        _actions, changed = self.converge(api)
         self.assertFalse(changed)
         self.assertNotIn("board.saveBoard", api.calls)
 
