@@ -4,7 +4,6 @@ import os
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 
 import yaml
 
@@ -65,7 +64,7 @@ def test_zammad_shows_safe_task_results_and_redacts_database_credentials(tmp_pat
         "ANSIBLE_LOCAL_TEMP": str(tmp_path),
     }
     result = subprocess.run(
-        [ansible_playbook, "-i", "localhost,", "-c", "local", str(playbook)],
+        [ansible_playbook, "-v", "-i", "localhost,", "-c", "local", str(playbook)],
         cwd=ROOT,
         env=environment,
         capture_output=True,
