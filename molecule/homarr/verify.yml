@@ -1,0 +1,345 @@
+---
+# Verify the borrowed install, in the order the risks actually rank.
+#
+# Serving a page is the least interesting assertion here. The ones that matter
+# are: the pin is enforced (a wrong digest must FAIL, not warn), nothing still
+# points at the `main` branch, and the installer's unpinned self-updater is
+# gone. Those are the three ways this pattern could look green while being
+# exactly the thing the ADR rejects.
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  # The role's own defaults, not copies: a pin or path change is verified
+  # against the value the converge actually used.
+  vars_files:
+    - ../../roles/homarr/defaults/main/00-pin.yml
+    - ../../roles/homarr/defaults/main/01-runtime.yml
+    - ../../roles/homarr/defaults/main/02-app.yml
+    - ../../roles/homarr/defaults/main/03-integrations.yml
+    - ../../roles/homarr/defaults/main/04-boards.yml
+
+  tasks:
+    # --- The pin is real, on disk ----------------------------------------
+    - name: Stat each pinned artifact with its digest
+      ansible.builtin.stat:
+        path: "{{ homarr_cs_pinned_dir }}/{{ item.path }}"
+        checksum_algorithm: sha256
+      loop: "{{ homarr_cs_artifacts }}"
+      loop_control:
+        label: "{{ item.path }}"
+      register: homarr_pinned_stat
+
+    - name: Assert the unmodified artifacts still match their declared digests
+      # install.func and core.func are deliberately excluded: task 3 rewrites
+      # their base URL, so their on-disk digest no longer matches upstream by
+      # design. The next two tasks cover them instead.
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "{{ item.item.path }} does not match its pinned digest"
+      loop: "{{ homarr_pinned_stat.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    # --- Nothing reaches the `main` branch anymore ------------------------
+    - name: Search the pinned helpers for any surviving reference to main
+      ansible.builtin.command:
+        cmd: >-
+          grep -rl "raw.githubusercontent.com/community-scripts/ProxmoxVE/main"
+          {{ homarr_cs_pinned_dir }}/misc/install.func
+          {{ homarr_cs_pinned_dir }}/misc/core.func
+      register: homarr_main_refs
+      changed_when: false
+      failed_when: false
+
+    - name: Assert no helper still fetches from the main branch
+      ansible.builtin.assert:
+        that:
+          - homarr_main_refs.rc == 1
+          - homarr_main_refs.stdout == ""
+        fail_msg: >-
+          Unpinned upstream reference survived in {{ homarr_main_refs.stdout }}
+          — the install is not actually pinned.
+
+    - name: Confirm the rewritten helpers point at the local pinned copies
+      ansible.builtin.command:
+        cmd: grep -c "file://{{ homarr_cs_pinned_dir }}" {{ homarr_cs_pinned_dir }}/misc/install.func
+      register: homarr_local_refs
+      changed_when: false
+
+    - name: Assert install.func sources its helpers locally
+      ansible.builtin.assert:
+        that:
+          - homarr_local_refs.stdout | int >= 2
+
+    # --- The interactive preflight is gone --------------------------------
+    - name: Read the neutralised network_check
+      ansible.builtin.command:
+        cmd: grep -A2 "^network_check() {$" {{ homarr_cs_pinned_dir }}/misc/install.func
+      register: homarr_netcheck
+      changed_when: false
+
+    - name: Assert the ICMP-and-TTY preflight returns immediately
+      # Without this the install exits 122 in under two seconds on any host
+      # that cannot ping public resolvers or lacks a controlling terminal —
+      # which is every guest in this estate, converged by Ansible.
+      ansible.builtin.assert:
+        that:
+          - "'return 0' in homarr_netcheck.stdout"
+        fail_msg: "network_check was not neutralised; the install will exit 122"
+
+    # --- A wrong digest must stop the converge ---------------------------
+    - name: Attempt a fetch with a deliberately wrong checksum
+      # The false-green guard. If get_url ever accepted this, every "pinned"
+      # claim in the role would be decorative.
+      ansible.builtin.get_url:
+        url: >-
+          {{ homarr_cs_upstream_base }}/install/homarr-install.sh
+        dest: /tmp/homarr-checksum-guard.sh
+        checksum: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        mode: "0644"
+      register: homarr_bad_checksum
+      failed_when: false
+
+    - name: Stat the file the bad-checksum fetch would have written
+      ansible.builtin.stat:
+        path: /tmp/homarr-checksum-guard.sh
+      register: homarr_bad_checksum_file
+
+    - name: Assert the wrong checksum failed the fetch
+      # Asserted on the message and the absent file, NOT on `.failed`:
+      # `failed_when: false` rewrites `.failed` to false, so testing it here
+      # passes whether or not the digest was ever checked. That is a false
+      # green in the one assertion whose whole job is to catch false greens.
+      ansible.builtin.assert:
+        that:
+          - "'checksum' in (homarr_bad_checksum.msg | default('') | lower)"
+          - not homarr_bad_checksum_file.stat.exists
+        fail_msg: >-
+          get_url accepted a bad digest — the pin is not enforced
+          (msg={{ homarr_bad_checksum.msg | default('none') }})
+
+    # --- The unpinned self-updater is gone -------------------------------
+    - name: Read /usr/bin/update
+      ansible.builtin.slurp:
+        src: /usr/bin/update
+      register: homarr_updater
+
+    - name: Assert the installer's curl-pipe updater was replaced
+      ansible.builtin.assert:
+        that:
+          - "'curl' not in updater"
+          - "'Managed by ansible-proxmox-apps' in updater"
+        fail_msg: "The unpinned /usr/bin/update survived the converge"
+      vars:
+        updater: "{{ homarr_updater.content | b64decode }}"
+
+    # --- The app release is the pinned one, not upstream `latest` --------
+    - name: Read the release tools.func recorded
+      ansible.builtin.slurp:
+        src: "{{ homarr_version_file }}"
+      register: homarr_deployed_release
+
+    - name: Assert the deployed release is homarr_version
+      ansible.builtin.assert:
+        that:
+          - (homarr_deployed_release.content | b64decode | trim) == (homarr_version | regex_replace('^v', ''))
+        fail_msg: >-
+          Deployed {{ homarr_deployed_release.content | b64decode | trim }},
+          pinned {{ homarr_version }}: the release pin is not reaching the installer.
+
+    # --- redis can start in an unprivileged LXC ---------------------------
+    - name: Read the redis LXC drop-in
+      ansible.builtin.slurp:
+        src: /etc/systemd/system/redis-server.service.d/10-lxc-privateusers.conf
+      register: homarr_redis_dropin
+
+    - name: Assert PrivateUsers is disabled for redis
+      # This scenario runs in a PRIVILEGED docker container, so redis starts
+      # here with or without the drop-in — the failure this guards against is
+      # structurally invisible to the fixture, and was only found on a real
+      # unprivileged LXC (systemd 217/USER, "Failed to set up user
+      # namespacing"). Assert the drop-in's presence rather than pretending the
+      # runtime behaviour was tested.
+      ansible.builtin.assert:
+        that:
+          - "'PrivateUsers=false' in (homarr_redis_dropin.content | b64decode)"
+        fail_msg: >-
+          The redis PrivateUsers drop-in is missing; redis will fail 217/USER
+          on any unprivileged LXC without the nesting feature.
+
+    # --- Root SSH login was not enabled -----------------------------------
+    - name: Stat sshd_config
+      ansible.builtin.stat:
+        path: /etc/ssh/sshd_config
+      register: homarr_sshd_stat
+
+    - name: Read sshd_config
+      ansible.builtin.slurp:
+        src: /etc/ssh/sshd_config
+      register: homarr_sshd
+      when: homarr_sshd_stat.stat.exists
+
+    - name: Assert motd_ssh did not enable root password login
+      # With SSH_ROOT unset or "yes", motd_ssh() rewrites this line and restarts
+      # sshd, which would undo the SSH CA access model on the guest.
+      #
+      # The test container ships no openssh-server, so there is nothing to
+      # rewrite there and this is vacuous in the fixture — it bites on a real
+      # guest, where sshd_config exists. Guarded rather than dropped: the check
+      # matters precisely where the fixture cannot reach.
+      ansible.builtin.assert:
+        that:
+          - "'PermitRootLogin yes' not in (homarr_sshd.content | b64decode)"
+        fail_msg: "The borrowed installer enabled PermitRootLogin yes"
+      when: homarr_sshd_stat.stat.exists
+
+    # --- The console was not opened up ------------------------------------
+    - name: Check for a root autologin override on the container console
+      ansible.builtin.stat:
+        path: /etc/systemd/system/container-getty@1.service.d/override.conf
+      register: homarr_getty_override
+
+    - name: Assert the installer did not add console autologin
+      ansible.builtin.assert:
+        that:
+          - not homarr_getty_override.stat.exists
+        fail_msg: >-
+          customize() added a root autologin getty — PASSWORD was not set
+          before the borrowed installer ran.
+
+    # --- And, finally, it serves ------------------------------------------
+    - name: Assert the services are running
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+      register: homarr_units
+      failed_when: homarr_units.status.ActiveState != "active"
+      changed_when: false
+      loop:
+        - redis-server
+        - homarr
+
+    - name: Request the Homarr root page
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ homarr_port }}/"
+        method: GET
+        status_code: [200, 302, 307]
+      register: homarr_page
+      retries: 10
+      delay: 6
+      until: homarr_page.status in [200, 302, 307]
+      changed_when: false
+
+    # --- The configure half -------------------------------------------------
+    - name: Read the managed environment file
+      ansible.builtin.slurp:
+        src: "{{ homarr_env_file }}"
+      register: homarr_verify_env
+
+    - name: Assert Ansible owns the environment file and credentials stay enabled
+      vars:
+        _env: "{{ homarr_verify_env.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - "'Ansible managed' in _env"
+          # `credentials` must survive even once OIDC is added: user.initUser
+          # calls throwIfCredentialsDisabled(), so an OIDC-only instance cannot
+          # be bootstrapped without a human at a browser.
+          - (_env | regex_search("AUTH_PROVIDERS='[^']*credentials")) is not none
+          # 64 hex characters. A short or absent key means the template minted
+          # something malformed, which would only surface much later as
+          # undecryptable integration secrets.
+          - (_env | regex_search("SECRET_ENCRYPTION_KEY='[0-9a-f]{64}'")) is not none
+        fail_msg: "the environment file is not Ansible-owned or is malformed"
+
+    # Stability of SECRET_ENCRYPTION_KEY across converges is already proven by
+    # the idempotence run that precedes this play: a changed key means a changed
+    # env file, and the template task would have reported changed. Asserting it
+    # again here would only compare the value to itself.
+
+    - name: Assert the API key was persisted for reuse
+      # Without this file, a converge that cannot reach OpenBao mints a fresh
+      # key every run. Homarr keys never expire and it keeps every one, so the
+      # symptom is accumulating credentials rather than a failing run.
+      ansible.builtin.stat:
+        path: "{{ homarr_api_key_file }}"
+      register: homarr_verify_keyfile
+      failed_when:
+        - not homarr_verify_keyfile.stat.exists or homarr_verify_keyfile.stat.mode != '0600'
+
+    # --- The bootstrap the live guest can no longer exercise ----------------
+    - name: Read the onboarding and API-key state
+      ansible.builtin.command:
+        cmd: >-
+          python3 -c "import sqlite3,json;
+          c=sqlite3.connect('file:{{ homarr_db_url }}?mode=ro',uri=True);
+          fx='molecule-fixture';
+          napp=\"select count(*) from app where name='\"+fx+\"'\";
+          ntile=\"select count(*) from item where kind in ('app','bookmarks') and options\"
+          \" like '%'||(select id from app where name='\"+fx+\"')||'%'\";
+          parse=lambda v: json.loads(v)['json'] if '\"json\"' in str(v) else json.loads(v);
+          print(json.dumps({
+            'onboarding': list(c.execute('select step from onboarding'))[0][0],
+            'users': list(c.execute('select count(*) from user'))[0][0],
+            'api_keys': list(c.execute('select count(*) from apiKey'))[0][0],
+            'integrations': list(c.execute('select count(*) from integration'))[0][0],
+            'fixture_apps': list(c.execute(napp))[0][0],
+            'fixture_tiles': list(c.execute(ntile))[0][0],
+            'settings': {k: parse(v)
+              for k, v in c.execute('select setting_key, value from serverSetting')},
+            'public_boards': [r[0] for r in c.execute('select name from board where is_public=1')],
+            'board_ids': dict(c.execute('select name, id from board'))}))"
+      register: homarr_verify_db
+      changed_when: false
+
+    - name: Assert onboarding completed and exactly one API key was minted
+      vars:
+        _db: "{{ homarr_verify_db.stdout | from_json }}"
+      ansible.builtin.assert:
+        # Bracket access throughout, and the count is `api_keys` rather than
+        # `keys`: dotted access on a dict resolves `_db.keys` to Python's own
+        # `.keys` METHOD, so `_db.keys == 1` compares a bound method to an
+        # integer and is False no matter what the database holds.
+        that:
+          - _db['onboarding'] == 'finish'
+          - _db['users'] >= 1
+          # Exactly one: the converger reuses a working key and only mints when
+          # there is none. Two keys after two converges would mean it re-mints
+          # every run, quietly accumulating credentials.
+          - _db['api_keys'] == 1
+          # No integration is declared in this scenario, and Homarr refuses to
+          # persist one that fails its connection test — so anything here means
+          # something was written without being verified.
+          - _db['integrations'] == 0
+          # The converge.yml fixture publishes exactly one ui=true route, so
+          # the board sync must create exactly one app for it and place exactly
+          # one tile pointing at that app. Counted per-fixture rather than as
+          # totals: Homarr seeds apps and tiles of its own during onboarding,
+          # so a total is a moving target set by upstream, not by this role.
+          # Real proof against the live API — the fake-API unit test cannot
+          # catch a wrong wire shape, and twice did not.
+          - _db['fixture_apps'] == 1
+          - _db['fixture_tiles'] == 1
+          - not _db['settings']['analytics']['enableGeneral']
+        fail_msg: "bootstrap state is wrong: {{ _db }}"
+
+    - name: Assert every declared board exists with its visibility and the home board is set
+      # homarr_boards comes from the scenario's extra vars (empty for 1.x).
+      vars:
+        _db: "{{ homarr_verify_db.stdout | from_json }}"
+        _home: >-
+          {{ homarr_boards | selectattr('home', 'defined') | selectattr('home')
+          | map(attribute='name') | first }}
+      ansible.builtin.assert:
+        that:
+          - item.name in _db['board_ids']
+          - (item.name in _db['public_boards']) == item.public
+          - _db['settings']['board']['homeBoardId'] == _db['board_ids'][_home]
+          - _db['settings']['board']['mobileHomeBoardId'] == _db['board_ids'][_home]
+        fail_msg: "board {{ item.name }} is wrong: {{ _db }}"
+      loop: "{{ homarr_boards }}"
+      loop_control:
+        label: "{{ item.name }}"
