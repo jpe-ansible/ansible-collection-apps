@@ -21,8 +21,8 @@ argument_specs:
       n8n_docker_state:
         type: str
         description: >-
-          Whether n8n runs. C(absent) stops the stack and renames its folder,
-          with a UTC time at the end; the database stays.
+          Whether n8n runs. C(absent) stops the stack and moves its files to
+          a folder named after the UTC time; the database stays.
         choices: [present, absent]
         default: present
       n8n_docker_container_name:

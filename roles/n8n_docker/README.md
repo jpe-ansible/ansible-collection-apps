@@ -31,7 +31,8 @@ sops exec-env secrets.enc.yaml 'doppler run -- ansible-playbook playbooks/site.y
 
 ## Rebuild from nothing
 
-Run the role once with `-e n8n_docker_state=absent`: it stops the stack and renames its folder. Reset the database, then run the role as usual.
+Run the role once with `-e n8n_docker_state=absent`: it stops the stack and moves its files to `old-<UTC time>` in the same folder.
+Reset the database, then run the role as usual.
 
 ## Declared imports
 

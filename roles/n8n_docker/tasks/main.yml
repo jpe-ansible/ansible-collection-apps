@@ -11,7 +11,7 @@
 # No venv: n8n deploys via docker_compose_v2, which uses the docker compose CLI
 # (not the docker SDK), so compose runs under the system interpreter.
 
-- name: Stop n8n and keep its folder under another name
+- name: Stop n8n and keep its files
   when: n8n_docker_state == 'absent'
   block:
     - name: Look for an installed stack
@@ -19,16 +19,31 @@
         path: "{{ n8n_docker_data_dir }}/docker-compose.yml"
       register: n8n_docker_installed
 
+    # Also the containers of services that an older compose file had.
     - name: Remove the containers of the stack
       community.docker.docker_compose_v2:
         project_src: "{{ n8n_docker_data_dir }}"
         state: absent
+        remove_orphans: true
       when: n8n_docker_installed.stat.exists
       no_log: true
 
-    - name: Rename the folder
+    # The folder can be a mount of its own, which cannot be renamed.
+    - name: Create a folder for the old files
+      ansible.builtin.file:
+        path: "{{ n8n_docker_data_dir }}/old-{{ now(utc=true).strftime('%Y%m%dT%H%M%SZ') }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+      when: n8n_docker_installed.stat.exists
+      register: n8n_docker_old
+
+    - name: Move the old files there
       ansible.builtin.command:
-        cmd: "mv -T {{ n8n_docker_data_dir }} {{ n8n_docker_data_dir }}-{{ now(utc=true).strftime('%Y%m%dT%H%M%SZ') }}"
+        cmd: >-
+          find {{ n8n_docker_data_dir }} -mindepth 1 -maxdepth 1 ! -name 'old-*'
+          -exec mv -t {{ n8n_docker_old.path }} {} +
       when: n8n_docker_installed.stat.exists
       changed_when: true
 
