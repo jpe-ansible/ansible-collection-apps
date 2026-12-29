@@ -1,0 +1,23 @@
+---
+# renovate: datasource=github-releases depName=homarr-labs/homarr
+homarr_version: "v2.16.0"
+
+# One widget that renders alone and one whose integration does not exist here,
+# so the converge exercises both the save and the skip.
+homarr_widgets:
+  clock:
+    kind: clock
+    size: {base: [3, 1], mobile: [3, 1]}
+  health:
+    kind: stats
+    integrations: [gatus]
+    stats_metrics: {gatus: [up]}
+    size: {base: [3, 1], mobile: [3, 1]}
+
+homarr_boards:
+  - name: molecule
+    columns: 12
+    public: true
+    home: true
+    apps: true
+    widgets: [clock, health]

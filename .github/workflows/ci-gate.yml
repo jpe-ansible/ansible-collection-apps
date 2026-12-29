@@ -26,6 +26,12 @@ jobs:
       # A scenario has the name of its role.
       molecule_scenarios: '[]'
       molecule_discover_scenarios: true
+      molecule_scenario_filters: |
+        homarr_v2:
+          - 'roles/homarr/**'
+          - 'molecule/homarr/**'
+          - 'molecule/homarr_v2/**'
+          - 'molecule/resources/**'
       molecule_requirements: requirements-molecule.txt
 
   collection-ci:
@@ -50,7 +56,7 @@ jobs:
           tests/nautobot_seed/verify_empty_array_guard.yml \
           tests/template_render/verify/nautobot_allowed_hosts.yml
         # One process per play: facts outlive a play and would replace the next one's fixture inventory.
-        for play in tests/dashboard_catalog/*.yml \
+        for play in tests/dashboard_catalog/*.yml tests/homarr/*.yml \
           tests/template_render/verify/{glance,homepage,leantime,mailpit,wall}_*.yml; do
           echo "== $play"
           ansible-playbook -i localhost, -c local \
