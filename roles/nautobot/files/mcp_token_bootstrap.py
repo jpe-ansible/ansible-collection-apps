@@ -4,7 +4,7 @@ Run via ``nautobot-server shell --interface python`` (mirrors
 ``readonly_token_bootstrap.py``). Ensures a non-privileged service account,
 grants it a view-only ObjectPermission on the object types an IPAM/DCIM
 assistant reads (devices, interfaces, IP addresses, prefixes, VLANs,
-locations, virtual machines, tags), and mints one write-disabled Token for it.
+locations, virtual machines, roles, statuses, tags), and mints one write-disabled Token for it.
 Prints ``MCP_TOKEN=<key>`` (always, so the caller can publish it) and
 ``MCP_TOKEN_CHANGED`` only when a database row changed.
 
@@ -47,6 +47,8 @@ RO_TYPES = [
     ("ipam", "prefix"),
     ("ipam", "vlan"),
     ("virtualization", "virtualmachine"),
+    ("extras", "role"),
+    ("extras", "status"),
     ("extras", "tag"),
 ]
 
