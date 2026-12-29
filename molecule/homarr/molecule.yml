@@ -16,6 +16,9 @@
 # No secrets: the role reads none. Homarr's encryption key is generated in the
 # guest by the installer, at the least-shared tier that needs it.
 
+driver:
+  name: docker
+
 platforms:
   - name: homarr-test${CI_INSTANCE_SUFFIX}
     image: mirror.gcr.io/geerlingguy/docker-debian12-ansible:latest

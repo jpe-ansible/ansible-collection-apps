@@ -3,6 +3,9 @@
 # assertions, plus the declarative boards (vars/main.yml, passed as extra vars so
 # they also outrank the role defaults verify.yml loads).
 
+driver:
+  name: docker
+
 platforms:
   - name: homarr-next-test${CI_INSTANCE_SUFFIX}
     image: mirror.gcr.io/geerlingguy/docker-debian12-ansible:latest
