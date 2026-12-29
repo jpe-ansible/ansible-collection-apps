@@ -6,6 +6,12 @@ import yaml
 from health_probes_check_mode_support import _tasks_in, role_file
 
 PROBES = (
+    ("roles/immich/tasks/main.yml", "Verify the Immich component responds"),
+    ("roles/immich/tasks/main.yml", "Verify Valkey reports healthy"),
+    ("roles/mailpit_docker/tasks/main.yml", "Verify Mailpit web UI health"),
+    ("roles/mssql_docker/tasks/main.yml", "Verify SQL Server is accepting connections"),
+    ("roles/n8n_docker/tasks/main.yml", "Verify n8n /healthz endpoint"),
+    ("roles/n8n_docker/tasks/main.yml", "Read n8n frontend settings (owner-setup state)"),
     (
         "roles/nautobot/tasks/application_bringup.yml",
         "Wait for the Nautobot web UI to answer",
@@ -17,6 +23,9 @@ PROBES = (
 )
 
 FIRST_INSTALL_GUARDS = {
+    ("roles/immich/tasks/main.yml", "Verify the Immich component responds"): "immich_compose",
+    ("roles/immich/tasks/main.yml", "Verify Valkey reports healthy"): "immich_compose",
+    ("roles/mailpit_docker/tasks/main.yml", "Verify Mailpit web UI health"): "mailpit_docker_compose",
     ("roles/nautobot/tasks/application_bringup.yml", "Wait for the Nautobot web UI to answer"): "nautobot_server_binary",
     ("roles/vikunja/tasks/main.yml", "Wait for Vikunja to answer its info endpoint"): "vikunja_service",
     ("roles/zammad/tasks/main/search_and_health.yml", "Wait for the Zammad web UI to answer through nginx"): "zammad_searchindex_marker",
@@ -25,6 +34,8 @@ FIRST_INSTALL_GUARDS = {
 }
 
 REGISTERED_RESULTS = (
+    ("roles/immich/tasks/main.yml", "Deploy the Immich component via docker compose", "immich_compose"),
+    ("roles/mailpit_docker/tasks/main.yml", "Deploy Mailpit via docker compose", "mailpit_docker_compose"),
     (
         "roles/nautobot/tasks/application_bringup.yml",
         "Read whether the Nautobot server binary exists",
