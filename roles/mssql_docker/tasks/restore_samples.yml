@@ -94,7 +94,7 @@
       join('')
   loop_control:
     label: "{{ item.name }}"
-  changed_when: true
+  changed_when: false
   no_log: true
 
 - name: Verify sample databases were restored

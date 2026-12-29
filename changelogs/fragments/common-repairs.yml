@@ -1,6 +1,3 @@
 ---
 bugfixes:
-  - zammad - show task results that do not carry secret data.
-  - mailpit_docker - restrict the rendered relay configuration to its privileged reader.
-  - nautobot - reconcile the discovery schedule when an existing job differs.
-  - mssql_docker - report SQL sample imports as changes.
+  - zammad - the result of a task that holds no secret is shown.
