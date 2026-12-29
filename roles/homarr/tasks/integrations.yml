@@ -121,7 +121,7 @@
   # for a missing/bad credential is named in the converger's own output and
   # never takes down the rest of the sync.
   ansible.builtin.command:
-    cmd: /usr/local/libexec/homarr/homarr_api.py
+    cmd: python3 /usr/local/libexec/homarr/homarr_api.py
     stdin: "{{ homarr_api_spec | to_json }}"
   vars:
     homarr_api_spec:

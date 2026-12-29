@@ -256,7 +256,7 @@ def main() -> None:
     r540 = Record(name="r540")
 
     # A spare: location set, parent bay explicitly cleared.
-    _, stores = run(
+    dummy, stores = run(
         {"hardware_devices": [], "hardware_modules": [row("GPU-SPARE")]}, [r540]
     )
     module = stores["module"][0]
@@ -265,7 +265,7 @@ def main() -> None:
     assert module.location is not None and module.location.name == "spares"
 
     # An installed part: bay set on the real device, location explicitly cleared.
-    _, stores = run(
+    dummy, stores = run(
         {
             "hardware_devices": [],
             "hardware_modules": [row("CPU-GOLD6230", installed_in="r540", location="r540")],
@@ -294,7 +294,7 @@ def main() -> None:
 
     # Re-running must not duplicate: same asset_tag, same object.
     seed = {"hardware_devices": [], "hardware_modules": [row("GPU-SPARE")]}
-    _, stores = run(seed, [r540])
+    dummy, stores = run(seed, [r540])
     assert len(stores["module"]) == 1
 
     # A chassis row the rack-server seed owns is left alone.
@@ -311,7 +311,7 @@ def main() -> None:
     assert any("rack-server seed owns" in i for i in job.logger.infos), job.logger.infos
 
     # A standalone chassis IS created, named by its hardware id.
-    _, stores = run(
+    dummy, stores = run(
         {
             "hardware_devices": [
                 row("UNI-UDW", category="All-in-one", location="active", installed_in=None)
@@ -327,7 +327,7 @@ def main() -> None:
     # creates a ModuleType, a Location or a Role; _module_bay would leave empty
     # bays on real chassis. Asserting only on the object stores misses all of
     # that, which is exactly how it got through the first time.
-    _, stores = run(
+    dummy, stores = run(
         {
             "hardware_devices": [row("SRV-NEW", category="Server", location="rack")],
             "hardware_modules": [row("GPU-DRY"), row("CPU-DRY", installed_in="r540")],
@@ -355,7 +355,7 @@ def main() -> None:
 
     # WAN circuits: a Planned uplink must not be published Active, and nothing
     # invents a termination for a link whose endpoint is not recorded.
-    _, stores = run(
+    dummy, stores = run(
         {
             "hardware_devices": [],
             "hardware_modules": [],
@@ -393,7 +393,6 @@ def main() -> None:
 
     # Last: it replaces the stubbed ssot_common with the real module.
     check_real_ensure_status()
-
 
     print("nautobot_hardware_seed: OK (incl. placement rules)")
 

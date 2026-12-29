@@ -18,7 +18,7 @@ def _login_tasks():
 def test_every_login_task_retries_only_a_rate_limit_refusal():
     tasks = _login_tasks()
     assert len(tasks) >= 10
-    assert any(name == "session.yml" for name, _ in tasks)
+    assert any(name == "session.yml" for name, dummy in tasks)
     for name, task in tasks:
         assert task.get("retries") == "{{ vikunja_login_retries }}", name
         assert task.get("delay") == "{{ vikunja_login_retry_delay }}", name

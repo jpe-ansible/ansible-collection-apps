@@ -87,7 +87,6 @@
       {{ ([200, 401, 403] + (vikunja_hermes_identity.probe.authenticated_statuses | default([]))) | unique }}
   register: vikunja_hermes_stored_token_check
   when: vikunja_hermes_stored_token | length > 0
-  ignore_errors: true
   no_log: true
   # uri has no check-mode support, so a forced check-mode skip reads as an
   # unusable token on every converge. The probe runs in check mode too, and

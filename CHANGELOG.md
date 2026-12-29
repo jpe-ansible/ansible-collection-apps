@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.3](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.2...v0.22.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **vikunja:** replace a stored token only when Vikunja refuses it ([#123](https://github.com/jpe-ansible/ansible-collection-apps/issues/123)) ([f928a21](https://github.com/jpe-ansible/ansible-collection-apps/commit/f928a21e68ad90a8d8ac47a23d5b7f577f4cdc27))
+
 ## [0.22.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.1...v0.22.2) (2026-12-28)
 
 

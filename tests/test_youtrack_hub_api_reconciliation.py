@@ -20,8 +20,7 @@ ENV.filters["bool"] = lambda value: value if isinstance(value, bool) else str(va
 def _tasks():
     for path in sorted(TASKS_DIR.glob("*.yml")):
         tasks = yaml.safe_load(path.read_text(encoding="utf-8")) or []
-        for task in tasks:
-            yield task
+        yield from tasks
 
 
 def _task(name):

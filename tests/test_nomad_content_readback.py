@@ -173,7 +173,7 @@ ARCHIVE_TASKS = ("archives.yml",)
 def test_a_second_run_changes_nothing(tmp_path):
     first = _run(tmp_path, SETTINGS_TASKS)
     assert first.returncode == 0, first.stdout + first.stderr
-    assert sorted(key for _, key, _ in Nomad.requests) == sorted(DESIRED)
+    assert sorted(request[1] for request in Nomad.requests) == sorted(DESIRED)
     assert _changed(first) > 0
 
     second = _run(tmp_path, SETTINGS_TASKS, store=Nomad.store)

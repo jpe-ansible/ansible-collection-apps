@@ -8,16 +8,26 @@ These render the REAL expressions out of the task file, never a
 reimplementation.
 """
 
+import json
+import os
 import re
+import subprocess
+import sys
+import tempfile
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from vikunja_hermes_task_support import (
+    CURRENT_TASK,
     MINT_TASK,
     RESOLVE_TASK,
     all_true,
     defaults,
     find,
     render_template,
+    titled,
 )
 
 
@@ -172,6 +182,172 @@ class ProbeEndpointStaysInScope(unittest.TestCase):
             permissions[group],
             f"{group!r} is granted but with no actions: {permissions[group]!r}",
         )
+
+
+class ProbeAnswersBeforeTokenDeletion(unittest.TestCase):
+    PROBE = "Verify the stored token still authenticates for {{ vikunja_hermes_identity.username }}"
+    RECORD = "Record whether the stored token is usable for {{ vikunja_hermes_identity.username }}"
+    GUARD = "Refuse a token probe that created an object for {{ vikunja_hermes_identity.username }}"
+    DELETE = "Delete the stale API token for {{ vikunja_hermes_identity.username }}"
+    PERMISSIONS = {"projects": ["read_all"]}
+
+    def _run(self, probe_status, probe=None):
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, _format, *_args):
+                pass
+
+            def _respond(self, status, body=b""):
+                self.send_response(status)
+                if body:
+                    self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                if body:
+                    self.wfile.write(body)
+
+            def _record(self):
+                self.server.requests.append((self.command, self.path))
+
+            def do_GET(self):
+                self._record()
+                self._respond(self.server.probe_status)
+
+            def do_PUT(self):
+                self._record()
+                self._respond(self.server.probe_status)
+
+            def do_DELETE(self):
+                self._record()
+                self._respond(204)
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        server.probe_status = probe_status or 200
+        server.requests = []
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            return self._run_playbook(
+                port,
+                probe,
+                server.requests,
+                probe_port=0 if probe_status is None else port,
+            )
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
+    def _run_playbook(self, port, probe, requests, probe_port):
+        tasks = [
+            find(self.PROBE),
+            find(self.RECORD),
+            find(self.GUARD),
+            find(CURRENT_TASK),
+            find(self.DELETE),
+        ]
+        for index, task in enumerate(tasks):
+            uri = task.get("ansible.builtin.uri", {})
+            if isinstance(uri.get("url"), str):
+                uri["url"] = uri["url"].replace("localhost:", "127.0.0.1:")
+                if index == 0:
+                    task["vars"] = {"vikunja_port": probe_port}
+
+        play = {
+            "hosts": "localhost",
+            "gather_facts": False,
+            "vars": {
+                "vikunja_port": port,
+                "vikunja_hermes_identity": {
+                    "username": "probe-test",
+                    "token_permissions": self.PERMISSIONS,
+                    **({"probe": probe} if probe else {}),
+                },
+                "vikunja_hermes_stored_token": "tk_stored",
+                "vikunja_hermes_stored_token_id": 7,
+                "vikunja_hermes_titled_token": titled(
+                    self.PERMISSIONS, title="hermes-bridge-probe-test"
+                ),
+                "vikunja_hermes_login": {"json": {"token": "tk_admin"}},
+            },
+            "tasks": tasks,
+        }
+
+        with tempfile.TemporaryDirectory(prefix="vikunja-token-probe-") as temporary:
+            temp = Path(temporary)
+            playbook = temp / "probe.yml"
+            playbook.write_text(json.dumps([play]), encoding="utf-8")
+            env = os.environ.copy()
+            env["ANSIBLE_LOCAL_TEMP"] = str(temp / "ansible-tmp")
+            env["ANSIBLE_NOCOLOR"] = "1"
+            env["NO_PROXY"] = "localhost,127.0.0.1"
+            env["no_proxy"] = "localhost,127.0.0.1"
+            (temp / "ansible-tmp").mkdir()
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "ansible.cli.playbook",
+                    "-i",
+                    "localhost,",
+                    "-c",
+                    "local",
+                    str(playbook),
+                ],
+                cwd=Path(__file__).resolve().parents[1],
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+        return result, requests
+
+    def test_only_refused_answers_reach_the_delete_task(self):
+        cases = [
+            ("200", 200, None, 0, False),
+            ("401", 401, None, 0, True),
+            ("403", 403, None, 0, True),
+            ("500", 500, None, 2, False),
+            ("no connection", None, None, 2, False),
+            (
+                "custom write probe",
+                400,
+                {
+                    "path": "/api/v1/custom",
+                    "method": "PUT",
+                    "body": {},
+                    "authenticated_statuses": [400, 403],
+                },
+                0,
+                False,
+            ),
+            (
+                "write probe created an object",
+                201,
+                {
+                    "path": "/api/v1/custom",
+                    "method": "PUT",
+                    "body": {},
+                    "authenticated_statuses": [201],
+                },
+                2,
+                False,
+            ),
+        ]
+        for name, status, probe, returncode, delete_expected in cases:
+            with self.subTest(answer=name):
+                result, requests = self._run(status, probe)
+                delete_called = any(
+                    method == "DELETE" for method, _path in requests
+                )
+                self.assertEqual(
+                    (result.returncode, delete_called),
+                    (returncode, delete_expected),
+                    result.stdout + result.stderr,
+                )
+                if probe:
+                    self.assertIn(("PUT", "/api/v1/custom"), requests)
 
 
 if __name__ == "__main__":

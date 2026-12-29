@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - vikunja - replace a stored token only when Vikunja refuses it, and stop on any other answer.

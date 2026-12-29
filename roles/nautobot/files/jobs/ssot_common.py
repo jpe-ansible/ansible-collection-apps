@@ -37,6 +37,7 @@ PROCUREMENT_FIELDS: dict[str, dict[str, str]] = {
     "receipt_ref": {"label": "Receipt Reference", "type": "text"},
 }
 
+
 class AdditiveNautobotModel(NautobotModel):
     """A NautobotModel whose ``delete`` is a no-op.
 
@@ -50,6 +51,7 @@ class AdditiveNautobotModel(NautobotModel):
 
     def delete(self):  # noqa: D102 - see class docstring
         return self
+
 
 _EMPTY_BUNDLE: dict[str, list] = {
     "vlans": [],
@@ -105,7 +107,7 @@ def ensure_location():
     from nautobot.dcim.models import Device, Location, LocationType, Module, Rack
     from nautobot.ipam.models import VLAN, IPAddress, Prefix
 
-    location_type, _ = LocationType.objects.get_or_create(name=LOCATION_TYPE)
+    location_type, dummy = LocationType.objects.get_or_create(name=LOCATION_TYPE)
     # Racks, desks and parts bins are child Locations of `homelab` under this
     # same type, and Nautobot rejects a same-type parent unless the type says
     # it nests. Set it here rather than only in `defaults`, because the type
@@ -119,7 +121,7 @@ def ensure_location():
     ]
     location_type.content_types.add(*content_types)
 
-    location, _ = Location.objects.get_or_create(
+    location, dummy = Location.objects.get_or_create(
         name=LOCATION_NAME,
         defaults={"location_type": location_type, "status": _active_status()},
     )
@@ -130,7 +132,7 @@ def ensure_manufacturer(name: str = ""):
     """Idempotently ensure a Manufacturer exists, defaulting to ``Generic``."""
     from nautobot.dcim.models import Manufacturer
 
-    manufacturer, _ = Manufacturer.objects.get_or_create(name=name or MANUFACTURER)
+    manufacturer, dummy = Manufacturer.objects.get_or_create(name=name or MANUFACTURER)
     return manufacturer
 
 
@@ -143,7 +145,7 @@ def ensure_device_type(model_name: str, manufacturer_name: str = ""):
     """
     from nautobot.dcim.models import DeviceType
 
-    device_type, _ = DeviceType.objects.get_or_create(
+    device_type, dummy = DeviceType.objects.get_or_create(
         model=model_name, manufacturer=ensure_manufacturer(manufacturer_name)
     )
     return device_type
@@ -157,7 +159,7 @@ def ensure_module_type(model_name: str, manufacturer_name: str = "", part_number
     """
     from nautobot.dcim.models import ModuleType
 
-    module_type, _ = ModuleType.objects.get_or_create(
+    module_type, dummy = ModuleType.objects.get_or_create(
         model=model_name,
         manufacturer=ensure_manufacturer(manufacturer_name),
         defaults={"part_number": part_number or ""},
@@ -182,7 +184,7 @@ def ensure_procurement_fields() -> dict[str, Any]:
     content_types = [ContentType.objects.get_for_model(model) for model in (Device, Module)]
     fields: dict[str, Any] = {}
     for key, spec in PROCUREMENT_FIELDS.items():
-        field, _ = CustomField.objects.get_or_create(
+        field, dummy = CustomField.objects.get_or_create(
             key=key,
             defaults={
                 "label": spec["label"],
@@ -203,7 +205,7 @@ def ensure_role(name: str, *models):
     from django.contrib.contenttypes.models import ContentType
     from nautobot.extras.models import Role
 
-    role, _ = Role.objects.get_or_create(name=name)
+    role, dummy = Role.objects.get_or_create(name=name)
     if models:
         role.content_types.add(
             *[ContentType.objects.get_for_model(model) for model in models]
@@ -260,7 +262,7 @@ def ensure_sublocation(name: str):
     if not name or name == LOCATION_NAME:
         return parent
 
-    location, _ = Location.objects.get_or_create(
+    location, dummy = Location.objects.get_or_create(
         name=name,
         parent=parent,
         defaults={"location_type": parent.location_type, "status": _active_status()},
@@ -279,7 +281,7 @@ def ensure_tag(name: str, *models):
     from django.contrib.contenttypes.models import ContentType
     from nautobot.extras.models import Tag
 
-    tag, _ = Tag.objects.get_or_create(name=name)
+    tag, dummy = Tag.objects.get_or_create(name=name)
     if models:
         tag.content_types.add(
             *[ContentType.objects.get_for_model(model) for model in models]

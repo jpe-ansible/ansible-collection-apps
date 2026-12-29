@@ -65,7 +65,7 @@ def ensure_vmid_field():
     from django.contrib.contenttypes.models import ContentType
     from nautobot.extras.models import CustomField
 
-    field, _ = CustomField.objects.get_or_create(
+    field, dummy = CustomField.objects.get_or_create(
         key=VMID_FIELD,
         defaults={"label": "VMID", "type": "integer"},
     )
@@ -77,8 +77,8 @@ def ensure_cluster(name: str):
     """Idempotently ensure the ``Proxmox`` ClusterType and a Cluster (by node)."""
     from nautobot.virtualization.models import Cluster, ClusterType
 
-    cluster_type, _ = ClusterType.objects.get_or_create(name=CLUSTER_TYPE)
-    cluster, _ = Cluster.objects.get_or_create(
+    cluster_type, dummy = ClusterType.objects.get_or_create(name=CLUSTER_TYPE)
+    cluster, dummy = Cluster.objects.get_or_create(
         name=name, defaults={"cluster_type": cluster_type}
     )
     return cluster
@@ -262,7 +262,7 @@ class SeedVirtualization(DataSource):
             if not created and ip_address.type != ip_type:
                 ip_address.type = ip_type
                 ip_address.validated_save()
-            interface, _ = VMInterface.objects.get_or_create(
+            interface, dummy = VMInterface.objects.get_or_create(
                 virtual_machine=vm, name=INTERFACE_NAME, defaults={"status": status}
             )
             IPAddressToInterface.objects.get_or_create(

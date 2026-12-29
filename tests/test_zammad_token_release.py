@@ -109,7 +109,7 @@ def test_a_stale_holder_and_a_swapped_pair_are_released_then_set(tmp_path):
     assert {name: by_name[name] for name in declared} == declared
     stale = by_name["old triage token"]
     assert stale not in declared.values() and len(stale) == 64
-    assert len({token for _, token in rows}) == len(rows)
+    assert len({row[1] for row in rows}) == len(rows)
 
 
 def test_the_release_lines_are_shown_success_or_failure():

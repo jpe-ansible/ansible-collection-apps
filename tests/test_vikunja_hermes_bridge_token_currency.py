@@ -55,7 +55,8 @@ class FindTitledToken(unittest.TestCase):
 class StoredTokenIsCurrent(unittest.TestCase):
     TASK = CURRENT_TASK
 
-    def _facts(self, works, titled, declared=BRIDGE, stored_id=TITLED_ID):
+    def _facts(self, works, titled, declared=None, stored_id=TITLED_ID):
+        declared = BRIDGE if declared is None else declared
         facts = find(self.TASK)["ansible.builtin.set_fact"]
         variables = {
             "vikunja_hermes_stored_token_works": works,
@@ -67,7 +68,7 @@ class StoredTokenIsCurrent(unittest.TestCase):
             name: render_template(expr, variables) for name, expr in facts.items()
         }
 
-    def _current(self, works, titled, declared=BRIDGE, stored_id=TITLED_ID):
+    def _current(self, works, titled, declared=None, stored_id=TITLED_ID):
         return self._facts(works, titled, declared, stored_id)["vikunja_hermes_token_current"]
 
     def test_minted_but_not_published_is_not_current(self):
@@ -124,7 +125,8 @@ class ReMintDecision(unittest.TestCase):
     PUBLISH = PUBLISH_TASK
     FIELD = "HERMES_VIKUNJA_API_TOKEN"
 
-    def _state(self, bao_data, tokens, works=True, declared=BRIDGE):
+    def _state(self, bao_data, tokens, works=True, declared=None):
+        declared = BRIDGE if declared is None else declared
         variables = {
             "vikunja_hermes_identity": {
                 "username": "hermes",
