@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.22.5](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.4...v0.22.5) (2026-12-29)
+
+
+### Bug Fixes
+
+* **mailpit_docker:** let only root read the Compose file ([#131](https://github.com/jpe-ansible/ansible-collection-apps/issues/131)) ([3ce9849](https://github.com/jpe-ansible/ansible-collection-apps/commit/3ce9849acad7b0518d072467286b004b98556d0d))
+* **mssql_docker:** report the import of the SQL samples as a change ([#132](https://github.com/jpe-ansible/ansible-collection-apps/issues/132)) ([b699271](https://github.com/jpe-ansible/ansible-collection-apps/commit/b69927124818b8fece1b88d01401c08a95565d53))
+* **nautobot:** give an existing discovery job the declared schedule ([#130](https://github.com/jpe-ansible/ansible-collection-apps/issues/130)) ([ad40be2](https://github.com/jpe-ansible/ansible-collection-apps/commit/ad40be282f6892b5122d82733f461720a7e881ca))
+* **zammad:** hide only the tasks that hold a secret ([#129](https://github.com/jpe-ansible/ansible-collection-apps/issues/129)) ([8f0f265](https://github.com/jpe-ansible/ansible-collection-apps/commit/8f0f265ee03aa81c442a68d4b08eba1c1e8863f7))
+
 ## [0.22.4](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.22.3...v0.22.4) (2026-12-29)
 
 
