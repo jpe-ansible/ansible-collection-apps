@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - mailpit_docker - only root reads the Compose file.
