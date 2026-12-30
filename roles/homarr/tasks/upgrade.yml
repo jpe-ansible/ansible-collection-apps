@@ -1,14 +1,13 @@
 ---
 # Move an installed Homarr to homarr_version, in place.
 #
-# This mirrors upstream's own update path (ct/homarr.sh update_script, at
-# homarr_cs_tag) with the same pinned helpers the install used. We never re-run
-# the install script for this: it regenerates the env file and runs a full
-# `apt dist-upgrade`, and the role already owns both of those concerns.
+# This deploys the release asset pinned by homarr_version and its checksum. We
+# do not re-run the borrowed install script: it regenerates the env file and
+# runs a full `apt dist-upgrade`, and the role already owns both concerns.
 #
 # What stays untouched, and why that matters:
-#   - homarr_env_file (/opt/homarr.env) holds SECRET_ENCRYPTION_KEY. CLEAN_INSTALL
-#     wipes only homarr_install_dir, which is a different path.
+#   - homarr_env_file (/opt/homarr.env) holds SECRET_ENCRYPTION_KEY. Replacing
+#     the build empties only homarr_install_dir, which is a different path.
 #   - homarr_data_dir holds the SQLite database. Homarr migrates its schema on
 #     start, so the copy taken below is the only way back to the old release.
 
@@ -26,6 +25,15 @@
 - name: Upgrade Homarr to the pinned release
   when: homarr_deployed_version != homarr_pinned_version
   block:
+    - name: Download the pinned Homarr build
+      ansible.builtin.get_url:
+        url: "https://github.com/homarr-labs/homarr/releases/download/{{ homarr_version }}/build-debian-amd64.tar.gz"
+        dest: "{{ homarr_cs_pinned_dir }}/homarr-{{ homarr_version }}-build-debian-amd64.tar.gz"
+        checksum: "sha256:{{ homarr_build_sha256 }}"
+        owner: root
+        group: root
+        mode: "0644"
+
     - name: Stop Homarr and redis before replacing the build
       ansible.builtin.systemd_service:
         name: "{{ item }}"
@@ -50,7 +58,7 @@
     # Node comes from the TARGET release's package.json. Upstream reads the
     # `dev` branch here, which describes whatever ships next, not the release
     # being deployed.
-    - name: Deploy the pinned Homarr release with the borrowed helpers
+    - name: Deploy the pinned Homarr release from the verified build
       ansible.builtin.shell:
         cmd: |
           set -o pipefail
@@ -60,8 +68,23 @@
             "https://raw.githubusercontent.com/homarr-labs/homarr/{{ homarr_version }}/package.json" \
             | jq -r '.engines.node | split(">=")[1] | split(".")[0]')
           setup_nodejs
-          CLEAN_INSTALL=1 fetch_and_deploy_gh_release "homarr" "homarr-labs/homarr" "prebuild" \
-            "{{ homarr_version }}" "{{ homarr_install_dir }}" "build-debian-$(arch_resolve).tar.gz"
+          archive={{ (homarr_cs_pinned_dir ~ '/homarr-' ~ homarr_version ~ '-build-debian-amd64.tar.gz') | quote }}
+          target={{ homarr_install_dir | quote }}
+          unpack_dir=$(mktemp -d) || exit
+          trap 'rm -rf "$unpack_dir"' EXIT
+          tar --no-same-owner -xzf "$archive" -C "$unpack_dir" || exit
+          top_entries=$(find "$unpack_dir" -mindepth 1 -maxdepth 1)
+          source_dir="$unpack_dir"
+          if [[ "$(echo "$top_entries" | wc -l)" -eq 1 && -d "$top_entries" ]]; then
+            source_dir="$top_entries"
+          fi
+          [[ -n "$(find "$source_dir" -mindepth 1 -maxdepth 1 -print -quit)" ]] || exit
+          mkdir -p "$target"
+          find "${target:?}" -mindepth 1 -delete || exit
+          shopt -s dotglob nullglob
+          cp -r "$source_dir"/* "$target/" || exit
+          shopt -u dotglob nullglob
+          printf '%s\n' {{ homarr_pinned_version | quote }} > {{ homarr_version_file | quote }} || exit
           cp {{ homarr_install_dir }}/redis.conf /etc/redis/redis.conf
           sed -i -e '$a\' /etc/redis/redis.conf
           grep -q '^bind 127.0.0.1 -::1$' /etc/redis/redis.conf \
@@ -72,22 +95,3 @@
       environment: "{{ homarr_cs_environment }}"
       timeout: "{{ homarr_install_timeout }}"
       changed_when: true
-
-    # fetch_and_deploy_gh_release can fall back to an OLDER release when the
-    # requested one lacks the asset. That would look like a successful upgrade,
-    # so prove the pin landed instead of trusting the exit code.
-    - name: Read the release that actually deployed
-      ansible.builtin.slurp:
-        src: "{{ homarr_version_file }}"
-      register: homarr_upgraded_version_raw
-
-    - name: Assert the pinned release is what deployed
-      ansible.builtin.assert:
-        that:
-          - (homarr_upgraded_version_raw.content | b64decode | trim) == homarr_pinned_version
-        fail_msg: >-
-          Asked for {{ homarr_version }} but {{ homarr_version_file }} records
-          {{ homarr_upgraded_version_raw.content | b64decode | trim }}. The
-          database copy is at {{ homarr_db_url }}.pre-{{ homarr_deployed_version }}.
-        quiet: true
-      when: not ansible_check_mode
