@@ -1,0 +1,52 @@
+---
+# Converge the homarr role with its committed pin. The install half takes no
+# scenario-specific vars — the pin, the checksums and the artifact list are the
+# role's own defaults, so it exercises exactly what production would.
+#
+# The configure/integrate half does need overrides, for two honest reasons:
+#   - `tofu_data` does not exist here, so the API base and the integration
+#     table (which derive host and port from the published inventory) have no
+#     source. They are pinned to the container itself instead. `constants.
+#     service_ports.proxmox_web` is the one piece of it every render still
+#     needs: the Proxmox integration always renders now (empty token and
+#     all), and its URL is derived from that port.
+#   - There are no Sonarr/Radarr/Plex/Jellyseerr guests to connect to, and
+#     Homarr connection-TESTS before it persists, so none of those can be
+#     created even in principle here. `homarr_integrations` is pinned to []
+#     — the fixture's honest stand-in for "every one of these keys would be
+#     empty" — and what this scenario actually proves is the part the live
+#     guest can no longer exercise: onboarding and API-key bootstrap from an
+#     EMPTY database, plus that an always-rendered Proxmox entry with no
+#     token does not break the converge.
+- name: Converge
+  hosts: all
+  become: true
+  gather_facts: true
+
+  vars:
+    homarr_api_base: "http://127.0.0.1:{{ homarr_port }}"
+    homarr_integrations: []
+    homarr_admin_password: molecule-not-a-real-secret
+    # No OpenBao in this scenario: the seed returns this local value instead.
+    # 64 hex characters, the shape verify.yml asserts on the rendered env file.
+    homarr_encryption_key: deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef
+    # dashboard_catalog reads tofu_data.ingress + PROXMOX_SUBDOMAIN, neither of
+    # which exist here for the same reason homarr_integrations is empty above —
+    # no published inventory in this scenario. One fixture route exercises the
+    # real board-sync path instead of skipping it.
+    dashboard_catalog_base_domain: molecule.test
+    tofu_data:
+      ingress:
+        - name: molecule-fixture
+          hostname: molecule-fixture
+          ui: true
+          group: other
+          sso: false
+      constants:
+        service_ports:
+          proxmox_web: 8006
+
+  tasks:
+    - name: Include homarr role
+      ansible.builtin.include_role:
+        name: homarr

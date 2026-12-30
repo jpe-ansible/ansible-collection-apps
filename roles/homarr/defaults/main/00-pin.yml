@@ -33,9 +33,12 @@ homarr_cs_tag: "2026-08-14"
 # The Homarr release this guest runs. Upstream `latest` is the 2.x line, so
 # this pin is what keeps an install or upgrade on 1.x: renovate.json caps it
 # below 2 for this file. A second instance overrides it in its host_vars.
+# homarr_version and homarr_build_sha256 change together: the digest pins the
+# release's build archive. A second instance overrides both values.
 # A change here is applied in place by tasks/upgrade.yml.
 # renovate: datasource=github-releases depName=homarr-labs/homarr
 homarr_version: "v1.77.2"
+homarr_build_sha256: "91c8d666a52cfbf04d9f21d1a52054746b989b6e1a7ec2185bcb3fa1a78fdbe1"
 
 homarr_cs_upstream_base: "https://raw.githubusercontent.com/community-scripts/ProxmoxVE/{{ homarr_cs_tag }}"
 

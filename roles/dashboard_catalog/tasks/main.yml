@@ -81,7 +81,7 @@
     #
     # Pool-backed rows carry `backends` instead of a single `ip`; the first
     # backend is a fine liveness target, and rows with neither get no probe
-    # rather than a fabricated one.
+    # rather than a fabricated one. A gRPC route (h2c) gets none either: the boards take http and https only.
     _probe_host: "{{ item.ip | default((item.backends | default([]))[0] | default(''), true) }}"
     _probe_scheme: "{{ item.scheme | default('http') }}"
     _probe_port: "{{ item.port | default('') | string }}"
@@ -103,7 +103,7 @@
       {{ ('https://' ~ _fqdn) if _webapp_enabled else
          (splunk_mgmt_base_url ~ '/services/server/info')
          if item.name == 'splunk' else
-         ((_probe_host | length > 0)
+         ((_probe_host | length > 0 and _probe_scheme in ['http', 'https'])
           | ternary(_probe_scheme ~ '://' ~ _probe_host ~ ':' ~ _probe_port, '')) }}
   loop: "{{ dashboard_catalog_ingress }}"
   loop_control:

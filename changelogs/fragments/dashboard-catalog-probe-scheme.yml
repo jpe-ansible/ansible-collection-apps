@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - dashboard_catalog - a route whose scheme is not http or https gets no probe address.
