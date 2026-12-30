@@ -100,6 +100,13 @@
           port: 4000
           sso: true
           dashboard: false
+        # A gRPC route: no board can probe its scheme.
+        - name: grpc-route
+          group: ai
+          ip: "192.0.2.51"
+          port: 7070
+          scheme: h2c
+          dashboard: false
         # Splunk Web is SSO-protected, but its management route has no SSO and
         # returns 401 through the proxy when Splunk is reachable.
         - name: splunk
@@ -224,6 +231,9 @@
           - _by_name['vikunja'].probe_url == 'http://192.0.2.10:3456'
           - _by_name['openbao'].probe_url == 'http://192.0.2.30:8200'
           - _by_name.splunk.probe_url == (splunk_mgmt_base_url ~ '/services/server/info')
+          - >-
+            dashboard_catalog_services_monitor | map(attribute='probe_url')
+            | reject('match', '^(https?://.+)?$') | length == 0
         fail_msg: >-
           Existing guest probes must keep bypassing SSO, while Splunk's
           unauthenticated management endpoint must pass through its proxy.
@@ -272,7 +282,7 @@
         quiet: true
         that:
           - "'llm-ui-legacy' in (dashboard_catalog_services_monitor | map(attribute='name') | list)"
-          - dashboard_catalog_services_monitor | length == 11
+          - dashboard_catalog_services_monitor | length == 12
         fail_msg: >-
           dashboard=false dropped a route from monitoring, not just board
           tiling — a broken compat redirect would silently go unmonitored
