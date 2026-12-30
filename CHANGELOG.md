@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.24.2...v0.25.0) (2026-12-30)
+
+
+### Features
+
+* **nautobot:** let the MCP token view statuses and roles ([#143](https://github.com/jpe-ansible/ansible-collection-apps/issues/143)) ([c351b32](https://github.com/jpe-ansible/ansible-collection-apps/commit/c351b32cab5d57adbc060d187f5c5e55d2683cd6))
+
 ## [0.24.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.24.1...v0.24.2) (2026-12-30)
 
 
