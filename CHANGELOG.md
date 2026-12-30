@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.24.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.24.1...v0.24.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **dashboard_catalog:** probe only http and https routes ([#150](https://github.com/jpe-ansible/ansible-collection-apps/issues/150)) ([103babb](https://github.com/jpe-ansible/ansible-collection-apps/commit/103babb21957d75298905822f4b4f020bdf379ec))
+* **homarr:** verify the build archive by its digest ([#149](https://github.com/jpe-ansible/ansible-collection-apps/issues/149)) ([e12b3e6](https://github.com/jpe-ansible/ansible-collection-apps/commit/e12b3e6b4c5832098211dd6807affd8058ee7755))
+
 ## [0.24.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.24.0...v0.24.1) (2026-12-29)
 
 
