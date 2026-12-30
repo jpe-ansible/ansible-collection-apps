@@ -15,6 +15,9 @@ argument_specs:
       homarr_version:
         type: str
         description: Application release the role installs or upgrades to.
+      homarr_build_sha256:
+        type: str
+        description: SHA-256 digest of the build archive for homarr_version.
       homarr_cs_upstream_base:
         type: str
         description: Base the role downloads the pinned installer files from.
