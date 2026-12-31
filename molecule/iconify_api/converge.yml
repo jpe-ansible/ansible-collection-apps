@@ -1,0 +1,12 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    iconify_api_local_sets:
+      - "{{ playbook_dir }}/files/molecule.json"
+  tasks:
+    - name: Include iconify_api role
+      ansible.builtin.include_role:
+        name: iconify_api

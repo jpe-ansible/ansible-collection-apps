@@ -1,0 +1,19 @@
+{
+  "prefix": "molecule",
+  "info": {
+    "name": "Molecule test set",
+    "author": "Molecule",
+    "license": {
+      "title": "MIT",
+      "spdx": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "icons": {
+    "offline-glyph": {
+      "body": "<path d=\"M4 4h16v16H4z\" fill=\"currentColor\"/>",
+      "width": 24,
+      "height": 24
+    }
+  }
+}
