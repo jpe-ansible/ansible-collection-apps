@@ -1,0 +1,6 @@
+---
+- name: Restart Iconify API
+  ansible.builtin.systemd:
+    name: iconify-api
+    state: restarted
+    daemon_reload: true
