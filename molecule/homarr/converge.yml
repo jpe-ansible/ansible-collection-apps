@@ -6,10 +6,9 @@
 # The configure/integrate half does need overrides, for two honest reasons:
 #   - `tofu_data` does not exist here, so the API base and the integration
 #     table (which derive host and port from the published inventory) have no
-#     source. They are pinned to the container itself instead. `constants.
-#     service_ports.proxmox_web` is the one piece of it every render still
-#     needs: the Proxmox integration always renders now (empty token and
-#     all), and its URL is derived from that port.
+#     source. They are pinned to the container itself instead. The Proxmox
+#     integration always renders (empty token and all), so its endpoint gets
+#     a fixed value here.
 #   - There are no Sonarr/Radarr/Plex/Jellyseerr guests to connect to, and
 #     Homarr connection-TESTS before it persists, so none of those can be
 #     created even in principle here. `homarr_integrations` is pinned to []
@@ -26,6 +25,7 @@
   vars:
     homarr_api_base: "http://127.0.0.1:{{ homarr_port }}"
     homarr_integrations: []
+    homarr_proxmox_endpoint: https://proxmox.molecule.test:8006
     homarr_admin_password: molecule-not-a-real-secret
     # No OpenBao in this scenario: the seed returns this local value instead.
     # 64 hex characters, the shape verify.yml asserts on the rendered env file.
@@ -42,9 +42,6 @@
           ui: true
           group: other
           sso: false
-      constants:
-        service_ports:
-          proxmox_web: 8006
 
   tasks:
     - name: Include homarr role
