@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.25.0...v0.25.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **homarr:** apply the stored admin password on every converge ([#155](https://github.com/jpe-ansible/ansible-collection-apps/issues/155)) ([33debf9](https://github.com/jpe-ansible/ansible-collection-apps/commit/33debf9c3b866bff6349ef7fd109425e144a18fd))
+
 ## [0.25.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.24.2...v0.25.0) (2026-12-30)
 
 
