@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.25.1...v0.25.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **homarr:** reach Jellyseerr and Proxmox at their direct addresses ([#158](https://github.com/jpe-ansible/ansible-collection-apps/issues/158)) ([c2afdb7](https://github.com/jpe-ansible/ansible-collection-apps/commit/c2afdb747129dceb960e448b7824d0f370f2bf4b))
+
 ## [0.25.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.25.0...v0.25.1) (2026-12-31)
 
 
