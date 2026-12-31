@@ -248,6 +248,7 @@ def main():
             actions.append("stored API key rejected; minting a replacement")
             api_key = ""
 
+    username = spec["admin_username"].strip().lower()  # usernameSchema lowercases
     if not api_key:
         # Two ways in, and which one applies depends on state we must read
         # rather than assume:
@@ -259,7 +260,6 @@ def main():
         #                      user over the API needs the very key we are
         #                      trying to mint, so the only way back in is to
         #                      rewrite the stored hash.
-        username = spec["admin_username"].strip().lower()  # usernameSchema lowercases
         if api.trpc("onboard.currentStep")["current"] != "finish":
             if spec.get("major", 1) >= 2:
                 home = next((b["name"] for b in spec.get("boards") or [] if b.get("home")), "default")
@@ -269,13 +269,17 @@ def main():
             actions.append("completed onboarding and created the admin user")
             changed = True
 
+    # On every run, so that a new password in OpenBao reaches Homarr.
+    if not api.login(username, spec["admin_password"]):
+        reset_admin_password(
+            spec["db_path"], spec["bcrypt_module"], username, spec["admin_password"]
+        )
+        actions.append("reset the local admin password to the managed value")
+        changed = True
         if not api.login(username, spec["admin_password"]):
-            reset_admin_password(
-                spec["db_path"], spec["bcrypt_module"], username, spec["admin_password"]
-            )
-            actions.append("reset the local admin password to the managed value")
-            if not api.login(username, spec["admin_password"]):
-                raise HomarrError("login still fails after resetting the admin password")
+            raise HomarrError("login still fails after resetting the admin password")
+
+    if not api_key:
         api_key = api.trpc("apiKeys.create", {})["apiKey"]
         actions.append("minted an API key")
         changed = True
