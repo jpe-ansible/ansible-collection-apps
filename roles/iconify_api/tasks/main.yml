@@ -1,0 +1,149 @@
+---
+- name: Check supported Debian release
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution == 'Debian'
+      - ansible_distribution_major_version in ['12', '13']
+    fail_msg: iconify_api supports Debian 12 and Debian 13.
+    quiet: true
+
+- name: Install CA certificates
+  ansible.builtin.apt:
+    name: ca-certificates
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create apt keyring directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install NodeSource signing key
+  ansible.builtin.get_url:
+    url: https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key
+    dest: /etc/apt/keyrings/nodesource.asc
+    owner: root
+    group: root
+    mode: "0644"
+  register: iconify_api_nodesource_key
+
+- name: Configure NodeSource Node.js 24 repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/nodesource.sources
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      Types: deb
+      URIs: https://deb.nodesource.com/node_24.x
+      Suites: nodistro
+      Components: main
+      Signed-By: /etc/apt/keyrings/nodesource.asc
+  register: iconify_api_nodesource_repo
+
+- name: Install Node.js 24 and npm
+  ansible.builtin.apt:
+    name: nodejs
+    state: present
+    update_cache: "{{ iconify_api_nodesource_key.changed or iconify_api_nodesource_repo.changed }}"
+
+- name: Create Iconify API system user
+  ansible.builtin.user:
+    name: iconify-api
+    system: true
+    home: "{{ iconify_api_install_dir }}"
+    create_home: false
+    shell: /usr/sbin/nologin
+
+- name: Create Iconify API install directory
+  ansible.builtin.file:
+    path: "{{ iconify_api_install_dir }}"
+    state: directory
+    owner: iconify-api
+    group: iconify-api
+    mode: "0750"
+
+- name: Copy npm package manifest
+  ansible.builtin.copy:
+    src: package.json
+    dest: "{{ iconify_api_install_dir }}/package.json"
+    owner: iconify-api
+    group: iconify-api
+    mode: "0644"
+  register: iconify_api_package_json
+
+- name: Copy npm package lock
+  ansible.builtin.copy:
+    src: package-lock.json
+    dest: "{{ iconify_api_install_dir }}/package-lock.json"
+    owner: iconify-api
+    group: iconify-api
+    mode: "0644"
+  register: iconify_api_package_lock
+
+- name: Check whether the API package is installed
+  ansible.builtin.stat:
+    path: "{{ iconify_api_install_dir }}/node_modules/@iconify/api/lib/index.js"
+  register: iconify_api_entry
+
+- name: Install locked npm packages without lifecycle scripts
+  ansible.builtin.command:
+    cmd: npm ci --ignore-scripts --no-audit --no-fund
+    chdir: "{{ iconify_api_install_dir }}"
+  become: true
+  become_user: iconify-api
+  environment:
+    HOME: "{{ iconify_api_install_dir }}"
+  when: >-
+    not iconify_api_entry.stat.exists or
+    iconify_api_package_json.changed or
+    iconify_api_package_lock.changed
+  changed_when: true
+  notify: Restart Iconify API
+
+- name: Link the API icon directory to the pinned JSON package
+  ansible.builtin.file:
+    src: "{{ iconify_api_install_dir }}/node_modules/@iconify/json/json"
+    dest: "{{ iconify_api_install_dir }}/icons"
+    state: link
+    owner: iconify-api
+    group: iconify-api
+  notify: Restart Iconify API
+
+- name: Copy local Iconify JSON sets
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ iconify_api_install_dir }}/node_modules/@iconify/json/json/{{ item | basename }}"
+    owner: iconify-api
+    group: iconify-api
+    mode: "0644"
+  loop: "{{ iconify_api_local_sets }}"
+  notify: Restart Iconify API
+
+- name: Create Iconify API cache directory
+  ansible.builtin.file:
+    path: "{{ iconify_api_install_dir }}/cache"
+    state: directory
+    owner: iconify-api
+    group: iconify-api
+    mode: "0750"
+
+- name: Install Iconify API systemd unit
+  ansible.builtin.template:
+    src: iconify-api.service.j2
+    dest: /etc/systemd/system/iconify-api.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Iconify API
+
+- name: Enable and start Iconify API
+  ansible.builtin.systemd:
+    name: iconify-api
+    enabled: true
+    state: started
+    daemon_reload: true

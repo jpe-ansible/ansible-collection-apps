@@ -1,0 +1,8 @@
+{
+  "name": "iconify-api",
+  "private": true,
+  "dependencies": {
+    "@iconify/api": "3.2.0",
+    "@iconify/json": "2.2.573"
+  }
+}

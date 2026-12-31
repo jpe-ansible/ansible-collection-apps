@@ -1,0 +1,92 @@
+---
+- name: Verify Iconify API
+  hosts: all
+  become: true
+  gather_facts: false
+  vars:
+    iconify_api_url: "http://127.0.0.1:3000"
+  tasks:
+    - name: Read the local icon before the update request
+      ansible.builtin.uri:
+        url: "{{ iconify_api_url }}/molecule/offline-glyph.svg"
+        return_content: true
+      register: iconify_api_before_update
+
+    - name: Verify the local icon is an SVG
+      ansible.builtin.assert:
+        that:
+          - "'<svg' in iconify_api_before_update.content"
+
+    - name: Search the local icon by name
+      ansible.builtin.uri:
+        url: "{{ iconify_api_url }}/search?query=offline-glyph"
+        return_content: true
+      register: iconify_api_search
+
+    - name: Verify the local set appears in search
+      ansible.builtin.assert:
+        that:
+          - "'molecule:offline-glyph' in iconify_api_search.json.icons"
+
+    - name: Verify a public selfhst icon is served
+      ansible.builtin.uri:
+        url: "{{ iconify_api_url }}/selfhst/1337x.svg"
+        return_content: true
+      register: iconify_api_public_icon
+
+    - name: Verify the public icon is an SVG
+      ansible.builtin.assert:
+        that:
+          - "'<svg' in iconify_api_public_icon.content"
+
+    - name: Request an update
+      ansible.builtin.uri:
+        url: "{{ iconify_api_url }}/update"
+        status_code: 200
+
+    - name: Read the local icon after the update request
+      ansible.builtin.uri:
+        url: "{{ iconify_api_url }}/molecule/offline-glyph.svg"
+        return_content: true
+      register: iconify_api_after_update
+
+    - name: Verify the update request changed no icon data
+      ansible.builtin.assert:
+        that:
+          - iconify_api_before_update.content == iconify_api_after_update.content
+
+    - name: Create the drop-in directory of the unit
+      ansible.builtin.file:
+        path: /etc/systemd/system/iconify-api.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Block network access for the Iconify API unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/iconify-api.service.d/offline.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [Service]
+          IPAddressDeny=any
+          IPAddressAllow=localhost
+
+    - name: Restart Iconify API with outbound network blocked
+      ansible.builtin.systemd:
+        name: iconify-api
+        state: restarted
+        daemon_reload: true
+
+    - name: Verify the API starts and serves data without network access
+      ansible.builtin.uri:
+        url: "{{ iconify_api_url }}/selfhst/1337x.svg"
+        return_content: true
+      register: iconify_api_offline_icon
+
+    - name: Verify the API remains available offline
+      ansible.builtin.assert:
+        that:
+          - "'<svg' in iconify_api_offline_icon.content"

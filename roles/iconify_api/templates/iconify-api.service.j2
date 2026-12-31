@@ -1,0 +1,31 @@
+[Unit]
+Description=Iconify API
+After=network.target
+
+[Service]
+Type=simple
+User=iconify-api
+Group=iconify-api
+WorkingDirectory={{ iconify_api_install_dir }}
+Environment=HOST=0.0.0.0
+Environment=PORT={{ iconify_api_port }}
+Environment=ICONIFY_SOURCE=none
+Environment=ALLOW_UPDATE=false
+ExecStart=/usr/bin/node --expose-gc {{ iconify_api_install_dir }}/node_modules/@iconify/api/lib/index.js
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectControlGroups=true
+ProtectHome=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectSystem=strict
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths={{ iconify_api_install_dir }}/cache
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

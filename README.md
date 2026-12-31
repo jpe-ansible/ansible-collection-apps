@@ -15,6 +15,7 @@ Ansible collection for self-hosted collaboration and dashboard apps. Galaxy name
 | [glance](roles/glance/README.md) | Dashboard | not declared |
 | [dashboard_catalog](roles/dashboard_catalog/README.md) | Dashboard catalog | not declared |
 | [wall](roles/wall/README.md) | Dashboard | not declared |
+| [iconify_api](roles/iconify_api/README.md) | Iconify API and icon sets | Debian 12, Debian 13 |
 | [static_site](roles/static_site/README.md) | Static HTTP site behind a TLS proxy | Debian 12, Debian 13; Ubuntu 22.04, Ubuntu 24.04 |
 | [immich](roles/immich/README.md) | Photo and video backup service | Debian 12, Debian 13 |
 | [nautobot](roles/nautobot/README.md) | Inventory and IP address management | Debian 12, Debian 13 |
