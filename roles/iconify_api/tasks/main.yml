@@ -85,10 +85,11 @@
     mode: "0644"
   register: iconify_api_package_lock
 
-- name: Check whether the API package is installed
+# npm writes this file last, so it is missing after an interrupted install.
+- name: Check whether the npm install is complete
   ansible.builtin.stat:
-    path: "{{ iconify_api_install_dir }}/node_modules/@iconify/api/lib/index.js"
-  register: iconify_api_entry
+    path: "{{ iconify_api_install_dir }}/node_modules/.package-lock.json"
+  register: iconify_api_installed
 
 - name: Install locked npm packages without lifecycle scripts
   ansible.builtin.command:
@@ -99,7 +100,7 @@
   environment:
     HOME: "{{ iconify_api_install_dir }}"
   when: >-
-    not iconify_api_entry.stat.exists or
+    not iconify_api_installed.stat.exists or
     iconify_api_package_json.changed or
     iconify_api_package_lock.changed
   changed_when: true

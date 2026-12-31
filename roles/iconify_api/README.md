@@ -8,7 +8,7 @@ apt repository because Debian's Node.js packages do not meet the API's
 The package files pin `@iconify/api` 3.2.0 and `@iconify/json` 2.2.573. The
 JSON package is about 850 MB unpacked. npm installs it with `npm ci
 --ignore-scripts`; the packages do not need install lifecycle scripts.
-`overrides` lifts `css-select` to 7.0.0, the first version that requires a
+`overrides` lifts `css-select` to 7.0.0, the first version that accepts a
 `domutils` release without known vulnerabilities.
 
 The API's default `full` source downloads updated icon data at startup. This
