@@ -33,8 +33,8 @@
     path: /usr/local/sbin/homarr-api
     state: absent
 
-# OpenBao owns the admin password. A persisted file seeds a missing field and
-# must match the value returned from KV on every later converge.
+# OpenBao owns the admin password. A persisted file only seeds a missing
+# field; a new value in OpenBao replaces the file and Homarr's own password.
 - name: Check for the persisted Homarr admin password
   ansible.builtin.stat:
     path: "{{ homarr_admin_password_file }}"
@@ -80,20 +80,6 @@
 - name: Resolve Homarr's admin password from OpenBao
   ansible.builtin.set_fact:
     homarr_effective_admin_password: "{{ homarr_admin_password_seed[homarr_secret_prefix ~ '_admin_password'] }}"
-  no_log: true
-
-- name: Require the persisted admin password to match OpenBao
-  ansible.builtin.assert:
-    that:
-      - >-
-        not homarr_admin_pw_stat.stat.exists
-        or (homarr_admin_pw_stored.content | b64decode | trim)
-           == homarr_effective_admin_password
-    fail_msg: >-
-      Homarr admin password file differs from the stored field
-      {{ homarr_secret_prefix }}_admin_password
-  when:
-    - homarr_effective_admin_password != '(placeholder in check mode)'
   no_log: true
 
 - name: Ensure the credential directory exists
