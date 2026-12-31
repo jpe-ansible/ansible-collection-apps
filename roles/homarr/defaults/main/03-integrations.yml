@@ -31,14 +31,11 @@ homarr_plex_token: ""
 homarr_sonarr_api_key: ""
 homarr_proxmox_ca: ""
 
-# Jellyseerr's public route is SSO-gated, including its API path. Build the
-# backend URL from the shared catalog and the published service port instead.
+# Jellyseerr's public route is SSO-gated, including its API path. The catalog
+# row's probe_url is the guest's direct address.
 homarr_seerr_endpoint: >-
-  {{ 'http://'
-     ~ (dashboard_catalog_services
-        | selectattr('name', 'equalto', 'seerr')
-        | map(attribute='fqdn') | first)
-     ~ ':' ~ tofu_data.constants.media_ports.seerr_web }}
+  {{ dashboard_catalog_services | selectattr('name', 'eq', 'seerr')
+     | map(attribute='probe_url') | first }}
 
 homarr_media_integration_candidates:
   - name: Radarr
@@ -79,12 +76,12 @@ homarr_integrations: "{{ homarr_media_integration_candidates }}"
 # write-capable credential, because Homarr copies every secret it is handed
 # into its own SQLite.
 #
-# The endpoint is derived, never a pinned node name. `ansible_host` for an LXC
-# is already its own node's management FQDN ({node-role}.{domain}, see
-# inventory/load_tofu/add_lxc_hosts.yml), and any cluster member answers for the
-# whole cluster — so this follows the guest if it is ever migrated.
+# The endpoint is derived, never a pinned node name: any cluster member answers
+# for the whole cluster, so this is the node that the inventory gives the guest.
 homarr_proxmox_endpoint: >-
-  https://{{ ansible_host }}:{{ tofu_data.constants.service_ports.proxmox_web }}
+  {%- set node = tofu_data.containers[inventory_hostname].node -%}
+  https://{{ tofu_data.nodes[node].role | default(node, true) }}.{{ tofu_data.domain
+  }}:{{ tofu_data.constants.service_ports.proxmox_web }}
 homarr_proxmox_token_id: ""
 homarr_proxmox_token_secret: ""
 
