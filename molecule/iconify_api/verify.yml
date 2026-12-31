@@ -11,6 +11,9 @@
         url: "{{ iconify_api_url }}/molecule/offline-glyph.svg"
         return_content: true
       register: iconify_api_before_update
+      until: iconify_api_before_update.status == 200
+      retries: 30
+      delay: 2
 
     - name: Verify the local icon is an SVG
       ansible.builtin.assert:
@@ -85,6 +88,9 @@
         url: "{{ iconify_api_url }}/selfhst/1337x.svg"
         return_content: true
       register: iconify_api_offline_icon
+      until: iconify_api_offline_icon.status == 200
+      retries: 30
+      delay: 2
 
     - name: Verify the API remains available offline
       ansible.builtin.assert:

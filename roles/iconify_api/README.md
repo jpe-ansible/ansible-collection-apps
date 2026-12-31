@@ -5,7 +5,7 @@ Debian 12 or Debian 13. The role installs Node.js 24 from the signed NodeSource
 apt repository because Debian's Node.js packages do not meet the API's
 `>=22.20.0` engine requirement.
 
-The package files pin `@iconify/api` 3.2.0 and `@iconify/json` 2.2.573. The
+The package files pin `@iconify/api` and `@iconify/json`. The
 JSON package is about 850 MB unpacked. npm installs it with `npm ci
 --ignore-scripts`; the packages do not need install lifecycle scripts.
 `overrides` lifts `css-select` and `css-what` to releases without known
