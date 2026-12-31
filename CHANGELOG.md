@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.25.2...v0.26.0) (2026-12-31)
+
+
+### Features
+
+* **iconify_api:** serve the pinned Iconify icon sets ([#160](https://github.com/jpe-ansible/ansible-collection-apps/issues/160)) ([4b8528e](https://github.com/jpe-ansible/ansible-collection-apps/commit/4b8528ed4ff6cffd6344ee2504e5b0ef598caa4b))
+
 ## [0.25.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.25.1...v0.25.2) (2026-12-31)
 
 
