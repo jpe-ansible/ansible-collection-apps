@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - youtrack - Skip the Hub user call when no account is marked for creation, so publishing the admin token works.
