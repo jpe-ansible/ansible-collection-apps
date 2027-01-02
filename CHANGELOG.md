@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.26.0...v0.26.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* end async steps as soon as their work is done ([#164](https://github.com/jpe-ansible/ansible-collection-apps/issues/164)) ([83fc73f](https://github.com/jpe-ansible/ansible-collection-apps/commit/83fc73f7029b1099a0620eb345fefe597f2f994a))
+
 ## [0.26.0](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.25.2...v0.26.0) (2026-12-31)
 
 
