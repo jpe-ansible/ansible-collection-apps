@@ -41,6 +41,8 @@
          | selectattr('ensure_user', 'defined') | selectattr('ensure_user', 'truthy', true)
          | map('dict2items') | map('selectattr', 'key', 'in', ['login', 'full_name', 'roles', 'exclusive', 'teams'])
          | map('list') | map('items2dict') | list }}
+  # The admin token publish passes no marked account and has no admin token yet.
+  when: service_users_declared | length > 0
   no_log: true
 
 - name: Publish each YouTrack agent account token
