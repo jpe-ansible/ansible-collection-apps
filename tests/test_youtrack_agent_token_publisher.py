@@ -181,16 +181,20 @@ def test_youtrack_users_are_validated_and_created_before_token_minting():
     assert ensure_users["ansible.builtin.include_role"]["name"] == "jpe_ansible.youtrack.service_users"
     assert ensure_users["vars"]["youtrack_url"] == "{{ youtrack_hub_base_url }}"
     assert ensure_users["vars"]["youtrack_api_key"] == "{{ youtrack_hub_admin_token }}"
-    assert ensure_users["vars"]["service_users_declared"] == [
+    created = {"login": "svc-a", "full_name": "A", "roles": [{"role": "R", "project": "P"}], "exclusive": True}
+    joined = {"login": "svc-b", "full_name": "B", "roles": [], "teams": ["P"]}
+    assert _render(
+        ensure_users["vars"]["service_users_declared"],
         {
-            "login": "{{ youtrack_agent_account.login }}",
-            "full_name": "{{ youtrack_agent_account.full_name }}",
-            "roles": "{{ youtrack_agent_account.roles }}",
-            "exclusive": "{{ youtrack_agent_account.exclusive | default(false) | bool }}",
-            "teams": "{{ youtrack_agent_account.teams | default([]) }}",
-        }
-    ]
-    assert ensure_users["when"] == "youtrack_agent_account.ensure_user | default(false) | bool"
+            "youtrack_agent_accounts": [
+                {**created, "ensure_user": True, "token_name": "a"},
+                {**joined, "ensure_user": "yes", "openbao_path": "b"},
+                {"login": "svc-c", "ensure_user": "no"},
+                {"login": "svc-d"},
+            ]
+        },
+    ) == [created, joined]
+    assert "loop" not in ensure_users
     assert ensure_users["no_log"] is True
     assert ensure_users["ansible.builtin.include_role"]["apply"]["no_log"] is True
 
