@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.26.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.26.1...v0.26.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* read the package index once per hour in install steps ([#167](https://github.com/jpe-ansible/ansible-collection-apps/issues/167)) ([1dfa8b5](https://github.com/jpe-ansible/ansible-collection-apps/commit/1dfa8b5707f6e6dfda974f8216a9a5c6df47d262))
+
+
+### Performance
+
+* **youtrack:** create the agent accounts in one role call ([#168](https://github.com/jpe-ansible/ansible-collection-apps/issues/168)) ([6b0fa0a](https://github.com/jpe-ansible/ansible-collection-apps/commit/6b0fa0a4ded78204059ca23ab244dd15bb7943bf))
+
 ## [0.26.1](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.26.0...v0.26.1) (2027-01-02)
 
 
