@@ -35,17 +35,12 @@
     youtrack_url: "{{ youtrack_hub_base_url }}"
     youtrack_api_key: "{{ youtrack_hub_admin_token }}"
     service_users_youtrack_api_key: "{{ youtrack_admin_api_token }}"
-    service_users_declared:
-      - login: "{{ youtrack_agent_account.login }}"
-        full_name: "{{ youtrack_agent_account.full_name }}"
-        roles: "{{ youtrack_agent_account.roles }}"
-        exclusive: "{{ youtrack_agent_account.exclusive | default(false) | bool }}"
-        teams: "{{ youtrack_agent_account.teams | default([]) }}"
-  loop: "{{ youtrack_agent_accounts }}"
-  loop_control:
-    loop_var: youtrack_agent_account
-    label: "{{ youtrack_agent_account.login }}"
-  when: youtrack_agent_account.ensure_user | default(false) | bool
+    # One call for all accounts: the role reads each YouTrack list once per call.
+    service_users_declared: >-
+      {{ youtrack_agent_accounts
+         | selectattr('ensure_user', 'defined') | selectattr('ensure_user', 'truthy', true)
+         | map('dict2items') | map('selectattr', 'key', 'in', ['login', 'full_name', 'roles', 'exclusive', 'teams'])
+         | map('list') | map('items2dict') | list }}
   no_log: true
 
 - name: Publish each YouTrack agent account token

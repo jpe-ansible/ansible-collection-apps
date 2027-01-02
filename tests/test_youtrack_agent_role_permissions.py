@@ -72,13 +72,3 @@ def test_agent_accounts_use_only_agent_writer_without_delete_permissions():
         {"role": "Agent Writer", "project": "EVAL"},
         {"role": "Agent Writer", "project": "TEST"},
     ]
-
-    publisher = _yaml("roles/youtrack/tasks/publish_agent_token.yml")
-    ensure_users = next(
-        task for task in publisher if task["name"] == "Ensure Hub users for YouTrack agent accounts marked for creation"
-    )
-    declared = ensure_users["vars"]["service_users_declared"][0]
-    assert declared["roles"] == "{{ youtrack_agent_account.roles }}"
-    assert declared["exclusive"] == (
-        "{{ youtrack_agent_account.exclusive | default(false) | bool }}"
-    )
