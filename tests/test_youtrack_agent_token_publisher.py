@@ -194,6 +194,9 @@ def test_youtrack_users_are_validated_and_created_before_token_minting():
             ]
         },
     ) == [created, joined]
+    condition = "{{ " + ensure_users["when"] + " }}"
+    assert _render(condition, {"service_users_declared": [created]}) is True
+    assert _render(condition, {"service_users_declared": []}) is False
     assert "loop" not in ensure_users
     assert ensure_users["no_log"] is True
     assert ensure_users["ansible.builtin.include_role"]["apply"]["no_log"] is True

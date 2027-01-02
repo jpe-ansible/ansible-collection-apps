@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.3](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.26.2...v0.26.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **youtrack:** call the users role only for accounts marked for creation ([#171](https://github.com/jpe-ansible/ansible-collection-apps/issues/171)) ([8d8a22b](https://github.com/jpe-ansible/ansible-collection-apps/commit/8d8a22b970860492974adc6c70daa33a5e75829e))
+
 ## [0.26.2](https://github.com/jpe-ansible/ansible-collection-apps/compare/v0.26.1...v0.26.2) (2027-01-02)
 
 
