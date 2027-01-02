@@ -240,7 +240,7 @@
   # to finish within its outer 900-second ceiling.
   timeout: "{{ homarr_install_timeout }}"
   async: "{{ homarr_install_timeout }}"
-  poll: 10
+  poll: 1
   register: homarr_installer
   # No changed_when: `creates` already reports unchanged when it short-circuits
   # and changed when it actually runs. Async polling waits for this same task
